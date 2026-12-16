@@ -1,31 +1,31 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 type PublicRuntimeConfig = {
   supabaseUrl?: string;
   supabasePublishableKey?: string;
 };
 
-declare global {
-  var __ESCOAPESCA_PUBLIC_CONFIG__: PublicRuntimeConfig | undefined;
+let supabase: SupabaseClient | null = null;
+
+// Startup and push handlers can import this module before the server props arrive.
+export function configureSupabase(config: PublicRuntimeConfig = {}) {
+  if (supabase) return;
+  const url = config.supabaseUrl?.trim() || import.meta.env.VITE_SUPABASE_URL?.trim();
+  const key = config.supabasePublishableKey?.trim() || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (!url || !key) return;
+
+  supabase = createClient(url, key, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  });
 }
 
-const runtimeConfig = globalThis.__ESCOAPESCA_PUBLIC_CONFIG__;
-const supabaseUrl = runtimeConfig?.supabaseUrl?.trim()
-  || import.meta.env.VITE_SUPABASE_URL?.trim();
-const publishableKey = runtimeConfig?.supabasePublishableKey?.trim()
-  || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
-
-export const isSupabaseConfigured = Boolean(supabaseUrl && publishableKey);
-
-export const supabase = isSupabaseConfigured
-  ? createClient(supabaseUrl, publishableKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-      },
-    })
-  : null;
+export function getSupabase() {
+  return supabase;
+}
 
 export function requireSupabase() {
   if (!supabase) {

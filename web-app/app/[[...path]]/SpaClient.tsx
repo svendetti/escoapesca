@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ComponentType } from "react";
 import { initializeClientStartup } from "../../src/lib/clientStartup";
+import { configureSupabase } from "../../src/lib/supabase";
 
 initializeClientStartup();
 
@@ -16,11 +17,11 @@ export function SpaClient({ config }: { config: PublicRuntimeConfig }) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const runtime = globalThis as typeof globalThis & {
-      __ESCOAPESCA_PUBLIC_CONFIG__?: PublicRuntimeConfig;
-    };
-    runtime.__ESCOAPESCA_PUBLIC_CONFIG__ = config;
-    void import("../../src/App")
+    async function loadApp() {
+      configureSupabase(config);
+      return import("../../src/App");
+    }
+    void loadApp()
       .then((module) => setAppComponent(() => module.App))
       .catch(() => setFailed(true));
   }, [config.supabasePublishableKey, config.supabaseUrl]);

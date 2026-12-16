@@ -3,7 +3,7 @@ import { setPendingEmail } from "../lib/pendingEmail";
 import type { Session, User } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { getSupabase } from "../lib/supabase";
 
 type AuthContextValue = {
   session: Session | null;
@@ -17,6 +17,8 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const supabase = getSupabase();
+  const isSupabaseConfigured = Boolean(supabase);
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
   const [checkedUserId, setCheckedUserId] = useState<string | null>(null);
@@ -50,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
       subscription.subscription.unsubscribe();
     };
-  }, []);
+  }, [supabase]);
 
   useEffect(() => {
     if (!supabase || !session?.user.id) {
@@ -79,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return () => { active = false; };
-  }, [session?.user.id]);
+  }, [session?.user.id, supabase]);
 
   // Never reuse another account’s role while the next session is being checked.
   const accessLoading = Boolean(session && checkedUserId !== session.user.id);
@@ -90,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     configured: isSupabaseConfigured,
     accountStatus: session && !accessLoading ? accountStatus : null,
     isAdmin: Boolean(session && !accessLoading && accountStatus === "active" && isAdmin),
-  }), [accessLoading, accountStatus, authLoading, isAdmin, session]);
+  }), [accessLoading, accountStatus, authLoading, isAdmin, isSupabaseConfigured, session]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
