@@ -39,6 +39,31 @@ await writeFile(file("assets/escoapesca.svg"), horizontal);
 await writeFile(file(app + "escoapesca.svg"), horizontal);
 await writeFile(file(app + "escoapesca-light.svg"), daylight);
 
+// Keep both the mark and the name inside the central square for compact link previews.
+const contours = Array.from({ length: 10 }, (_, n) =>
+  `<path transform="translate(0 ${n * 25})" d="M-50 150C140 135 205 405 420 340S740 100 870 185S1060 310 1250 50"/>`
+).join("");
+const preview = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+  <defs>
+    <radialGradient id="depth">
+      <stop stop-color="#103a48"/><stop offset="1" stop-color="#06121c"/>
+    </radialGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#24eddb" stop-opacity=".28"/>
+      <stop offset=".28" stop-color="#24eddb" stop-opacity="0"/>
+      <stop offset=".72" stop-color="#24eddb" stop-opacity="0"/>
+      <stop offset="1" stop-color="#24eddb" stop-opacity=".28"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#depth)"/>
+  <g fill="none" stroke="url(#fade)" stroke-width="2">${contours}</g>
+  <g transform="translate(388 39) scale(3.3125)">${artwork(mark)}</g>
+  <g transform="translate(320 479) scale(.912)">${artwork(wordmark)}</g>
+</svg>`;
+await sharp(Buffer.from(preview), { density: 144 }).resize(1200)
+  .jpeg({ quality: 92, chromaSubsampling: "4:4:4" })
+  .toFile(file("assets/escoapesca-share-v1.jpg"));
+
 // Render each frame on its target pixel grid so the eye and barb stay distinct.
 const sizes = [16, 32, 48];
 const directory = Buffer.alloc(6 + 16 * sizes.length);

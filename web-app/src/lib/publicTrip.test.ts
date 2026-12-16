@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { shareMetadata } from "./shareMetadata";
+import { publicTripUrl } from "./tripShare";
 import {
   canRequestPublicTrip,
   publicTripPhase,
@@ -51,5 +53,18 @@ describe("public trip lifecycle", () => {
     expect(publicTripShareDescription(futureTrip)).toBe(
       "Spinning domenica mattina · EP-1234567890 · Spot protetto · Fiumicino, Roma. Scopri i dettagli su EscoAPesca.",
     );
+  });
+
+  it("usa il link pubblico di WhatsApp e una copertina comune per le anteprime", () => {
+    const url = publicTripUrl(futureTrip.id);
+    const meta = shareMetadata(futureTrip.title, publicTripShareDescription(futureTrip), url);
+    expect(meta.openGraph.url).toBe(url);
+    expect(meta.openGraph.images).toEqual([expect.objectContaining({
+      url: "https://www.escoapesca.it/assets/escoapesca-share-v1.jpg",
+      width: 1200,
+      height: 630,
+      type: "image/jpeg",
+    })]);
+    expect(meta.twitter.images).toEqual([meta.openGraph.images[0].url]);
   });
 });

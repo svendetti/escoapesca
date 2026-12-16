@@ -10,6 +10,7 @@ import {
 import { formatTripSchedule } from "../../../src/lib/tripExperience";
 import { PublicTripAction } from "./PublicTripAction";
 import { Brand } from "../../../src/components/Brand";
+import { shareMetadata } from "../../../src/lib/shareMetadata";
 
 export const dynamic = "force-dynamic";
 
@@ -74,30 +75,12 @@ export async function generateMetadata({ params }: PageProps) {
   const trip = await loadPublicTrip(tripId);
   const canonical = `${APP_ORIGIN}/u/${tripId}`;
 
-  if (!trip) {
-    return {
-      title: "Uscita non disponibile — EscoAPesca",
-      description: "Questa uscita non è disponibile.",
-      robots: { index: false, follow: true },
-      alternates: { canonical },
-    };
-  }
-
-  const title = `${trip.title} — EscoAPesca`;
-  const description = publicTripShareDescription(trip);
+  const title = trip ? `${trip.title} — EscoAPesca` : "Uscita non disponibile — EscoAPesca";
+  const description = trip ? publicTripShareDescription(trip) : "Questa uscita non è disponibile.";
   return {
-    title,
-    description,
+    ...shareMetadata(title, description, canonical),
     robots: { index: false, follow: true },
     alternates: { canonical },
-    openGraph: {
-      type: "website",
-      locale: "it_IT",
-      siteName: "EscoAPesca",
-      url: canonical,
-      title,
-      description,
-    },
   };
 }
 

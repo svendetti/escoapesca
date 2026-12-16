@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
+import { shareMetadata } from "../src/lib/shareMetadata";
 import "../src/styles.css";
 import "../src/label-alignment.css";
 import "../src/notturna.css";
 import "../src/giorno.css";
 
 export const metadata = {
-  title: "EscoAPesca Beta",
-  description: "Trova pescatori compatibili nel Lazio.",
+  ...shareMetadata("EscoAPesca Beta", "Trova pescatori compatibili nel Lazio.", "https://app.escoapesca.it/"),
   themeColor: "#06121C",
 };
 
