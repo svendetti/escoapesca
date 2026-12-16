@@ -33,9 +33,9 @@ BEGIN
     RAISE EXCEPTION 'Le decisioni non devono usare UPDATE diretto dal client';
   END IF;
 
-  SELECT pg_get_functiondef('public.decide_trip_participation(uuid,text)'::regprocedure)
+  SELECT pg_get_functiondef('rpc_internal.decide_trip_participation(uuid,text)'::regprocedure)
   INTO decision_definition;
-  SELECT pg_get_functiondef('public.confirm_fishing_trip(uuid)'::regprocedure)
+  SELECT pg_get_functiondef('rpc_internal.confirm_fishing_trip(uuid)'::regprocedure)
   INTO confirmation_definition;
 
   IF position('FOR UPDATE OF trip, participant' IN decision_definition) = 0
@@ -53,15 +53,15 @@ BEGIN
   IF NOT (
     SELECT prosecdef
     FROM pg_proc
-    WHERE oid = 'public.list_trip_participation_requests(uuid)'::regprocedure
+    WHERE oid = 'rpc_internal.list_trip_participation_requests(uuid)'::regprocedure
   ) OR NOT (
     SELECT prosecdef
     FROM pg_proc
-    WHERE oid = 'public.decide_trip_participation(uuid,text)'::regprocedure
+    WHERE oid = 'rpc_internal.decide_trip_participation(uuid,text)'::regprocedure
   ) OR NOT (
     SELECT prosecdef
     FROM pg_proc
-    WHERE oid = 'public.confirm_fishing_trip(uuid)'::regprocedure
+    WHERE oid = 'rpc_internal.confirm_fishing_trip(uuid)'::regprocedure
   ) THEN
     RAISE EXCEPTION 'Le RPC devono applicare i controlli espliciti nel confine privilegiato';
   END IF;

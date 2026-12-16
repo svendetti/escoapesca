@@ -45,7 +45,7 @@ BEGIN
     RAISE EXCEPTION 'La pagina pubblica espone l’identità dell’organizzatore';
   END IF;
 
-  SELECT lower(pg_get_functiondef('public.list_trip_group_members(uuid)'::regprocedure))
+  SELECT lower(pg_get_functiondef('rpc_internal.list_trip_group_members(uuid)'::regprocedure))
   INTO group_definition;
   IF position('auth.uid()' IN group_definition) = 0
      OR position('accepted' IN group_definition) = 0

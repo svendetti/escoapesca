@@ -5,32 +5,32 @@ DECLARE
   secured_function record;
   client_function_count integer;
   expected_client_functions regprocedure[] := ARRAY[
-    'public.admin_cancel_fishing_trip(uuid,text)',
-    'public.admin_reset_operational_data(text)',
-    'public.admin_set_fishing_trip_visibility(uuid,boolean,text)',
-    'public.admin_set_user_status(uuid,text,text)',
-    'public.cancel_trip_participation(uuid)',
-    'public.confirm_fishing_trip(uuid)',
-    'public.decide_trip_participation(uuid,text)',
-    'public.delete_my_fishing_trip_draft(uuid)',
-    'public.get_admin_dashboard(integer)',
-    'public.get_public_fishing_trip(uuid)',
-    'public.get_trip_organizer_summary(uuid)',
-    'public.list_my_hidden_trip_ids()',
-    'public.list_my_trip_feedback()',
-    'public.list_my_trip_participations()',
-    'public.list_trip_group_members(uuid)',
-    'public.list_trip_invite_candidates(uuid,text,integer)',
-    'public.list_trip_participation_requests(uuid)',
+    'rpc_internal.admin_cancel_fishing_trip(uuid,text)',
+    'rpc_internal.admin_reset_operational_data(text)',
+    'rpc_internal.admin_set_fishing_trip_visibility(uuid,boolean,text)',
+    'rpc_internal.admin_set_user_status(uuid,text,text)',
+    'rpc_internal.cancel_trip_participation(uuid)',
+    'rpc_internal.confirm_fishing_trip(uuid)',
+    'rpc_internal.decide_trip_participation(uuid,text)',
+    'rpc_internal.delete_my_fishing_trip_draft(uuid)',
+    'rpc_internal.get_admin_dashboard(integer)',
+    'rpc_internal.get_public_fishing_trip(uuid)',
+    'rpc_internal.get_trip_organizer_summary(uuid)',
+    'rpc_internal.list_my_hidden_trip_ids()',
+    'rpc_internal.list_my_trip_feedback()',
+    'rpc_internal.list_my_trip_participations()',
+    'rpc_internal.list_trip_group_members(uuid)',
+    'rpc_internal.list_trip_invite_candidates(uuid,text,integer)',
+    'rpc_internal.list_trip_participation_requests(uuid)',
     'private.is_active_trip_organizer(uuid)',
-    'public.remove_my_push_subscription(text)',
-    'public.request_trip_participation(uuid,text)',
-    'public.search_fishing_trips(text,text,smallint,text,timestamptz,timestamptz,integer)',
-    'public.send_test_push_notification()',
-    'public.send_trip_invitation(uuid,uuid)',
-    'public.set_my_trip_history_hidden(uuid,boolean)',
-    'public.submit_trip_feedback(uuid,boolean,boolean,boolean,smallint,text)',
-    'public.upsert_my_push_subscription(text,text,text,bigint)'
+    'rpc_internal.remove_my_push_subscription(text)',
+    'rpc_internal.request_trip_participation(uuid,text)',
+    'rpc_internal.search_fishing_trips(text,text,smallint,text,timestamptz,timestamptz,integer)',
+    'rpc_internal.send_test_push_notification()',
+    'rpc_internal.send_trip_invitation(uuid,uuid)',
+    'rpc_internal.set_my_trip_history_hidden(uuid,boolean)',
+    'rpc_internal.submit_trip_feedback(uuid,boolean,boolean,boolean,smallint,text)',
+    'rpc_internal.upsert_my_push_subscription(text,text,text,bigint)'
   ]::regprocedure[];
   function_definition text;
   function_result text;
@@ -41,7 +41,7 @@ BEGIN
   JOIN pg_namespace AS namespace
     ON namespace.oid = procedure.pronamespace
   WHERE procedure.prosecdef
-    AND namespace.nspname IN ('public', 'private')
+    AND namespace.nspname IN ('public', 'private', 'rpc_internal')
     AND (
       has_function_privilege('anon', procedure.oid, 'EXECUTE')
       OR has_function_privilege('authenticated', procedure.oid, 'EXECUTE')
@@ -52,7 +52,7 @@ BEGIN
     FROM pg_proc AS procedure
     JOIN pg_namespace AS namespace ON namespace.oid = procedure.pronamespace
     WHERE procedure.prosecdef
-      AND namespace.nspname IN ('public', 'private')
+      AND namespace.nspname IN ('public', 'private', 'rpc_internal')
       AND (
         has_function_privilege('anon', procedure.oid, 'EXECUTE')
         OR has_function_privilege('authenticated', procedure.oid, 'EXECUTE')
@@ -71,7 +71,7 @@ BEGIN
     JOIN pg_namespace AS namespace
       ON namespace.oid = procedure.pronamespace
     WHERE procedure.prosecdef
-      AND namespace.nspname IN ('public', 'private')
+      AND namespace.nspname IN ('public', 'private', 'rpc_internal')
       AND (
         has_function_privilege('anon', procedure.oid, 'EXECUTE')
         OR has_function_privilege('authenticated', procedure.oid, 'EXECUTE')
@@ -96,7 +96,7 @@ BEGIN
     END IF;
 
     IF has_function_privilege('anon', secured_function.oid, 'EXECUTE')
-      AND secured_function.oid <> 'public.get_public_fishing_trip(uuid)'::regprocedure
+      AND secured_function.oid <> 'rpc_internal.get_public_fishing_trip(uuid)'::regprocedure
     THEN
       RAISE EXCEPTION 'RPC anonima non prevista: %.%',
         secured_function.nspname, secured_function.proname;
@@ -128,7 +128,7 @@ BEGIN
   END IF;
 
   SELECT pg_get_functiondef(
-    'public.get_admin_dashboard(integer)'::regprocedure
+    'rpc_internal.get_admin_dashboard(integer)'::regprocedure
   )
   INTO function_definition;
   IF function_definition NOT ILIKE '%private.require_current_admin%' THEN
@@ -136,7 +136,7 @@ BEGIN
   END IF;
 
   SELECT pg_get_functiondef(
-    'public.admin_set_user_status(uuid,text,text)'::regprocedure
+    'rpc_internal.admin_set_user_status(uuid,text,text)'::regprocedure
   )
   INTO function_definition;
   IF function_definition NOT ILIKE '%private.require_current_admin%' THEN
@@ -144,7 +144,7 @@ BEGIN
   END IF;
 
   SELECT pg_get_functiondef(
-    'public.admin_cancel_fishing_trip(uuid,text)'::regprocedure
+    'rpc_internal.admin_cancel_fishing_trip(uuid,text)'::regprocedure
   )
   INTO function_definition;
   IF function_definition NOT ILIKE '%private.require_current_admin%' THEN
@@ -152,7 +152,7 @@ BEGIN
   END IF;
 
   SELECT pg_get_functiondef(
-    'public.admin_reset_operational_data(text)'::regprocedure
+    'rpc_internal.admin_reset_operational_data(text)'::regprocedure
   )
   INTO function_definition;
   IF function_definition NOT ILIKE '%private.require_current_admin%'
@@ -162,7 +162,7 @@ BEGIN
   END IF;
 
   SELECT pg_get_functiondef(
-    'public.get_public_fishing_trip(uuid)'::regprocedure
+    'rpc_internal.get_public_fishing_trip(uuid)'::regprocedure
   )
   INTO function_definition;
   SELECT pg_get_function_result(

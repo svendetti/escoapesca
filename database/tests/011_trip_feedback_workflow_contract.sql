@@ -13,11 +13,11 @@ BEGIN
     RAISE EXCEPTION 'Manca submit_trip_feedback(...)';
   END IF;
 
-  SELECT pg_get_functiondef('public.list_my_trip_feedback()'::regprocedure)
+  SELECT pg_get_functiondef('rpc_internal.list_my_trip_feedback()'::regprocedure)
   INTO list_definition;
 
   SELECT pg_get_functiondef(
-    'public.submit_trip_feedback(uuid,boolean,boolean,boolean,smallint,text)'::regprocedure
+    'rpc_internal.submit_trip_feedback(uuid,boolean,boolean,boolean,smallint,text)'::regprocedure
   )
   INTO submit_definition;
 

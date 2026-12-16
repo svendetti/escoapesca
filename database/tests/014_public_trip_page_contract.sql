@@ -9,7 +9,7 @@ BEGIN
     RAISE EXCEPTION 'Manca get_public_fishing_trip(uuid)';
   END IF;
 
-  SELECT pg_get_functiondef('public.get_public_fishing_trip(uuid)'::regprocedure)
+  SELECT pg_get_functiondef('rpc_internal.get_public_fishing_trip(uuid)'::regprocedure)
   INTO function_definition;
 
   SELECT pg_get_function_result('public.get_public_fishing_trip(uuid)'::regprocedure)
@@ -18,7 +18,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1
     FROM pg_proc
-    WHERE oid = 'public.get_public_fishing_trip(uuid)'::regprocedure
+    WHERE oid = 'rpc_internal.get_public_fishing_trip(uuid)'::regprocedure
       AND prosecdef
       AND proconfig @> ARRAY['search_path=""']
   ) THEN

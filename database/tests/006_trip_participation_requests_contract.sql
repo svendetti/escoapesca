@@ -50,11 +50,11 @@ BEGIN
   IF NOT (
     SELECT prosecdef
     FROM pg_proc
-    WHERE oid = 'public.request_trip_participation(uuid,text)'::regprocedure
+    WHERE oid = 'rpc_internal.request_trip_participation(uuid,text)'::regprocedure
   ) OR NOT (
     SELECT prosecdef
     FROM pg_proc
-    WHERE oid = 'public.cancel_trip_participation(uuid)'::regprocedure
+    WHERE oid = 'rpc_internal.cancel_trip_participation(uuid)'::regprocedure
   ) THEN
     RAISE EXCEPTION 'Le RPC devono applicare i controlli espliciti nel confine privilegiato';
   END IF;

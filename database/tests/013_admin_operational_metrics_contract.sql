@@ -74,7 +74,7 @@ BEGIN
 
   IF position(
     'private.require_current_admin' IN
-    pg_get_functiondef('public.get_admin_dashboard(integer)'::regprocedure)
+    pg_get_functiondef('rpc_internal.get_admin_dashboard(integer)'::regprocedure)
   ) = 0 THEN
     RAISE EXCEPTION 'get_admin_dashboard non verifica il ruolo Admin';
   END IF;

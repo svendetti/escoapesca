@@ -1,4 +1,5 @@
 import { setPendingEmail } from "../lib/pendingEmail";
+import { newPasswordIssue } from "../lib/passwordCheck";
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -69,6 +70,12 @@ export function RegisterPage() {
 
     setSubmitting(true);
     try {
+      const issue = await newPasswordIssue(values.password);
+      if (issue) {
+        setErrors({ password: issue });
+        document.getElementById("register-password")?.focus();
+        return;
+      }
       const email = values.email.trim();
       const profilePath = withReturnPath("/profilo", requestedReturnPath);
       const { data, error } = await requireSupabase().auth.signUp({
@@ -122,7 +129,7 @@ export function RegisterPage() {
           </label>
           <label>
             Password
-            <input aria-describedby="password-error" autoComplete="new-password" name="password" required aria-invalid={Boolean(errors.password)} type="password" value={values.password} onChange={updateText} />
+            <input id="register-password" aria-describedby="password-error" autoComplete="new-password" name="password" required aria-invalid={Boolean(errors.password)} type="password" value={values.password} onChange={updateText} />
             {!errors.password && <span className="field-help">Almeno 10 caratteri.</span>}
             <FormError id="password-error" message={errors.password} />
           </label>

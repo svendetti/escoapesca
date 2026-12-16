@@ -8,7 +8,7 @@ BEGIN
   INTO function_oid, function_definition, function_result
   FROM pg_proc AS procedure
   JOIN pg_namespace AS namespace ON namespace.oid = procedure.pronamespace
-  WHERE namespace.nspname = 'public'
+  WHERE namespace.nspname = 'rpc_internal'
     AND procedure.proname = 'search_fishing_trips';
 
   IF function_oid IS NULL THEN

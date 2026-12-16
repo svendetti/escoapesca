@@ -8,7 +8,7 @@ BEGIN
   INTO discovery_oid, discovery_definition
   FROM pg_proc AS procedure
   JOIN pg_namespace AS namespace ON namespace.oid = procedure.pronamespace
-  WHERE namespace.nspname = 'public'
+  WHERE namespace.nspname = 'rpc_internal'
     AND procedure.proname = 'search_fishing_trips'
     AND pg_get_function_identity_arguments(procedure.oid) =
       'p_province_code text, p_zone text, p_technique_id smallint, p_water_type text, p_starts_from timestamp with time zone, p_starts_before timestamp with time zone, p_limit integer';

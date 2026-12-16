@@ -23,7 +23,7 @@ BEGIN
   END IF;
 
   SELECT lower(pg_get_functiondef(
-    'public.admin_reset_operational_data(text)'::regprocedure
+    'rpc_internal.admin_reset_operational_data(text)'::regprocedure
   ))
   INTO function_definition;
 

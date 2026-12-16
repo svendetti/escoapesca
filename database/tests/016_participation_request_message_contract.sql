@@ -31,7 +31,7 @@ BEGIN
     RAISE EXCEPTION 'request message RPC privileges are unsafe';
   END IF;
 
-  SELECT pg_get_functiondef('public.request_trip_participation(uuid,text)'::regprocedure)
+  SELECT pg_get_functiondef('rpc_internal.request_trip_participation(uuid,text)'::regprocedure)
   INTO request_definition;
 
   IF request_definition NOT ILIKE '%nullif(btrim%'

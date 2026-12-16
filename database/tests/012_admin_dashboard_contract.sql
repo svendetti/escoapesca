@@ -47,20 +47,20 @@ BEGIN
     RAISE EXCEPTION 'anon can execute admin_cancel_fishing_trip';
   END IF;
 
-  SELECT pg_get_functiondef('public.get_admin_dashboard(integer)'::regprocedure)
+  SELECT pg_get_functiondef('rpc_internal.get_admin_dashboard(integer)'::regprocedure)
   INTO function_definition;
   IF position('private.require_current_admin' IN function_definition) = 0 THEN
     RAISE EXCEPTION 'dashboard does not enforce admin access';
   END IF;
 
-  SELECT pg_get_functiondef('public.admin_set_user_status(uuid,text,text)'::regprocedure)
+  SELECT pg_get_functiondef('rpc_internal.admin_set_user_status(uuid,text,text)'::regprocedure)
   INTO function_definition;
   IF position('admin_actions' IN function_definition) = 0
      OR position('p_user_id = admin_user_id' IN function_definition) = 0 THEN
     RAISE EXCEPTION 'user moderation audit or self-protection missing';
   END IF;
 
-  SELECT pg_get_functiondef('public.admin_cancel_fishing_trip(uuid,text)'::regprocedure)
+  SELECT pg_get_functiondef('rpc_internal.admin_cancel_fishing_trip(uuid,text)'::regprocedure)
   INTO function_definition;
   IF position('admin_actions' IN function_definition) = 0
      OR position('app_events' IN function_definition) = 0 THEN

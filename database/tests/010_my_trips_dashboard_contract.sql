@@ -8,7 +8,7 @@ BEGIN
   FROM pg_proc AS procedure
   JOIN pg_namespace AS namespace
     ON namespace.oid = procedure.pronamespace
-  WHERE namespace.nspname = 'public'
+  WHERE namespace.nspname = 'rpc_internal'
     AND procedure.proname = 'list_my_trip_participations'
     AND pg_get_function_identity_arguments(procedure.oid) = '';
 
