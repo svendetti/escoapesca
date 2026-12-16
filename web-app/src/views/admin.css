@@ -137,3 +137,15 @@
 
 .admin-status.hidden { background: rgba(255, 193, 92, .14); color: #ffd995; }
 .admin-trip-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: .9rem; }
+.admin-page :is(.admin-list, .admin-card, .admin-user-item, .admin-metrics article, .admin-modal) { min-width: 0; overflow-wrap: anywhere; }
+.admin-modal { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; }
+.admin-modal-actions, .admin-card-title, .admin-section > summary { flex-wrap: wrap; }
+@media (max-width: 420px) {
+  .admin-metrics article, .admin-metric-group { padding: .7rem; }
+  .admin-modal-actions, .admin-trip-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-color-scheme: light) {
+  .admin-page :is(.admin-metric-group, .admin-metrics article, .admin-card, .admin-user-item, .admin-modal, .admin-section) { background: var(--night-surface); }
+  .admin-page .admin-danger-zone { background: #fff1ef; }
+  .admin-page :is(.admin-status, .admin-rating, .admin-confirmation-token) { color: var(--ink); }
+}

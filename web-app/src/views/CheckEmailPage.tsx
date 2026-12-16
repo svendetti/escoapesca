@@ -1,3 +1,4 @@
+import { readPendingEmail } from "../lib/pendingEmail";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Notice } from "../components/Notice";
@@ -17,7 +18,7 @@ export function CheckEmailPage() {
     new URLSearchParams(location.search).get("returnTo"),
   ) ?? peekReturnPath();
   if (requestedReturnPath) rememberReturnPath(requestedReturnPath);
-  const [email] = useState(() => locationEmail ?? sessionStorage.getItem("escoapesca:pending-email") ?? "");
+  const [email] = useState(() => locationEmail ?? readPendingEmail());
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<{ kind: "error" | "success"; text: string } | null>(null);
 

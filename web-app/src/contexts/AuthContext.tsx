@@ -1,3 +1,5 @@
+import { clearTripDrafts } from "../lib/tripDraft";
+import { setPendingEmail } from "../lib/pendingEmail";
 import type { Session, User } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -17,7 +19,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
-  const [accessLoading, setAccessLoading] = useState(false);
+  const [checkedUserId, setCheckedUserId] = useState<string | null>(null);
   const [accountStatus, setAccountStatus] = useState<"active" | "disabled" | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -38,9 +40,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
     const { data: subscription } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (_event === "SIGNED_OUT") clearTripDrafts();
       setSession(nextSession);
       setAuthLoading(false);
-      if (nextSession) sessionStorage.removeItem("escoapesca:pending-email");
+      if (nextSession) setPendingEmail(null);
     });
 
     return () => {
@@ -53,12 +56,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase || !session?.user.id) {
       setAccountStatus(null);
       setIsAdmin(false);
-      setAccessLoading(false);
+      setCheckedUserId(null);
       return;
     }
 
     let active = true;
-    setAccessLoading(true);
+    const userId = session.user.id;
     void Promise.all([
       supabase.from("app_users").select("status").eq("id", session.user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", session.user.id).eq("role", "admin").maybeSingle(),
@@ -72,19 +75,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccountStatus(null);
       setIsAdmin(false);
     }).finally(() => {
-      if (active) setAccessLoading(false);
+      if (active) setCheckedUserId(userId);
     });
 
     return () => { active = false; };
   }, [session?.user.id]);
 
+  // Never reuse another account’s role while the next session is being checked.
+  const accessLoading = Boolean(session && checkedUserId !== session.user.id);
   const value = useMemo<AuthContextValue>(() => ({
     session,
     user: session?.user ?? null,
     loading: authLoading || accessLoading,
     configured: isSupabaseConfigured,
-    accountStatus,
-    isAdmin,
+    accountStatus: session && !accessLoading ? accountStatus : null,
+    isAdmin: Boolean(session && !accessLoading && accountStatus === "active" && isAdmin),
   }), [accessLoading, accountStatus, authLoading, isAdmin, session]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

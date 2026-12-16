@@ -1,3 +1,4 @@
+import { MatchAlerts } from "../components/Community";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Notice } from "../components/Notice";
@@ -82,6 +83,7 @@ export function NotificationsPage() {
       </div>
 
       <PushNotificationPanel />
+      <MatchAlerts />
       {error && <Notice kind="error">{error}</Notice>}
 
       {!error && notifications.length === 0 ? (

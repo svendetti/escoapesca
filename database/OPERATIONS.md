@@ -119,3 +119,9 @@ Applicare la migration ed eseguire
 pubblicazione del relativo bottone Admin. Il test non esegue il reset.
 
 I controlli statici non sostituiscono i test SQL. Nella revisione del 14 novembre 2026 manca `psql`; Docker CLI è presente ma il daemon non è attivo. I 22 contratti devono essere collaudati dopo un replay completo su un ambiente isolato. Il verbale storico P0.11 e la presenza delle migrazioni remote non sostituiscono questa verifica.
+
+## Funzioni della community del 16 dicembre 2026
+
+Distribuire il worker `process-push-outbox` con il supporto di `trip_match` prima di abilitare la nuova UI. Applicare `migrations/20261216092022_community_tools.sql` dopo le precedenti migrazioni. Lasciare lo schema `community` fuori dagli schemi esposti da PostgREST. Il solo punto d’ingresso client è `public.community_action` per utenti autenticati. La migrazione aggiorna anche `search_fishing_trips` per escludere gli organizzatori bloccati nelle due direzioni.
+
+Controllare `tests/023_community_contract.sql` e la presenza in `cron.job` del job attivo `community-retention` alle 03:17 nel fuso di pg_cron. In collaudo isolato i job possono essere disabilitati. La tabella privata degli avvisi conserva l’ultimo invio anche durante la disattivazione. La routine di reset delle uscite elimina in cascata i relativi messaggi e segnalazioni. I blocchi e le preferenze sono legati all’account.

@@ -42,6 +42,12 @@ describe("return path", () => {
     expect(normalizeInternalReturnPath("javascript:alert(1)")).toBeNull();
   });
 
+  it("ricontrolla il percorso dopo la normalizzazione URL", () => {
+    expect(normalizeInternalReturnPath("/a/..//other.example")).toBeNull();
+    expect(normalizeInternalReturnPath("/%2e%2e//other.example")).toBeNull();
+    expect(normalizeInternalReturnPath("/a/../profilo")).toBe("/profilo");
+  });
+
   it("scarta valori scaduti o alterati", () => {
     const encoded = encodeStoredReturnPath("/u/abc", 1_000);
     expect(decodeStoredReturnPath(encoded, 1_001)).toBe("/u/abc");

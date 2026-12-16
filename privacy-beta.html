@@ -2,29 +2,30 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06121c">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="index,follow">
   <meta name="description" content="Informativa privacy dell'applicazione Beta EscoAPesca.">
   <link rel="canonical" href="https://www.escoapesca.it/privacy-beta.html">
   <title>Privacy applicazione Beta — EscoAPesca</title>
-  <style>
-    :root { color: #14343c; background: #f3f7f5; font-family: Inter, system-ui, sans-serif; }
-    body { margin: 0; }
-    main { background: white; border: 1px solid #d6e2df; border-radius: 18px; margin: 2rem auto; max-width: 780px; padding: clamp(1.2rem, 5vw, 3rem); }
-    h1, h2 { color: #083f4d; }
-    h1 { font-size: clamp(2rem, 8vw, 3rem); line-height: 1; }
-    h2 { margin-top: 2rem; }
-    p, li { line-height: 1.65; }
-    .meta, .review { color: #587078; }
-    .review { background: #fff6d8; border: 1px solid #ecd78a; border-radius: 10px; padding: .8rem 1rem; }
-    a { color: #075668; }
-  </style>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg?v=3">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/landing.css">
 </head>
-<body>
-  <main>
-    <a href="/">← Torna a EscoAPesca</a> · <a href="https://app.escoapesca.it/registrati?utm_source=escoapesca.it&amp;utm_medium=referral&amp;utm_campaign=beta_lazio&amp;utm_content=privacy_registrati">Apri l’app</a>
-    <h1>Privacy dell’applicazione Beta</h1>
-    <p class="meta">Versione Beta 0.1 — aggiornata il 29 agosto 2026</p>
+<body class="legal" id="top">
+  <a class="skip" href="#main-content">Vai al contenuto</a>
+  <header class="wrap">
+    <a class="brand" href="./" aria-label="EscoAPesca home">
+      <img width="800" height="164" src="assets/escoapesca.svg" alt="EscoAPesca">
+    </a>
+    <a class="login" href="https://app.escoapesca.it/registrati?utm_source=escoapesca.it&amp;utm_medium=referral&amp;utm_campaign=beta_lazio&amp;utm_content=privacy_registrati">Apri l’app</a>
+  </header>
+  <main class="wrap" id="main-content" aria-labelledby="titolo">
+    <div class="kicker">EscoAPesca · Beta Lazio</div>
+    <h1 id="titolo">Privacy dell’applicazione Beta</h1>
+    <p class="meta">Versione Beta 0.1 — aggiornata il 16 dicembre 2026</p>
     <p class="review"><strong>Nota:</strong> testo operativo preliminare da sottoporre a revisione legale periodica durante la Beta.</p>
 
     <h2>1. Titolare e contatti</h2>
@@ -34,9 +35,14 @@
     <p>Trattiamo nome, email, provincia, comune o zona, fascia di età, descrizione e foto facoltative, preferenze e livello di pesca, disponibilità e distanza indicativa di spostamento. Trattiamo inoltre i dati necessari a gestire uscite, inviti, richieste, stati di partecipazione, conferme e feedback.</p>
     <p>Se attivi le notifiche sul telefono, trattiamo anche l’endpoint di sottoscrizione Web Push e le relative chiavi tecniche del browser o dispositivo. Questi dati servono esclusivamente a recapitare gli avvisi richiesti e non contengono il punto preciso degli spot.</p>
 
+    <p>La Home e la ricerca ordinano le uscite in base al profilo. Le distanze sono calcolate sul dispositivo fra località indicative. Puoi scegliere l’ordine per data. La scheda del browser conserva filtri e bozze per account. La bozza esclude il campo dedicato all’incontro, viene rimossa alla pubblicazione o alla disconnessione e può essere eliminata dal modulo. Le nuove foto vengono ridimensionate e ricodificate sul dispositivo.</p>
+    <p>Nel contesto delle uscite i pescatori possono vedere livello, tecniche, conteggi di uscite concluse e conferme di svolgimento ricevute. I commenti del feedback restano privati. Trattiamo inoltre messaggi della chat di gruppo, preferenze per gli avvisi, blocchi e segnalazioni per la moderazione.</p>
+
     <h2>3. Spot protetti</h2>
     <p>La zona generica dell’uscita e i dettagli precisi sono conservati separatamente. La zona generica può essere condivisa; il punto d’incontro, le coordinate e le note private non sono pubblici e sono accessibili soltanto all’organizzatore e agli utenti autorizzati secondo il flusso di conferma dell’app. La condivisione pubblica dell’uscita non espone lo spot preciso. Non condividiamo automaticamente telefono o email tra utenti.</p>
     <p>Una singola uscita non in bozza può essere consultata anche senza account tramite il relativo link. La pagina mostra soltanto informazioni pubbliche dell’uscita, come titolo, tecnica, data, provincia, zona generica, descrizione, disponibilità e stato. Non mostra il nome o l’identificativo dell’organizzatore, i partecipanti, le foto profilo, i contatti o i dettagli privati dello spot.</p>
+
+    <p>La chat è disponibile all’organizzatore e ai partecipanti confermati finché l’uscita è confermata e in corso o futura. Evita di condividere coordinate e contatti in chat. Un blocco interrompe nuove richieste e inviti reciproci e nasconde i messaggi reciproci. Non annulla le partecipazioni già accettate.</p>
 
     <h2>4. Finalità e basi giuridiche</h2>
     <ul>
@@ -50,7 +56,10 @@
     <h2>5. Fornitori e trasferimenti</h2>
     <p>Autenticazione, database e foto profilo sono gestiti tramite Supabase. Hosting ed email transazionali sono affidati a fornitori tecnici necessari all’erogazione della Beta. Quando attivi le notifiche push, l’endpoint e il messaggio cifrato sono trasmessi al servizio push gestito dal produttore del browser o del sistema operativo, per esempio Apple, Google o Mozilla. I fornitori trattano dati secondo i rispettivi ruoli e accordi; eventuali trasferimenti fuori dallo Spazio Economico Europeo richiedono garanzie previste dalla normativa.</p>
 
+    <p>Quando apri il meteo, il browser contatta <a href="https://open-meteo.com/en/terms">Open-Meteo</a> per la località pubblica. Il fornitore riceve l’indirizzo IP della connessione e le coordinate arrotondate della località. L’app esclude il punto d’incontro, le note, la posizione del dispositivo e gli identificativi dell’uscita e dell’account.</p>
+
     <h2>6. Conservazione</h2>
+    <p>La pulizia giornaliera rimuove i messaggi più vecchi di 30 giorni e quelli delle uscite annullate o terminate da oltre un giorno. Le segnalazioni chiuse vengono rimosse dalla stessa procedura dopo 90 giorni. Puoi rimuovere i blocchi dal profilo e disattivare gli avvisi per affinità da Avvisi.</p>
     <p>I dati dell’account sono conservati finché partecipi alla Beta o finché necessari alle finalità indicate. Le sottoscrizioni push restano attive finché le disattivi, elimini l’account o il servizio push le dichiara non più valide. Le durate per account inattivi, uscite, log di sicurezza e feedback saranno definite e aggiornate durante la sperimentazione. Su richiesta di cancellazione elimineremo o anonimizzeremo i dati, salvo obblighi di legge o necessità di tutela.</p>
 
     <h2>7. Accesso e sicurezza</h2>
@@ -62,5 +71,11 @@
     <h2>9. Maggiore età e decisioni automatizzate</h2>
     <p>La Beta è riservata ai maggiorenni. Non sono previste decisioni esclusivamente automatizzate con effetti giuridici; il matching iniziale può essere assistito manualmente.</p>
   </main>
+  <footer class="wrap">
+    <span>© 2026 EscoAPesca</span>
+    <a href="./">Home</a>
+    <a href="termini.html">Termini</a>
+    <a href="#top">Torna su</a>
+  </footer>
 </body>
 </html>

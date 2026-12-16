@@ -66,7 +66,7 @@ describe("discoveryRpcArgs", () => {
 });
 
 describe("loadDiscoverableTrips", () => {
-  it("firma una volta ogni foto anche quando un organizzatore propone più uscite", async () => {
+  it("evita richieste di foto nella lista e conserva lo stato della partecipazione", async () => {
     const createSignedUrl = vi.fn(async (key: string) => key === "denied/avatar"
       ? { data: null, error: { message: "Not allowed" } }
       : { data: { signedUrl: "https://example.test/signed-avatar" }, error: null });
@@ -87,11 +87,8 @@ describe("loadDiscoverableTrips", () => {
     } as never);
 
     const trips = await loadDiscoverableTrips({ provinceCode: "", zone: "", techniqueId: "", waterType: "", date: "" }, "user-1");
-    expect(createSignedUrl).toHaveBeenCalledTimes(2);
-    expect(createSignedUrl).toHaveBeenCalledWith("organizer/avatar", 300);
-    expect(trips.map((trip) => trip.organizerPhotoUrl)).toEqual([
-      "https://example.test/signed-avatar", "https://example.test/signed-avatar", null,
-    ]);
+    expect(createSignedUrl).not.toHaveBeenCalled();
+    expect(query.in).toHaveBeenCalledWith("trip_id", ["trip-1", "trip-2", "trip-3"]);
     expect(trips[0].participationStatus).toBe("requested");
   });
 });

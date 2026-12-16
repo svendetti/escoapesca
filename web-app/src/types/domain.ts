@@ -133,6 +133,7 @@ export type TripParticipationRequest = {
 };
 
 export type TripDiscoveryFilters = {
+  weekend?: boolean;
   provinceCode: string;
   zone: string;
   techniqueId: number | "";
@@ -141,6 +142,7 @@ export type TripDiscoveryFilters = {
 };
 
 export type AppNotificationType =
+  | "trip_match"
   | "trip_invitation_sent"
   | "participation_requested"
   | "participation_cancelled"

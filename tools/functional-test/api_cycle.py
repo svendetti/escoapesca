@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs/functional-test-2026-11-14/api-cycle.json"
+OUT = Path(os.environ.get("ESCO_QA_OUTPUT", ROOT / "tools/functional-test/api-cycle.local.json"))
 raw = subprocess.check_output(["npm.cmd" if os.name == "nt" else "npm", "exec", "--yes", "--package=supabase@3.1.0", "--", "supabase", "status", "--workdir", str(ROOT / "tools/functional-test"), "-o", "json"], text=True)
 config = json.loads(raw[raw.index("{"):])
 base = config["API_URL"]
@@ -68,7 +68,27 @@ def trip():
     check("create trip", status == 201)
     return data[0]["id"]
 
+def community(action, token, trip_id=None, target=None, text=None):
+    return rpc("community_action", token, {"p_action": action, "p_trip": trip_id, "p_target": target, "p_text": text})
+
+def denied_action(action, token, trip_id=None, text=None):
+    return call("/rest/v1/rpc/community_action", token, {"p_action": action, "p_trip": trip_id, "p_text": text})[0] in (400,401,403)
+
+prefs = community("preferences",pt,target=org)
+check("preferences scoped to viewer",prefs["displayName"]=="QA participant" and prefs["techniqueIds"]==[1] and "bio" not in prefs)
+check("alerts off by default", not community("alerts", pt))
+check("opt in", community("alerts", pt, text="on"))
 tid = trip()
+check("one matching alert", local_sql(f"select count(*) from notifications where user_id='{part}' and notification_type='trip_match'") == "1")
+check("no unsolicited alert", local_sql(f"select count(*) from notifications where user_id='{probe}' and notification_type='trip_match'") == "0")
+check("organizer profile", community("profile",pt,tid,org)["level"]=="intermediate")
+check("anonymous denied",denied_action("alerts",None))
+check("reports restricted",denied_action("reports",pt))
+check("report",community("report",pt,tid,org,"Segnalazione di prova"))
+check("blocked",community("block",pt,tid,org) and community("blocks",pt)[0]["id"]==org)
+check("blocked discovery",all(t["id"]!=tid for t in rpc("search_fishing_trips",pt,{})))
+check("blocked contact",call("/rest/v1/rpc/request_trip_participation",pt,{"p_trip_id":tid})[0]==403)
+check("unblocked",community("unblock",pt,target=org))
 status, data = call("/rest/v1/trip_private_details", ot, {"trip_id": tid, "meeting_point_text": "Incontro sintetico", "exact_lat": 41.9, "exact_lon": 12.5})
 check("save private details", status == 201)
 private_path = "/rest/v1/trip_private_details?select=trip_id&trip_id=eq." + tid
@@ -76,11 +96,23 @@ check("private denied before request", call(private_path, pt)[1] == [])
 status, data = call("/rest/v1/rpc/search_fishing_trips", pt, {"p_limit": 50})
 check("discovery", status == 200 and any(t["id"] == tid for t in data))
 request = rpc("request_trip_participation", pt, {"p_trip_id": tid, "p_request_message": "Messaggio sintetico"})[0]
+check("batch summaries",community("summaries",ot)[0]["pending"]==1)
 check("request", request["participation_status"] == "requested")
 rpc("decide_trip_participation", ot, {"p_participant_id": request["participant_id"], "p_decision": "accepted"})
 check("accepted cannot read private", call(private_path, pt)[1] == [])
 check("capacity exhausted", rpc("get_public_fishing_trip", pt, {"p_trip_id": tid})[0]["available_places"] == 0)
+check("chat denied before confirmation",denied_action("chat",pt,tid))
 rpc("confirm_fishing_trip", ot, {"p_trip_id": tid})
+check("group chat",community("send",ot,tid,text="Ciao")[0]["mine"] and community("chat",pt,tid)[0]["body"]=="Ciao")
+check("outside chat denied",denied_action("chat",probe_token,tid))
+check("empty message denied",denied_action("send",pt,tid,"  "))
+check("long message denied",denied_action("send",pt,tid,"a"*501))
+community("block",pt,tid,org)
+check("chat respects block",community("chat",pt,tid)==[])
+community("unblock",pt,target=org)
+for i in range(10):
+    community("send",pt,tid,text=str(i))
+check("chat rate",denied_action("send",pt,tid,"11"))
 check("active group readable", len(rpc("list_trip_group_members", pt, {"p_trip_id": tid})) == 2)
 check("confirmed can read private", len(call(private_path, pt)[1]) == 1)
 check("account isolation", call("/rest/v1/fisher_profiles?select=user_id&user_id=eq." + org, pt)[1] == [])
@@ -114,9 +146,13 @@ for action in ["rejected", "cancelled"]:
             {"status": "cancelled", "cancelled_at": now.isoformat(), "cancellation_reason": "Annullamento sintetico"}, method="PATCH")
         check("organizer cancellation", status == 200 and data[0]["status"] == "cancelled")
 local_sql(f"UPDATE public.fishing_trips SET starts_at=now()-interval '8 hours', ends_at=now()-interval '4 hours' WHERE id='{tid}'")
+check("ended chat denied",denied_action("chat",pt,tid))
+check("daily alert cap", local_sql(f"select count(*) from notifications where user_id='{part}' and notification_type='trip_match'") == "1")
 for token in [ot, pt]:
     rpc("submit_trip_feedback", token, {"p_trip_id": tid, "p_trip_happened": True, "p_met_new_fisher": True, "p_would_repeat": True, "p_rating": 5, "p_comment": "Feedback sintetico"})
     check("feedback", True)
+check("completed feedback counted", community("profile",pt,tid,org)["reviews"]==1)
+check("completed participation counted", community("profile",ot,tid,part)["joined"]==1)
 status, data = call("/auth/v1/logout?scope=local", pt, {})
 check("logout participant", status == 204)
 status, data = call("/auth/v1/token?grant_type=password", body={"email": f"qa-participant-{stamp}@example.invalid", "password": "Synthetic-QA-Only-2030!"})
@@ -126,3 +162,5 @@ local_sql(f"UPDATE public.app_users SET status='disabled',disabled_at=now() WHER
 check("disabled private access revoked", call(private_path, pt)[1] == [])
 status, data = call("/rest/v1/rpc/list_trip_group_members", pt, {"p_trip_id": tid})
 check("disabled group access revoked", status == 403 and data.get("code") == "42501", {"status": status, "code": data.get("code") if isinstance(data, dict) else None})
+
+check("disabled community denied",denied_action("alerts",pt))

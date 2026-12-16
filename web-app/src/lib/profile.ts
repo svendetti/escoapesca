@@ -125,10 +125,26 @@ export async function saveProfile(values: ProfileValues) {
 
 export async function uploadProfilePhoto(userId: string, file: File) {
   const client = requireSupabase();
+  // Only upload newly encoded pixels. Do not retain EXIF, GPS or embedded previews.
+  const image = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  try {
+    if (!image.width || !image.height || image.width * image.height > 32_000_000) throw new Error("Foto troppo grande.");
+    const scale = Math.min(1, 960 / Math.max(image.width, image.height));
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error("Foto non supportata.");
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  } finally { image.close(); }
+  const pixels = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.86));
+  if (!pixels) throw new Error("Impossibile elaborare la foto.");
   const key = `${userId}/avatar`;
   const { error: uploadError } = await client.storage
     .from("profile-photos")
-    .upload(key, file, { contentType: file.type, upsert: true });
+    .upload(key, pixels, { contentType: pixels.type, upsert: true });
   if (uploadError) throw uploadError;
 
   const { error: profileError } = await client

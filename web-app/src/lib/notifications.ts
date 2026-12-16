@@ -90,6 +90,8 @@ export function notificationCopy(notification: AppNotification) {
       };
     case "participation_rejected":
       return { title: "Richiesta non accettata", message: `La tua richiesta per${trip} non è stata accettata.`, target: "/trova-uscita" };
+    case "trip_match":
+      return { title: "Nuova uscita per te", message: "Nella tua provincia" + trip + ".", target: notification.tripId ? tripPreviewPath(notification.tripId) : "/trova-uscita" };
     case "trip_invitation_sent":
       return {
         title: "Invito a un’uscita",

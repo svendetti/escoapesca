@@ -25,6 +25,7 @@ export function LoginPage() {
   ) ?? normalizeInternalReturnPath(routeState?.from) ?? peekReturnPath();
   if (requestedReturnPath) rememberReturnPath(requestedReturnPath);
   const [email, setEmail] = useState("");
+  const [visible, setVisible] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(() => routeState?.authError
     ? "Il link email non è più valido. Richiedi un nuovo link di conferma e usa quello più recente."
@@ -86,12 +87,13 @@ export function LoginPage() {
   }
 
   return (
-    <section className="auth-card page-narrow">
+    <section className="auth-card page-narrow login-card">
+      <img className="login-image" alt="" src="/images/alba-mobile.webp" width="800" height="450" />
       <div className="eyebrow">Bentornato</div>
       <h1>Accedi</h1>
-      <p>Riprendi da dove avevi lasciato.</p>
-
-      <InstallAppPrompt placement="welcome" />
+      <p>{requestedReturnPath?.startsWith("/trova-uscita") ? "Accedi per esplorare le uscite nel Lazio."
+        : requestedReturnPath?.startsWith("/crea-uscita") ? "Accedi per proporre la tua uscita."
+        : "Riprendi da dove avevi lasciato."}</p>
 
       {error && <Notice kind="error">{error}</Notice>}
       <form onSubmit={(event) => void handleSubmit(event)}>
@@ -99,10 +101,11 @@ export function LoginPage() {
           Email
           <input autoComplete="email" inputMode="email" required type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
         </label>
-        <label>
-          Password
-          <input autoComplete="current-password" required type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
-        </label>
+        <div className="password-field">
+          <label htmlFor="login-password">Password</label>
+          <input id="login-password" autoComplete="current-password" required type={visible ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} />
+          <button type="button" aria-controls="login-password" onClick={() => setVisible(v => !v)}>{visible ? "Nascondi" : "Mostra"}</button>
+        </div>
         <button className="button button-primary" disabled={!configured || submitting} type="submit">
           {submitting ? "Accesso…" : "Accedi"}
         </button>
@@ -112,6 +115,7 @@ export function LoginPage() {
         <Link to="/password-dimenticata">Password dimenticata?</Link>
         <span>Non hai un account? <Link to={withReturnPath("/registrati", requestedReturnPath)}>Registrati</Link></span>
       </div>
+      <InstallAppPrompt placement="welcome" />
     </section>
   );
 }

@@ -1,0 +1,321 @@
+[
+  {
+    "test": "signup organizer",
+    "passed": true,
+    "evidence": {
+      "status": 200
+    }
+  },
+  {
+    "test": "email confirmation API organizer",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "onboarding organizer",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "signup participant",
+    "passed": true,
+    "evidence": {
+      "status": 200
+    }
+  },
+  {
+    "test": "email confirmation API participant",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "onboarding participant",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "signup capacity-probe",
+    "passed": true,
+    "evidence": {
+      "status": 200
+    }
+  },
+  {
+    "test": "email confirmation API capacity-probe",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "onboarding capacity-probe",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "preferences scoped to viewer",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "alerts off by default",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "opt in",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "create trip",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "one matching alert",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "no unsolicited alert",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "organizer profile",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "anonymous denied",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "reports restricted",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "report",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "blocked",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "blocked discovery",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "blocked contact",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "unblocked",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "save private details",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "private denied before request",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "discovery",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "batch summaries",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "request",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "accepted cannot read private",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "capacity exhausted",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "chat denied before confirmation",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "group chat",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "outside chat denied",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "empty message denied",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "long message denied",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "chat respects block",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "chat rate",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "active group readable",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "confirmed can read private",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "account isolation",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "create trip",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "non-organizer decision denied",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "concurrent last place",
+    "passed": true,
+    "evidence": {
+      "statuses": [
+        400,
+        200
+      ]
+    }
+  },
+  {
+    "test": "one reserved place after concurrency",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "old account push is never claimed for new device owner",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "create trip",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "rejected",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "create trip",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "cancelled",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "organizer cancellation",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "ended chat denied",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "daily alert cap",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "feedback",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "feedback",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "completed feedback counted",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "completed participation counted",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "logout participant",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "login after account switch",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "disabled private access revoked",
+    "passed": true,
+    "evidence": null
+  },
+  {
+    "test": "disabled group access revoked",
+    "passed": true,
+    "evidence": {
+      "status": 403,
+      "code": "42501"
+    }
+  },
+  {
+    "test": "disabled community denied",
+    "passed": true,
+    "evidence": null
+  }
+]

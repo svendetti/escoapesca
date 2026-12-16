@@ -206,3 +206,16 @@ describe("homeDiscoveryPreview", () => {
     expect(result.map((trip) => trip.id)).toEqual(["trip-1"]);
   });
 });
+
+it("dà precedenza al prossimo gruppo confermato",()=>{
+  const next=organized({id:"confirmed",status:"confirmed",startsAt:"2026-08-29T16:00:00Z",endsAt:"2026-08-29T20:00:00Z"});
+  expect(buildHomeDashboard({organized:[organized(),next],participating:[],feedbackTripIds:new Set(),
+    requestSummaries:new Map(),notifications:[],now:NOW}).nextTrip?.id).toBe("confirmed");
+});
+
+it("ignora avvisi superati da conferma o feedback già inviato",()=>{
+  const notification:AppNotification={id:"old",type:"participation_requested",tripId:"organized-1",tripTitle:"Test",actorName:null,readAt:null,createdAt:"2026-08-27T09:00:00Z"};
+  const result=buildHomeDashboard({organized:[organized({status:"confirmed"})],participating:[],feedbackTripIds:new Set(["past"]),
+    requestSummaries:new Map(),notifications:[notification,{...notification,id:"old2",type:"feedback_reminder",tripId:"past"}],now:NOW});
+  expect(result.actions.map(a=>a.priority)).toEqual([4]);
+});

@@ -24,3 +24,4 @@ coverage/
 
 # Supabase CLI machine-local state (not application source)
 supabase/.temp/
+tools/functional-test/api-cycle.local.json

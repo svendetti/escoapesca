@@ -1,3 +1,4 @@
+import { SafetyList } from "../components/Community";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Notice } from "../components/Notice";
@@ -259,6 +260,7 @@ export function AdminPage() {
         </div>
         <button className="button button-secondary" type="button" onClick={() => void refresh()}>Aggiorna</button>
       </header>
+      <SafetyList admin />
 
       {error && <Notice kind="error">{error}</Notice>}
       {success && <Notice kind="success">{success}</Notice>}

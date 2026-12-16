@@ -3,28 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06121c">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#03101b">
   <meta name="robots" content="index,follow">
   <meta name="description" content="Informativa sul trattamento dei dati personali per la candidatura alla beta EscoAPesca nel Lazio.">
   <title>Privacy beta — EscoAPesca</title>
   <link rel="canonical" href="https://www.escoapesca.it/privacy.html">
-  <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
-  <style>
-    :root{color-scheme:dark;--deep:#03101b;--panel:#061b2a;--ink:#eafdfb;--muted:#a9c8c6;--aqua:#68f5da;--signal:#d8ff5f;--line:rgba(104,245,218,.18)}
-    *{box-sizing:border-box}html{background:var(--deep);scroll-behavior:smooth}body{margin:0;min-width:320px;background:radial-gradient(circle at 85% 0,rgba(47,143,255,.16),transparent 34rem),linear-gradient(180deg,#061825,var(--deep));color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}
-    a{color:var(--aqua)}a:hover{color:var(--signal)}.shell{width:min(860px,calc(100% - 2rem));margin:auto;padding:2rem 0 5rem}.brand{display:inline-flex;align-items:center;gap:.75rem;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:-.02em}.brand img{width:42px;height:42px}.back{display:inline-block;margin:2rem 0 1rem;text-decoration:none}.card{padding:clamp(1.35rem,4vw,3rem);border:1px solid var(--line);border-radius:28px;background:linear-gradient(145deg,rgba(6,27,42,.94),rgba(3,16,27,.9));box-shadow:0 30px 90px rgba(0,0,0,.28)}
-    h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(2.25rem,7vw,4.5rem);margin:.35rem 0 1rem}h2{font-size:1.25rem;margin:2rem 0 .5rem;color:var(--aqua)}p,li{color:var(--muted)}strong{color:var(--ink)}.eyebrow{color:var(--signal);font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.meta{padding:1rem 1.15rem;border-left:3px solid var(--signal);background:rgba(216,255,95,.06);border-radius:0 12px 12px 0}ul{padding-left:1.3rem}.foot{margin-top:2rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.9rem}
-    @media(max-width:560px){.shell{width:min(100% - 1rem,860px);padding-top:1rem}.card{border-radius:20px}}
-  </style>
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg?v=3">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/landing.css">
 </head>
-<body>
-  <main class="shell">
-    <a class="brand" href="./" aria-label="Torna a EscoAPesca"><img src="assets/logo-mark.svg" alt=""><span>EscoAPesca</span></a>
-    <div><a class="back" href="./">← Torna al sito</a></div>
-    <article class="card">
-      <div class="eyebrow">Beta Lazio · Informativa privacy</div>
-      <h1>La fiducia comincia dai tuoi dati.</h1>
+<body class="legal" id="top">
+  <a class="skip" href="#main-content">Vai al contenuto</a>
+  <header class="wrap">
+    <a class="brand" href="./" aria-label="EscoAPesca home">
+      <img width="800" height="164" src="assets/escoapesca.svg" alt="EscoAPesca">
+    </a>
+    <a class="login" href="privacy-beta.html">Privacy app</a>
+  </header>
+  <main class="wrap" id="main-content" aria-labelledby="titolo">
+    <div class="kicker">Archivio · Candidature Beta</div>
+    <h1 id="titolo">La fiducia comincia dai tuoi dati.</h1>
       <p class="meta"><strong>Ultimo aggiornamento:</strong> 20 agosto 2026. Questa informativa riguarda esclusivamente le candidature raccolte tramite il precedente modulo Beta.</p>
 
       <h2>1. Titolare del trattamento</h2>
@@ -52,7 +52,13 @@
       <p>La candidatura non comporta decisioni esclusivamente automatizzate né profilazione con effetti giuridici. Le compatibilità saranno valutate durante la beta con supervisione umana.</p>
 
       <p class="foot">La partecipazione alla beta non garantisce automaticamente l’invito a un’uscita: dipenderà dalla presenza di persone compatibili per zona, disponibilità e preferenze.</p>
-    </article>
   </main>
+  <footer class="wrap">
+    <span>© 2026 EscoAPesca</span>
+    <a href="./">Home</a>
+    <a href="privacy-beta.html">Privacy</a>
+    <a href="termini.html">Termini</a>
+    <a href="#top">Torna su</a>
+  </footer>
 </body>
 </html>

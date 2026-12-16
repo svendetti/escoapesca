@@ -66,7 +66,7 @@ export function discoveryRpcArgs(filters: TripDiscoveryFilters) {
     p_technique_id: filters.techniqueId || null,
     p_water_type: filters.waterType || null,
     p_starts_from: filters.date ? localDateBoundary(filters.date, 0) : null,
-    p_starts_before: filters.date ? localDateBoundary(filters.date, 1) : null,
+    p_starts_before: filters.date ? localDateBoundary(filters.date, filters.weekend ? 2 : 1) : null,
     p_limit: 50,
   };
 }
@@ -110,30 +110,16 @@ export async function loadDiscoverableTrips(
 
   if (trips.length === 0) return trips;
 
-  // Cache limitata a questa ricerca: nessun URL privato condiviso fra sessioni.
-  const signedPhotos = new Map<string, Promise<string | null>>();
-  async function signPhoto(key: string) {
-    const { data, error } = await supabase.storage.from("profile-photos").createSignedUrl(key, 300);
-    return error ? null : data?.signedUrl ?? null;
-  }
-  const tripsWithPhotos = await Promise.all(trips.map(async (trip) => {
-    if (!trip.organizerPhotoKey) return trip;
-    if (!signedPhotos.has(trip.organizerPhotoKey)) {
-      signedPhotos.set(trip.organizerPhotoKey, signPhoto(trip.organizerPhotoKey));
-    }
-    const photoUrl = await signedPhotos.get(trip.organizerPhotoKey);
-    return photoUrl ? { ...trip, organizerPhotoUrl: photoUrl } : trip;
-  }));
-
+  // Only the detail page renders the organizer photo.
   const { data: participationData, error: participationError } = await supabase
     .from("trip_participants")
     .select("trip_id, status")
     .eq("user_id", userId)
-    .in("trip_id", tripsWithPhotos.map((trip) => trip.id));
+    .in("trip_id", trips.map((trip) => trip.id));
 
   if (participationError) throw participationError;
   return mergeParticipationStatuses(
-    tripsWithPhotos,
+    trips,
     (participationData ?? []) as Array<{
       trip_id: string;
       status: TripParticipationStatus;

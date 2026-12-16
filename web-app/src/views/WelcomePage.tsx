@@ -1,5 +1,8 @@
+import { community } from "../lib/community";
+import { rankedTrips, distanceLabel, type Preferences } from "../lib/locality";
+import { TripCover } from "../components/TripCover";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { InstallAppPrompt } from "../components/InstallAppPrompt";
 import { Notice } from "../components/Notice";
 import { useAuth } from "../contexts/AuthContext";
@@ -14,41 +17,49 @@ import {
 import { loadMyTripParticipations } from "../lib/myTrips";
 import { loadNotifications } from "../lib/notifications";
 import { readableError } from "../lib/errors";
+import { tripPreviewPath } from "../lib/tripPreview";
 import { formatTripSchedule } from "../lib/tripExperience";
-import {
-  loadDiscoverableTrips,
-  loadMyFishingTrips,
-  loadTripParticipationRequestSummary,
-  type TripParticipationRequestSummary,
-} from "../lib/trips";
-import {
-  EMPTY_TRIP_DISCOVERY_FILTERS,
-  type AppNotification,
-  type FishingTrip,
-  type FishingTripDiscovery,
-} from "../types/domain";
-import type { FishingTripParticipation } from "../lib/myTrips";
+import { loadDiscoverableTrips, loadMyFishingTrips } from "../lib/trips";
+import { EMPTY_TRIP_DISCOVERY_FILTERS, type FishingTripDiscovery } from "../types/domain";
 
 type AuthenticatedHomeData = {
   dashboard: HomeDashboard;
-  organized: FishingTrip[];
-  participating: FishingTripParticipation[];
-  notifications: AppNotification[];
   discoveries: FishingTripDiscovery[];
+  name: string;
+  distances: Map<string, number | undefined>;
 };
 
 function PublicWelcome() {
   return (
-    <section className="welcome page-narrow">
-      <div className="eyebrow">Beta Lazio</div>
-      <h1>La prossima uscita inizia da un incontro reale.</h1>
-      <p>Crea il tuo profilo pescatore, trova un’uscita oppure proponine una, senza esporre pubblicamente gli spot protetti.</p>
-      <InstallAppPrompt placement="welcome" />
-      <div className="button-stack">
-        <Link className="button button-primary" to="/registrati">Crea il profilo</Link>
-        <Link className="button button-secondary" to="/accedi">Ho già un account</Link>
+    <section className="welcome page-wide">
+      <div className="welcome-scene">
+        <img
+          src="/images/alba.webp"
+          srcSet="/images/alba-mobile.webp 800w, /images/alba.webp 1600w"
+          sizes="(max-width: 1100px) 100vw, 1100px"
+          alt=""
+          width="1600"
+          height="900"
+          fetchPriority="high"
+        />
+        <div>
+          <div className="eyebrow">Beta Lazio</div>
+          <h1>
+            A pesca, <br />
+            <em>insieme.</em>
+          </h1>
+          <p>Trova chi pesca nella tua zona o proponi un’uscita. Decidi tu con chi condividere lo spot.</p>
+          <div className="button-stack">
+            <Link className="button button-primary" to="/registrati">
+              Crea il tuo account
+            </Link>
+            <Link className="button button-secondary" to="/accedi">
+              Accedi
+            </Link>
+          </div>
+        </div>
       </div>
-      <p className="microcopy">Niente feed, like o chat invasiva. Solo ciò che serve per andare a pesca insieme.</p>
+      <InstallAppPrompt placement="welcome" />
     </section>
   );
 }
@@ -71,27 +82,21 @@ function AuthenticatedHome({ userId }: { userId: string }) {
 
     void (async () => {
       try {
-        const [
-          organized,
-          participating,
-          feedback,
-          notifications,
-          discoverable,
-        ] = await Promise.all([
-          loadMyFishingTrips(userId),
-          loadMyTripParticipations(),
-          loadMyTripFeedback(),
-          loadNotifications(),
-          loadDiscoverableTrips(EMPTY_TRIP_DISCOVERY_FILTERS, userId),
-        ]);
+        const [organized, participating, feedback, notifications, discoverable, profile, summaries] =
+          await Promise.all([
+            loadMyFishingTrips(userId),
+            loadMyTripParticipations(),
+            loadMyTripFeedback(),
+            loadNotifications(),
+            loadDiscoverableTrips(EMPTY_TRIP_DISCOVERY_FILTERS, userId),
+            community<Preferences>("preferences").catch(() => null),
+            community<{ id: string; pending: number; accepted: number }[]>("summaries"),
+          ]);
 
-        const activeOrganized = organized.filter((trip) => (
-          trip.status === "open" && new Date(trip.endsAt).getTime() > Date.now()
-        ));
-        const requestEntries = await Promise.all(activeOrganized.map(async (trip) => (
-          [trip.id, await loadTripParticipationRequestSummary(trip.id)] as const
-        )));
-        const requestSummaries = new Map<string, TripParticipationRequestSummary>(requestEntries);
+        const requestSummaries = new Map(
+          summaries.map((row) => [row.id, { requested: row.pending, accepted: row.accepted }]),
+        );
+        const ranked = rankedTrips(discoverable, profile ?? undefined);
         const dashboard = buildHomeDashboard({
           organized,
           participating,
@@ -101,12 +106,17 @@ function AuthenticatedHome({ userId }: { userId: string }) {
         });
 
         if (!active) return;
+        dashboard.actions = dashboard.actions.filter((action) =>
+          action.priority !== 7 && (action.tripId !== dashboard.nextTrip?.id || ![4, 6].includes(action.priority))
+        );
         setData({
           dashboard,
-          organized,
-          participating,
-          notifications,
-          discoveries: homeDiscoveryPreview(discoverable, userId),
+          discoveries: homeDiscoveryPreview(
+            ranked.map((row) => row.trip),
+            userId,
+          ),
+          name: profile?.displayName.trim().split(" ")[0] ?? "",
+          distances: new Map(ranked.map((row) => [row.trip.id, row.km])),
         });
       } catch (caught) {
         if (active) setError(readableError(caught));
@@ -115,48 +125,43 @@ function AuthenticatedHome({ userId }: { userId: string }) {
       }
     })();
 
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [userId]);
 
-  if (loading) return <div className="page-status">Prepariamo la tua prossima azione…</div>;
+  if (loading) return <div className="page-status">Carico le tue uscite…</div>;
 
-  const noActivity = data
-    && data.organized.length === 0
-    && data.participating.length === 0
-    && data.notifications.length === 0;
   const nextTrip = data?.dashboard.nextTrip ?? null;
 
   return (
     <section className="page-wide home-dashboard">
       <header className="home-hero">
         <div>
-          <div className="eyebrow">La tua EscoAPesca</div>
-          <h1>Cosa devi fare adesso?</h1>
-          <p>Azioni, prossima uscita e nuove occasioni: tutto quello che serve, senza un feed.</p>
+          <div className="eyebrow">EscoAPesca · Lazio</div>
+          <h1>Ciao{data?.name ? ", " + data.name : ""}!</h1>
+          <p>Dove andiamo a pesca?</p>
         </div>
         <div className="home-primary-actions" aria-label="Azioni principali">
-          <Link className="button button-primary" to="/trova-uscita">Trova un’uscita</Link>
-          <Link className="button button-secondary" to="/crea-uscita">Proponi un’uscita</Link>
+          <Link className="button button-primary" to="/trova-uscita">
+            Trova un’uscita
+          </Link>
+          <Link className="button button-secondary" to="/crea-uscita">
+            Proponi un’uscita
+          </Link>
         </div>
       </header>
 
-      <InstallAppPrompt />
-
-      {error && <Notice kind="error">{error}</Notice>}
-
-      {!error && noActivity && (
-        <section className="home-empty-state">
-          <div className="eyebrow">Inizia da qui</div>
-          <h2>Trova la prossima uscita oppure proponine una.</h2>
-          <p>Non hai ancora attività da gestire. Puoi cercare un gruppo o creare la tua uscita.</p>
-          <div className="home-empty-actions">
-            <Link className="button button-primary" to="/trova-uscita">Trova un’uscita</Link>
-            <Link className="button button-secondary" to="/crea-uscita">Proponi un’uscita</Link>
-          </div>
-        </section>
+      {error && (
+        <Notice kind="error">
+          {error}{" "}
+          <button type="button" className="link-button" onClick={() => window.location.reload()}>
+            Riprova
+          </button>
+        </Notice>
       )}
 
-      {!error && data && !noActivity && (
+      {!error && data && data.dashboard.actions.length > 0 && (
         <section className="home-section" aria-labelledby="home-actions-title">
           <div className="home-section-heading">
             <div>
@@ -165,26 +170,23 @@ function AuthenticatedHome({ userId }: { userId: string }) {
             </div>
             <Link to="/mie-uscite">Le mie uscite</Link>
           </div>
-          {data.dashboard.actions.length > 0 ? (
-            <div className="home-action-list">
-              {data.dashboard.actions.map((action, index) => (
-                <Link
-                  className={`home-action-card${index === 0 ? " primary" : ""}`}
-                  key={action.key}
-                  to={action.to}
-                >
-                  <span className="home-action-index">{index === 0 ? "Ora" : index + 1}</span>
-                  <span>
-                    <strong>{action.title}</strong>
-                    <small>{action.description}</small>
-                  </span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p className="home-quiet">Nessuna azione urgente: puoi preparare con calma la prossima uscita.</p>
-          )}
+          <div className="home-action-list">
+            {data.dashboard.actions.map((action, index) => (
+              <Link
+                className={`home-action-card${index === 0 ? " primary" : ""}`}
+                key={action.key}
+                to={action.to}
+                state={{ fromHome: true }}
+              >
+                <span className="home-action-index">{index === 0 ? "Ora" : index + 1}</span>
+                <span>
+                  <strong>{action.title}</strong>
+                  <small>{action.description}</small>
+                </span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </div>
         </section>
       )}
 
@@ -201,11 +203,23 @@ function AuthenticatedHome({ userId }: { userId: string }) {
               <span className="trip-status">{nextTripLabel(nextTrip)}</span>
               <span className="trip-code">{nextTrip.publicCode}</span>
               <h3>{nextTrip.title}</h3>
-              <p className="home-trip-date">{formatTripSchedule(nextTrip.startsAt, nextTrip.endsAt, nextTrip.endPrecision)}</p>
-              <p>{nextTrip.publicZone} · {nextTrip.provinceCode}</p>
+              <p className="home-trip-date">
+                {formatTripSchedule(nextTrip.startsAt, nextTrip.endsAt, nextTrip.endPrecision)}
+              </p>
+              <p>
+                {nextTrip.publicZone} · {nextTrip.provinceCode}
+              </p>
             </div>
-            <Link className="button button-primary" to={homeTripDestination(nextTrip)}>
-              {nextTrip.role === "organizer" ? "Gestisci l’uscita" : nextTrip.status === "confirmed" ? "Apri i dettagli" : "Vedi lo stato"}
+            <Link
+              className="button button-primary"
+              to={homeTripDestination(nextTrip)}
+              state={{ fromHome: true }}
+            >
+              {nextTrip.role === "organizer"
+                ? "Gestisci l’uscita"
+                : nextTrip.status === "confirmed"
+                  ? "Apri i dettagli"
+                  : "Vedi lo stato"}
             </Link>
           </article>
         </section>
@@ -215,36 +229,53 @@ function AuthenticatedHome({ userId }: { userId: string }) {
         <section className="home-section" aria-labelledby="discover-home-title">
           <div className="home-section-heading">
             <div>
-              <div className="eyebrow">Nuove occasioni</div>
-              <h2 id="discover-home-title">Uscite da scoprire</h2>
+              <div className="eyebrow">Zona e preferenze</div>
+              <h2 id="discover-home-title">Scelte per te</h2>
             </div>
             <Link to="/trova-uscita">Vedi tutte</Link>
           </div>
           {data.discoveries.length > 0 ? (
             <div className="home-discovery-grid">
               {data.discoveries.map((trip) => (
-                <Link className="home-discovery-card" key={trip.id} to="/trova-uscita">
+                <Link
+                  className="home-discovery-card"
+                  key={trip.id}
+                  to={tripPreviewPath(trip.id)}
+                  state={{ fromHome: true }}
+                >
+                  <TripCover technique={trip.techniqueName} water={trip.waterType} />
                   <span>{trip.techniqueName}</span>
-                  <span className="trip-code">{trip.publicCode}</span>
+                  <span className="trip-code">{distanceLabel(data.distances.get(trip.id))}</span>
                   <h3>{trip.title}</h3>
                   <p>{formatTripSchedule(trip.startsAt, trip.endsAt, trip.endPrecision)}</p>
-                  <small>{trip.publicZone} · {trip.provinceCode} · {trip.availablePlaces} {trip.availablePlaces === 1 ? "posto" : "posti"}</small>
+                  <small>
+                    {trip.publicZone} · {trip.provinceCode} · {trip.availablePlaces}{" "}
+                    {trip.availablePlaces === 1 ? "posto" : "posti"}
+                  </small>
                 </Link>
               ))}
             </div>
           ) : (
             <div className="home-discovery-empty">
               <p>Nessuna nuova uscita disponibile in questo momento.</p>
-              <Link className="button button-secondary" to="/trova-uscita">Apri la ricerca</Link>
+              <Link className="button button-secondary" to="/trova-uscita">
+                Apri la ricerca
+              </Link>
             </div>
           )}
         </section>
       )}
+      <InstallAppPrompt />
     </section>
   );
 }
 
 export function WelcomePage() {
   const { user } = useAuth();
-  return user ? <AuthenticatedHome userId={user.id} /> : <PublicWelcome />;
+  return user ? <Navigate to="/attivita" replace /> : <PublicWelcome />;
+}
+
+export function ActivityPage() {
+  const { user } = useAuth();
+  return user ? <AuthenticatedHome userId={user.id} /> : null;
 }

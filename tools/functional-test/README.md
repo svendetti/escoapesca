@@ -15,7 +15,9 @@ contratti. Disattiva i job senza cancellarli. Nel contratto 018 attiva il flag
 solo nella transazione che termina con ROLLBACK, senza rendere il job visibile
 al processo cron. Gli output sono in `docs/functional-test-2026-11-14/`.
 
-`api_cycle.py` registra organizzatore, partecipante e un terzo account di sola prova capienza. Usa account `@example.invalid` e usa solo API loopback.
+`api_cycle.py` salva gli esiti in `tools/functional-test/api-cycle.local.json` oppure nel percorso indicato da `ESCO_QA_OUTPUT`. Include controlli per preferenze, avvisi, chat, segnalazioni e blocchi. I provider esterni restano esclusi.
+
+Lo script registra organizzatore, partecipante e un terzo account di sola prova capienza. Usa account `@example.invalid` e usa solo API loopback.
 La configurazione richiede conferma email: lo script legge il solo digest dal database locale e lo verifica tramite Auth. Questo verifica il backend di conferma, non il click sul link o il template nel browser. Mailpit cattura localmente le email.
 Per il feedback sposta l'orario delle sole uscite sintetiche tramite il
 container dedicato. Non misura l'attesa reale dello scheduler. Il cambio account

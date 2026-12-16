@@ -10,7 +10,7 @@ import { readableError } from "../../../src/lib/errors";
 const STATUS_COPY: Partial<Record<ActionMode, string>> = {
   disabled: "Il tuo account è disabilitato. Non puoi inviare richieste di partecipazione.",
   requested: "Richiesta inviata. L’organizzatore deve ancora valutarla.",
-  accepted: "Richiesta accettata. Attendi la conferma del gruppo.",
+  accepted: "L’organizzatore ha accettato la tua richiesta. Attendi la conferma del gruppo.",
   rejected: "La richiesta non è stata accettata.",
   confirmed: "La tua partecipazione è confermata.",
   completed: "Hai partecipato a questa uscita.",
@@ -24,6 +24,7 @@ export function PublicTripAction({
   canRequest = true,
   clientOverride,
   returnPath,
+  onCancelRequest,
 }: {
   tripId: string;
   supabaseUrl?: string;
@@ -31,6 +32,7 @@ export function PublicTripAction({
   canRequest?: boolean;
   clientOverride?: SupabaseClient;
   returnPath?: string;
+  onCancelRequest?: () => Promise<void>;
 }) {
   const [mode, setMode] = useState<ActionMode>("loading");
   const [busy, setBusy] = useState(false);
@@ -99,6 +101,15 @@ export function PublicTripAction({
     return (
       <div className="public-trip-action">
         <p className="public-trip-action-state" aria-live="polite">{STATUS_COPY[mode]}</p>
+        {mode === "requested" && onCancelRequest && <>
+          <button className="button button-secondary" type="button" disabled={busy} onClick={async () => {
+            setBusy(true); setError(null);
+            try { await onCancelRequest(); setMode("ready"); }
+            catch (caught) { setError(readableError(caught)); }
+            finally { setBusy(false); }
+          }}>{busy ? "Aggiornamento…" : "Annulla richiesta"}</button>
+          {error && <p role="alert">{error}</p>}
+        </>}
         {["confirmed", "completed"].includes(mode) && (
           <a className="button button-primary" href={`/uscite/${tripId}`}>Apri i dettagli dell’uscita</a>
         )}
@@ -123,11 +134,13 @@ export function PublicTripAction({
       ? "Completa il profilo"
       : mode === "manage"
         ? "Gestisci la tua uscita"
-        : "Chiedi di partecipare";
+        : "Richiedi di partecipare";
 
   return (
     <div className="public-trip-action">
       {mode === "ready" && (
+        <details className="request-message-disclosure">
+          <summary>Aggiungi un messaggio <span className="optional">facoltativo</span></summary>
         <label>
           Messaggio per l’organizzatore <span className="optional">opzionale</span>
           <textarea
@@ -139,6 +152,7 @@ export function PublicTripAction({
           />
           <span className="field-help">{message.length}/{MAX_REQUEST_MESSAGE_LENGTH}</span>
         </label>
+        </details>
       )}
       <button
         className="button button-primary"

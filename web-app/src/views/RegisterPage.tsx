@@ -1,3 +1,4 @@
+import { setPendingEmail } from "../lib/pendingEmail";
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -45,11 +46,13 @@ export function RegisterPage() {
 
   function updateText(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = event.target;
+    setErrors(current => ({ ...current, [name]: undefined }));
     setValues((current) => ({ ...current, [name]: value }));
   }
 
   function updateCheckbox(event: ChangeEvent<HTMLInputElement>) {
     const { name, checked } = event.target;
+    setErrors(current => ({ ...current, [name]: undefined }));
     setValues((current) => ({ ...current, [name]: checked }));
   }
 
@@ -58,7 +61,11 @@ export function RegisterPage() {
     const nextErrors = validateRegistration(values);
     setErrors(nextErrors);
     setServerError(null);
-    if (hasErrors(nextErrors)) return;
+    if (hasErrors(nextErrors)) {
+      const field = event.currentTarget.elements.namedItem(Object.keys(nextErrors)[0]);
+      if (field instanceof HTMLElement) requestAnimationFrame(() => field.focus());
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -82,7 +89,7 @@ export function RegisterPage() {
       });
       if (error) throw error;
 
-      sessionStorage.setItem("escoapesca:pending-email", email);
+      setPendingEmail(email);
       navigate(data.session ? profilePath : withReturnPath("/controlla-email", requestedReturnPath), {
         replace: true,
         state: { email },
@@ -105,35 +112,35 @@ export function RegisterPage() {
         <div className="form-grid">
           <label>
             Nome
-            <input aria-describedby="display-name-error" autoComplete="name" name="displayName" value={values.displayName} onChange={updateText} />
+            <input aria-describedby="display-name-error" autoComplete="name" name="displayName" required aria-invalid={Boolean(errors.displayName)} value={values.displayName} onChange={updateText} />
             <FormError id="display-name-error" message={errors.displayName} />
           </label>
           <label>
             Email
-            <input aria-describedby="email-error" autoComplete="email" inputMode="email" name="email" type="email" value={values.email} onChange={updateText} />
+            <input aria-describedby="email-error" autoComplete="email" inputMode="email" name="email" required aria-invalid={Boolean(errors.email)} type="email" value={values.email} onChange={updateText} />
             <FormError id="email-error" message={errors.email} />
           </label>
           <label>
             Password
-            <input aria-describedby="password-error" autoComplete="new-password" name="password" type="password" value={values.password} onChange={updateText} />
-            <span className="field-help">Almeno 10 caratteri.</span>
+            <input aria-describedby="password-error" autoComplete="new-password" name="password" required aria-invalid={Boolean(errors.password)} type="password" value={values.password} onChange={updateText} />
+            {!errors.password && <span className="field-help">Almeno 10 caratteri.</span>}
             <FormError id="password-error" message={errors.password} />
           </label>
           <label>
             Provincia
-            <select aria-describedby="province-error" name="provinceCode" value={values.provinceCode} onChange={updateText}>
+            <select aria-describedby="province-error" name="provinceCode" required aria-invalid={Boolean(errors.provinceCode)} value={values.provinceCode} onChange={updateText}>
               {LAZIO_PROVINCES.map((province) => <option key={province.code} value={province.code}>{province.name}</option>)}
             </select>
             <FormError id="province-error" message={errors.provinceCode} />
           </label>
           <label>
             Comune o zona
-            <input aria-describedby="municipality-error" autoComplete="address-level2" name="municipalityName" placeholder="Es. Fiumicino" value={values.municipalityName} onChange={updateText} />
+            <input aria-describedby="municipality-error" autoComplete="address-level2" name="municipalityName" required aria-invalid={Boolean(errors.municipalityName)} placeholder="Es. Fiumicino" value={values.municipalityName} onChange={updateText} />
             <FormError id="municipality-error" message={errors.municipalityName} />
           </label>
           <label>
             Fascia di età
-            <select aria-describedby="age-error" name="ageBand" value={values.ageBand} onChange={updateText}>
+            <select aria-describedby="age-error" name="ageBand" required aria-invalid={Boolean(errors.ageBand)} value={values.ageBand} onChange={updateText}>
               <option value="">Seleziona</option>
               {AGE_BANDS.map((band) => <option key={band.value} value={band.value}>{band.label}</option>)}
             </select>
@@ -143,20 +150,20 @@ export function RegisterPage() {
 
         <div className="consents">
           <label className="check-row">
-            <input checked={values.adultConfirmed} name="adultConfirmed" type="checkbox" onChange={updateCheckbox} />
+            <input aria-describedby="adultConfirmed-error" checked={values.adultConfirmed} name="adultConfirmed" required aria-invalid={Boolean(errors.adultConfirmed)} type="checkbox" onChange={updateCheckbox} />
             <span>Confermo di avere almeno 18 anni.</span>
           </label>
-          <FormError message={errors.adultConfirmed} />
+          <FormError id="adultConfirmed-error" message={errors.adultConfirmed} />
           <label className="check-row">
-            <input checked={values.privacyAccepted} name="privacyAccepted" type="checkbox" onChange={updateCheckbox} />
+            <input aria-describedby="privacyAccepted-error" checked={values.privacyAccepted} name="privacyAccepted" required aria-invalid={Boolean(errors.privacyAccepted)} type="checkbox" onChange={updateCheckbox} />
             <span>Ho letto e accetto la <a href="https://www.escoapesca.it/privacy-beta.html" target="_blank" rel="noreferrer">Privacy Policy</a>.</span>
           </label>
-          <FormError message={errors.privacyAccepted} />
+          <FormError id="privacyAccepted-error" message={errors.privacyAccepted} />
           <label className="check-row">
-            <input checked={values.termsAccepted} name="termsAccepted" type="checkbox" onChange={updateCheckbox} />
+            <input aria-describedby="termsAccepted-error" checked={values.termsAccepted} name="termsAccepted" required aria-invalid={Boolean(errors.termsAccepted)} type="checkbox" onChange={updateCheckbox} />
             <span>Accetto i <a href="https://www.escoapesca.it/termini.html" target="_blank" rel="noreferrer">Termini di utilizzo</a>.</span>
           </label>
-          <FormError message={errors.termsAccepted} />
+          <FormError id="termsAccepted-error" message={errors.termsAccepted} />
         </div>
 
         <button className="button button-primary" disabled={!configured || submitting} type="submit">

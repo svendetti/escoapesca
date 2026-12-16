@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 164" role="img" aria-labelledby="name">
+  <title id="name">EscoAPesca</title>
+  <g transform="scale(1.28125)">
+    <defs>
+    <linearGradient id="sun" x2="0.24" y2="1">
+      <stop stop-color="#FFCA0C"/>
+      <stop offset="1" stop-color="#FF560D"/>
+    </linearGradient>
+    <linearGradient id="fish" x1="87" y1="13" x2="30" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#57FFE1"/>
+      <stop offset=".48" stop-color="#00F1E8"/>
+      <stop offset="1" stop-color="#00B7FF"/>
+    </linearGradient>
+    <linearGradient id="hook" x1="0.6" y1="0" x2="0.35" y2="1">
+      <stop stop-color="#FFD719"/>
+      <stop offset=".52" stop-color="#FF9D00"/>
+      <stop offset="1" stop-color="#FF5609"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sun)" d="M17 48A24 24 0 0 1 49 14Q32 17 20 31L29 32Q22 39 17 48Z"/>
+  <path fill="url(#fish)" fill-rule="evenodd" d="
+    M121 16L113 29L115 21Q105 27 100 36L113 37L117 33L116 37L121 33L117 41
+    C108 40 99 47 89 47Q73 47 57 60Q62 48 73 42C51 42 23 62 24 82
+    Q32 91 36 105Q29 102 23 97Q13 105 9 116Q6 98 15 86L19 91Q12 78 20 60L12 70
+    C16 42 54 29 77 22Q54 26 31 38L42 28Q37 26 32 26Q43 22 54 23L47 18.5
+    Q56 17 67 20Q63 14 57 11Q70 12 82 19Q106 13 121 16Z
+    M85 25C73 32 78 47 93 44Q78 39 85 25Z
+    M87 21L104 22L109 20L102 26Q96 31 92 23Z
+    M95 23Q97 27 101 24Q98 25 98 23Z"/>
+  <path fill="url(#hook)" d="
+    M117 41C114 87 93 119 58 119Q38 119 23 102Q33 109 45 110
+    C30 94 40 77 70 67Q61 77 59 90L55 82
+    C43 93 50 106 65 104C87 101 105 76 117 41Z"/>
+  </g>
+  <g transform="translate(184 40)">
+    <defs>
+    <linearGradient id="tide" x1="0" x2="0" y1="8" y2="79" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#57FFE1"/>
+      <stop offset="1" stop-color="#08DCE6"/>
+    </linearGradient>
+    <linearGradient id="ember" x2="0" y2="1">
+      <stop stop-color="#FFCA19"/>
+      <stop offset="1" stop-color="#FF790D"/>
+    </linearGradient>
+    <path id="s" d="M1 71L9 60Q17 66 27 66Q34 66 34 62C34 55 3 60 3 41C3 30 12 23 26 23Q39 23 49 30L41 41Q34 36 26 36Q20 36 20 40C20 47 51 42 51 61C51 73 41 80 27 80Q11 80 1 71Z"/>
+    <path id="c" d="M54 34L43 44Q38 38 31 38C13 38 13 65 31 65Q38 65 43 58L55 68Q46 80 30 80C-9 80 -9 23 30 23Q46 23 54 34Z"/>
+  </defs>
+  <g transform="translate(15 0) skewX(-10)" fill-rule="evenodd">
+    <g fill="#F6FAFF">
+      <path d="M0 6H60L50 22H18V34H50L41 49H18V62H54L45 78H0V37L8 34L0 29Z"/>
+      <use href="#s" x="55"/>
+      <use href="#c" x="108"/>
+      <path d="M194 23C234 23 234 80 194 80C154 80 154 23 194 23ZM194 38C177 38 177 65 194 65C211 65 211 38 194 38Z"/>
+    </g>
+    <path fill="url(#ember)" d="M220 78L252 6L273 2L302 78H282L277 64Q263 61 249 66Q260 51 272 49L262 22L240 78Z"/>
+    <g fill="url(#tide)">
+      <path d="M300 6H338C375 6 375 57 337 57H324V78H306V17ZM324 22V41H336C351 41 351 22 336 22Z"/>
+      <g transform="translate(6 0)">
+        <path d="M420 56H381C383 67 398 69 407 60L417 70Q409 80 393 80C353 80 354 23 393 23Q424 23 420 56ZM381 46H404C402 33 384 33 381 46Z"/>
+        <use href="#s" x="422"/>
+        <use href="#c" x="475"/>
+        <path d="M573 24H590V64L595 78H573V72Q567 80 556 80C523 80 523 23 556 23Q567 23 573 31ZM560 38C543 38 543 65 560 65C578 65 578 38 560 38Z"/>
+      </g>
+    </g>
+  </g>
+  </g>
+</svg>

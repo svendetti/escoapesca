@@ -1,3 +1,4 @@
+import { FisherActions } from "../components/Community";
 import { useEffect, useState } from "react";
 import { readableError } from "../lib/errors";
 import { loadTripGroupMembers, type TripGroupMember } from "../lib/trips";
@@ -30,10 +31,11 @@ export function TripGroupPanel({ tripId, enabled }: { tripId: string; enabled: b
               <span className="member-avatar" aria-hidden="true">
                 {member.displayName.trim().charAt(0).toUpperCase() || "?"}
               </span>
-              <span>
+              <div>
                 <strong>{member.displayName}</strong>
                 <small>{member.role === "organizer" ? "Organizzatore" : "Partecipante"}</small>
-              </span>
+                <FisherActions trip={tripId} target={member.userId} name={member.displayName} />
+              </div>
             </li>
           ))}
         </ul>

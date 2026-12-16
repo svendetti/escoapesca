@@ -2,7 +2,7 @@
 
 ## Stato del repository
 
-Stato corrente e limiti di rilascio: [consolidamento del 15 novembre 2026](docs/RELEASE_STATUS_2026-11-15.md). I rapporti PROJECT_REVIEW e FUNCTIONAL_QA restano evidenze storiche; il collaudo dell'interfaccia nel browser è ancora bloccato e il prodotto non è attestato pronto per un lancio più ampio.
+Il [collaudo locale di dicembre](docs/COLLAUDO_2026-12-15.md) copre la nuova pagina iniziale, i flussi principali e i controlli di sicurezza. Per il contesto storico e i limiti di rilascio vedi il [consolidamento di novembre](docs/RELEASE_STATUS_2026-11-15.md).
 
 Questo repository contiene la landing pubblica e l’applicazione web della Beta Lazio.
 
@@ -17,39 +17,15 @@ La metrica primaria della Beta è il numero di uscite reali organizzate tra pesc
 
 Stato verificato, problemi, interventi e priorità: [rapporto tecnico del 14 novembre 2026](docs/PROJECT_REVIEW_2026-11-14.md). La documentazione storica di deploy non costituisce una verifica corrente di produzione. Per avviare l'app consultare [web-app/README.md](web-app/README.md).
 
-## Ottimizzazione SEO e prestazioni
+## Interfaccia e prestazioni
 
-La landing pubblica è una pagina HTML statica. Sono stati inoltre applicati:
+La pagina iniziale è statica e funziona senza JavaScript. Le due azioni principali portano direttamente alla ricerca o alla creazione di un’uscita. I collegamenti conservano i parametri UTM del sito. La spiegazione dello spot protetto usa elementi nativi apribili anche da tastiera.
 
-- title, description, canonical, Open Graph, Twitter Card e JSON-LD;
-- `robots.txt`, `sitemap.xml` e manifest PWA;
-- icone SVG inline senza libreria runtime esterna;
-- caricamento differito di Three.js durante un momento inattivo;
-- sospensione del rendering 3D quando la scena è fuori schermo;
-- riduzione di pixel ratio e particelle senza alterare la composizione;
-- contenuti leggibili anche se JavaScript o le animazioni non partono;
-- propagazione di `utm_source`, `utm_medium`, `utm_campaign` e `utm_content` ai collegamenti verso l’app;
-- Content Security Policy limitata alle dipendenze effettivamente utilizzate.
+Il sito e l’app usano il logo EscoAPesca, la palette Notturna e i caratteri variabili Outfit e Work Sans distribuiti localmente con le relative licenze. Le immagini WebP sono illustrative. Il tipo di acqua proviene dai dati strutturati dell’uscita. Le illustrazioni non identificano il luogo esatto.
 
-I Core Web Vitals reali devono essere misurati nuovamente dopo il deploy HTTPS, perché hosting, CDN, compressione e latenza non sono simulabili con il file locale.
+GitHub Pages pubblica il sito statico da `main`. Il rilascio dell’app è indipendente e richiede i passaggi descritti nel [collaudo del 16 dicembre](docs/COLLAUDO_2026-12-16.md), compreso l’aggiornamento del database e del worker push.
 
-## Identità visiva
-
-La landing utilizza il marchio EscoAPesca v1: pesce geometrico, correnti interne e amo chartreuse. Gli asset applicativi tracciati sono in `assets/` e `web-app/public/`.
-
-## Revisione UI/UX Pro Max
-
-La landing è stata sottoposta a una revisione con UI/UX Pro Max. Gli interventi applicati includono:
-
-- tipografia Outfit + Work Sans;
-- CTA chartreuse ad alto contrasto, ispirata alle esche tecniche e distinta dai segnali di fiducia turchesi;
-- navbar flottante e persistente;
-- linguaggio coerente con le funzionalità effettivamente disponibili nella Beta;
-- skip link per navigazione da tastiera;
-- focus visibili su tutti gli elementi interattivi;
-- controllo di contrasto, hover e riduzione del movimento;
-- mantenimento di una sola conversione primaria;
-- nessuna testimonianza o metrica inventata prima della validazione.
+Il simbolo, la scritta e la favicon si modificano in `assets/logo-mark.svg`, `assets/wordmark.svg` e `assets/favicon.svg`. Dopo aver installato le dipendenze in `web-app`, eseguire `node web-app/scripts/build-icons.mjs` dalla radice per rigenerare il marchio orizzontale, le icone e le varianti per l’app. Controllare le modifiche in `assets/` e `web-app/public/` prima del commit.
 
 ## Avvio
 
@@ -86,22 +62,3 @@ Prima di avviare campagne a pagamento bisogna ancora:
 4. eseguire test periodici del percorso landing → registrazione → profilo → uscita.
 
 Consultare anche `DEPLOYMENT.md` per cache, compressione e header di produzione.
-
-## Caratteristiche grafiche
-
-- scena subacquea WebGL/Three.js;
-- esca 3D animata, banco di pesci, bolle e correnti luminose;
-- camera 3D reattiva a puntatore e profondità di scroll;
-- manifesto cinetico con sonar e tipografia oversize;
-- campo di caustiche, bolle e correnti su più livelli di parallasse;
-- indicatore di profondità collegato all'avanzamento nella pagina;
-- animazioni allo scroll senza scroll-jacking;
-- card con inclinazione tridimensionale;
-- simulazione interattiva dello spot protetto;
-- layout responsive;
-- fallback grafico se WebGL o la libreria 3D non sono disponibili;
-- supporto a `prefers-reduced-motion`.
-
-La direzione immersiva riprende i principi di scena continua e trasformazione progressiva osservati nella reference Igloo, reinterpretandoli in acqua con un'identità originale EscoAPesca.
-
-La scena 3D e i font vengono caricati da CDN. Per una pubblicazione definitiva si può scegliere se mantenere i CDN oppure includere le dipendenze nel progetto.

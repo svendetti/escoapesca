@@ -1,27 +1,29 @@
+import { lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AdminGuard } from "./components/AdminGuard";
 import { AppLayout } from "./components/AppLayout";
 import { AuthGuard } from "./components/AuthGuard";
 import { PublicTripRedirect } from "./components/PublicTripRedirect";
 import { AuthProvider } from "./contexts/AuthContext";
-import { AdminPage } from "./views/AdminPage";
 import { CheckEmailPage } from "./views/CheckEmailPage";
 import { ConfirmEmailPage } from "./views/ConfirmEmailPage";
-import { CreateTripPage } from "./views/CreateTripPage";
 import { DisabledAccountPage } from "./views/DisabledAccountPage";
-import { EditTripPage } from "./views/EditTripPage";
 import { LoginPage } from "./views/LoginPage";
-import { MyTripsPage } from "./views/MyTripsPage";
-import { NotificationsPage } from "./views/NotificationsPage";
 import { ForgotPasswordPage, UpdatePasswordPage } from "./views/PasswordPages";
-import { ProfilePage } from "./views/ProfilePage";
 import { RegisterPage } from "./views/RegisterPage";
-import { TripDetailPage } from "./views/TripDetailPage";
-import { TripInvitationsPage } from "./views/TripInvitationsPage";
-import { TripPreviewPage } from "./views/TripPreviewPage";
-import { TripDiscoveryPage } from "./views/TripDiscoveryPage";
-import { TripFeedbackPage } from "./views/TripFeedbackPage";
-import { WelcomePage } from "./views/WelcomePage";
+import { WelcomePage, ActivityPage } from "./views/WelcomePage";
+
+const AdminPage = lazy(() => import("./views/AdminPage").then(m => ({ default: m.AdminPage })));
+const CreateTripPage = lazy(() => import("./views/CreateTripPage").then(m => ({ default: m.CreateTripPage })));
+const EditTripPage = lazy(() => import("./views/EditTripPage").then(m => ({ default: m.EditTripPage })));
+const MyTripsPage = lazy(() => import("./views/MyTripsPage").then(m => ({ default: m.MyTripsPage })));
+const NotificationsPage = lazy(() => import("./views/NotificationsPage").then(m => ({ default: m.NotificationsPage })));
+const ProfilePage = lazy(() => import("./views/ProfilePage").then(m => ({ default: m.ProfilePage })));
+const TripDetailPage = lazy(() => import("./views/TripDetailPage").then(m => ({ default: m.TripDetailPage })));
+const TripInvitationsPage = lazy(() => import("./views/TripInvitationsPage").then(m => ({ default: m.TripInvitationsPage })));
+const TripPreviewPage = lazy(() => import("./views/TripPreviewPage").then(m => ({ default: m.TripPreviewPage })));
+const TripDiscoveryPage = lazy(() => import("./views/TripDiscoveryPage").then(m => ({ default: m.TripDiscoveryPage })));
+const TripFeedbackPage = lazy(() => import("./views/TripFeedbackPage").then(m => ({ default: m.TripFeedbackPage })));
 
 export function App() {
   return (
@@ -38,6 +40,7 @@ export function App() {
             <Route path="aggiorna-password" element={<UpdatePasswordPage />} />
             <Route path="account-disabilitato" element={<DisabledAccountPage />} />
             <Route path="profilo" element={<AuthGuard><ProfilePage /></AuthGuard>} />
+            <Route path="attivita" element={<AuthGuard><ActivityPage /></AuthGuard>} />
             <Route path="crea-uscita" element={<AuthGuard><CreateTripPage /></AuthGuard>} />
             <Route path="trova-uscita" element={<AuthGuard><TripDiscoveryPage /></AuthGuard>} />
             <Route path="mie-uscite" element={<AuthGuard><MyTripsPage /></AuthGuard>} />

@@ -1,6 +1,9 @@
+import { Forecast } from "../components/Forecast";
+import { FisherActions, GroupChat } from "../components/Community";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Notice } from "../components/Notice";
+import { TripCover } from "../components/TripCover";
 import { TripGroupPanel } from "../components/TripGroupPanel";
 import { TripRequestsPanel } from "../components/TripRequestsPanel";
 import { TripPrivateDetailsPanel } from "../components/TripPrivateDetailsPanel";
@@ -126,7 +129,10 @@ export function TripDetailPage() {
 
   return (
     <section className="page-wide trip-detail-page">
-      <Link className="back-link" to="/mie-uscite">← Le mie uscite</Link>
+      {location.state?.fromHome ? <Link className="back-link" to="/attivita">← Torna alla Home</Link> :
+        <Link className="back-link" to={(location.state as { fromDiscovery?: boolean } | null)?.fromDiscovery ? "/trova-uscita" : "/mie-uscite"} state={{ restoreDiscovery: true }}>← Torna alle uscite</Link>}
+
+      <TripCover technique={trip.techniqueName} water={trip.waterType} priority />
 
       <div className="trip-detail-hero">
         <div>
@@ -175,6 +181,9 @@ export function TripDetailPage() {
         <Notice kind={progressNotice.kind}>{progressNotice.message}</Notice>
       ) : null}
 
+      {trip.status === "confirmed" && (isOrganizer || participationStatus === "confirmed") && Date.parse(trip.endsAt)>Date.now() &&
+        <GroupChat key={trip.id} trip={trip.id} end={trip.endsAt} />}
+      <Forecast key={trip.id+trip.startsAt} trip={trip} />
       {!isOrganizer && organizer && (
         <section className="trip-detail-card organizer-identity-card">
           {organizer.photoUrl ? (
@@ -184,7 +193,8 @@ export function TripDetailPage() {
               {organizer.displayName.charAt(0).toUpperCase()}
             </span>
           )}
-          <div><small>Organizza</small><strong>{organizer.displayName}</strong></div>
+          <div><small>Organizza</small><strong>{organizer.displayName}</strong>
+            <FisherActions key={organizer.userId} trip={trip.id} target={organizer.userId} name={organizer.displayName} /></div>
         </section>
       )}
 

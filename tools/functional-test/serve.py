@@ -33,4 +33,4 @@ if args.lan_host:
     env["VITE_SUPABASE_URL"] = f"http://{address}:54321"
     print(f"Test LAN: http://{address}:3000 - usare solo account sintetici", flush=True)
 subprocess.run([npm, "run", "build"], cwd=root / "web-app", env=env, check=True)
-subprocess.run(["node", "scripts/start.mjs", "start", "--port", "3000"], cwd=root / "web-app", env=env, check=True)
+subprocess.run(["node", "scripts/start.mjs", "start", "--port", "3000", "--hostname", args.lan_host or "127.0.0.1"], cwd=root / "web-app", env=env, check=True)

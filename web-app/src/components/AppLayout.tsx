@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { Component, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import logoUrl from "../assets/logo-escoapesca.svg?url";
+import { Brand } from "./Brand";
 import { useAuth } from "../contexts/AuthContext";
 import { loadUnreadNotificationCount } from "../lib/notifications";
 import { APP_RELEASE_LABEL } from "../lib/release";
@@ -9,15 +9,36 @@ import { readableError } from "../lib/errors";
 import { Notice } from "./Notice";
 import { MobileNavigation } from "./MobileNavigation";
 
+class RouteBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="page-narrow">
+        <Notice kind="error">Non è stato possibile aprire questa pagina.</Notice>
+        <button className="button button-secondary" onClick={() => window.location.reload()}>Ricarica pagina</button>
+      </div>
+    );
+  }
+}
+
 export function AppLayout() {
-  const { user, configured, accountStatus, isAdmin } = useAuth();
+  const { user, configured, accountStatus, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
   const accountMenu = useRef<HTMLDetailsElement>(null);
-  const showNavigation = Boolean(user && accountStatus !== "disabled");
+  const showNavigation = Boolean(user && !loading && accountStatus !== "disabled");
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+
+  useEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => { window.history.scrollRestoration = previous; };
+  }, []);
 
   useEffect(() => {
     if (accountMenu.current) accountMenu.current.open = false;
@@ -25,7 +46,27 @@ export function AppLayout() {
   }, [pathname, hash]);
 
   useEffect(() => {
-    if (!user) {
+    const menu = accountMenu.current;
+    if (!showNavigation || !menu) return;
+    const dismissOutside = (event: Event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 900px)");
+    const close = () => { menu.open = false; };
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+      desktop.removeEventListener("change", close);
+    };
+  }, [showNavigation]);
+
+  useEffect(() => {
+    if (!user || accountStatus !== "active") {
       setUnreadNotifications(0);
       return;
     }
@@ -48,7 +89,7 @@ export function AppLayout() {
       active = false;
       window.removeEventListener("escoapesca:notifications-updated", refresh);
     };
-  }, [user]);
+  }, [user?.id, accountStatus]);
 
   async function signOut() {
     if (signingOut) return;
@@ -74,13 +115,12 @@ export function AppLayout() {
       </div>
       <header className={`topbar${user ? " authenticated" : ""}`}>
         <Link className="brand" to="/" aria-label="EscoAPesca home">
-          <img src={logoUrl} alt="" />
-          <span>EscoA<b>Pesca</b><i aria-hidden="true" /></span>
+          <Brand />
         </Link>
         {showNavigation && (
           <nav className="desktop-navigation" aria-label="Navigazione principale">
-            <NavLink className="nav-home" to="/" end>Home</NavLink>
-            <NavLink to="/trova-uscita">Trova</NavLink>
+            <NavLink className="nav-home" to="/attivita" end>Home</NavLink>
+            <NavLink to="/trova-uscita">Esplora</NavLink>
             <NavLink to="/mie-uscite">
               <span className="nav-label-wide">Le mie uscite</span>
               <span className="nav-label-short">Le mie</span>
@@ -122,8 +162,9 @@ export function AppLayout() {
               <summary aria-label="Menu account">
                 <img src="/icons/lucide/ellipsis.svg" width="24" height="24" alt="" aria-hidden="true" />
               </summary>
-              <div>
+              <div onClick={() => { if (accountMenu.current) accountMenu.current.open = false; }}>
                 <Link to="/profilo">Il mio profilo</Link>
+                <Link to="/attivita">La mia attività</Link>
                 {isAdmin && <Link to="/admin">Amministrazione</Link>}
                 <button disabled={signingOut} type="button" onClick={() => void signOut()}>
                   {signingOut ? "Uscita…" : "Esci dall’account"}
@@ -140,9 +181,17 @@ export function AppLayout() {
         </div>
       )}
 
-      <main id="app-main" tabIndex={-1}>{signOutError && <Notice kind="error">{signOutError}</Notice>}<Outlet /></main>
+      <main id="app-main" tabIndex={-1}>
+        {signOutError && <Notice kind="error">{signOutError}</Notice>}
+        <RouteBoundary key={pathname}>
+          <Suspense fallback={<div className="page-status" role="status">Caricamento…</div>}>
+            <Outlet />
+          </Suspense>
+        </RouteBoundary>
+      </main>
       <footer>
         <span>{APP_RELEASE_LABEL}</span>
+        <span>Località da <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
         <span><a href="https://www.escoapesca.it/privacy-beta.html">Privacy</a> · <a href="https://www.escoapesca.it/termini.html">Termini</a></span>
       </footer>
       {showNavigation && <MobileNavigation unreadCount={unreadNotifications} />}

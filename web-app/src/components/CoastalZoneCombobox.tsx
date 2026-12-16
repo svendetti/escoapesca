@@ -5,10 +5,12 @@ import { searchCoastalZones, type LazioCoastalZone } from "../lib/lazioCoastalZo
 type CoastalZoneComboboxProps = {
   value: string;
   provinceCode: string;
+  error?: string;
+  errorId?: string;
   onChange: (value: string, provinceCode?: string) => void;
 };
 
-export function CoastalZoneCombobox({ value, provinceCode, onChange }: CoastalZoneComboboxProps) {
+export function CoastalZoneCombobox({ value, provinceCode, onChange, error, errorId }: CoastalZoneComboboxProps) {
   const listboxId = useId();
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -51,6 +53,9 @@ export function CoastalZoneCombobox({ value, provinceCode, onChange }: CoastalZo
       }}
     >
       <input
+        name="publicZone"
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
         aria-activedescendant={showOptions && activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined}
         aria-autocomplete="list"
         aria-controls={listboxId}

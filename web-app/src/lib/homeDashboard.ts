@@ -1,5 +1,5 @@
 import { canLeaveTripFeedback } from "./myTrips";
-import { tripDetailsPath, tripPreviewPath } from "./tripPreview";
+import { tripDetailsPath } from "./tripPreview";
 import type { FishingTripParticipation } from "./myTrips";
 import type {
   AppNotification,
@@ -100,14 +100,8 @@ function notificationAction(notification: AppNotification): HomeAction | null {
     case "feedback_requested":
     case "feedback_reminder":
       return { key: `notification-${notification.id}`, priority: 1, tripId: notification.tripId, title: "Lascia il feedback", description: "Com’è andata l’uscita? Bastano pochi secondi.", to: feedbackPath };
-    case "participation_requested":
-      return { key: `notification-${notification.id}`, priority: 2, tripId: notification.tripId, title: "Richiesta da valutare", description: "Un pescatore aspetta una tua decisione.", to: tripPath };
-    case "trip_confirmed":
-      return { key: `notification-${notification.id}`, priority: 4, tripId: notification.tripId, title: "L’uscita è confermata", description: "Controlla orario e informazioni dell’incontro.", to: tripPath };
     case "trip_private_details_updated":
       return { key: `notification-${notification.id}`, priority: 5, tripId: notification.tripId, title: "Dettagli dell’incontro disponibili", description: "Apri l’uscita per controllare il punto d’incontro.", to: tripPath };
-    case "participation_accepted":
-      return { key: `notification-${notification.id}`, priority: 6, tripId: notification.tripId, title: "La tua richiesta è stata accettata", description: "Attendi la conferma definitiva dell’organizzatore.", to: notification.tripId ? tripPreviewPath(notification.tripId) : "/notifiche" };
     default:
       return null;
   }
@@ -177,7 +171,7 @@ export function buildHomeDashboard({
   const futureTrips = trips
     .filter((trip) => futureTrip(trip, now))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-  const nextTrip = futureTrips[0] ?? null;
+  const nextTrip = futureTrips.find(trip => trip.status === "confirmed") ?? futureTrips[0] ?? null;
 
   for (const trip of futureTrips) {
     const startsIn = new Date(trip.startsAt).getTime() - now;
@@ -223,7 +217,15 @@ export function buildHomeDashboard({
     }
   }
 
+  // Membership and pending requests above are authoritative. Old unread
+  // notifications must not recreate actions that have already been handled.
   for (const notification of notifications) {
+    if (!notification.tripId) continue;
+    if (notification.type === "trip_private_details_updated") {
+      if (!futureTrips.some(trip => trip.id === notification.tripId && trip.status === "confirmed")) continue;
+    } else if (feedbackTripIds.has(notification.tripId) || trips.some(trip => trip.id === notification.tripId)) {
+      continue;
+    }
     const action = notificationAction(notification);
     if (action) actions.push(action);
   }

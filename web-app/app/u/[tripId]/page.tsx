@@ -9,6 +9,7 @@ import {
 } from "../../../src/lib/publicTrip";
 import { formatTripSchedule } from "../../../src/lib/tripExperience";
 import { PublicTripAction } from "./PublicTripAction";
+import { Brand } from "../../../src/components/Brand";
 
 export const dynamic = "force-dynamic";
 
@@ -109,7 +110,7 @@ export default async function PublicTripPage({ params }: PageProps) {
     return (
       <main className="public-trip-shell">
         <header className="public-trip-header">
-          <a className="public-trip-brand" href="/">EscoA<span>Pesca</span></a>
+          <a className="brand" href="/" aria-label="EscoAPesca home"><Brand /></a>
           <a href="/trova-uscita">Trova un’uscita</a>
         </header>
         <section className="public-trip-unavailable">
@@ -128,7 +129,7 @@ export default async function PublicTripPage({ params }: PageProps) {
   return (
     <main className="public-trip-shell">
       <header className="public-trip-header">
-        <a className="public-trip-brand" href="/">EscoA<span>Pesca</span></a>
+        <a className="brand" href="/" aria-label="EscoAPesca home"><Brand /></a>
         <a href="/trova-uscita">Trova un’uscita</a>
       </header>
 

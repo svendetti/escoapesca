@@ -1,34 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" role="img" aria-labelledby="title desc">
-  <title id="title">Logo social EscoAPesca</title>
-  <desc id="desc">Simbolo EscoAPesca ottimizzato per un avatar circolare.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">EscoAPesca</title>
+  <desc id="desc">Un pesce turchese salta davanti al sole. Dalla bocca alla coda, un amo arancione completa il profilo.</desc>
   <defs>
-    <radialGradient id="background" cx="50%" cy="42%" r="74%">
-      <stop offset="0" stop-color="#0B2940"/>
-      <stop offset=".68" stop-color="#041726"/>
-      <stop offset="1" stop-color="#020C15"/>
-    </radialGradient>
-    <linearGradient id="water" x1="255" y1="360" x2="825" y2="720" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#78FFE8"/>
-      <stop offset="1" stop-color="#2F8FFF"/>
+    <linearGradient id="sun" x2="0.24" y2="1">
+      <stop stop-color="#FFCA0C"/>
+      <stop offset="1" stop-color="#FF560D"/>
     </linearGradient>
-    <linearGradient id="signal" x1="450" y1="570" x2="750" y2="840" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#D8FF5F"/>
-      <stop offset="1" stop-color="#A8FF3E"/>
+    <linearGradient id="fish" x1="87" y1="13" x2="30" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#57FFE1"/>
+      <stop offset=".48" stop-color="#00F1E8"/>
+      <stop offset="1" stop-color="#00B7FF"/>
     </linearGradient>
-    <filter id="glow" x="-35%" y="-35%" width="170%" height="170%">
-      <feGaussianBlur stdDeviation="15" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    <linearGradient id="hook" x1="0.6" y1="0" x2="0.35" y2="1">
+      <stop stop-color="#FFD719"/>
+      <stop offset=".52" stop-color="#FF9D00"/>
+      <stop offset="1" stop-color="#FF5609"/>
+    </linearGradient>
   </defs>
-  <rect width="1080" height="1080" fill="url(#background)"/>
-  <circle cx="540" cy="540" r="496" fill="none" stroke="#78FFE8" stroke-opacity=".16" stroke-width="4"/>
-  <g transform="translate(180 180) scale(7.5)" filter="url(#glow)">
-    <path d="M22 35 7 25l5 23-5 23 15-10c-4-8-4-18 0-26Z" fill="url(#water)" opacity=".82"/>
-    <path d="M17 48c12-18 35-25 58-14 13 6 13 22 0 28-23 11-46 4-58-14Z" fill="url(#water)"/>
-    <path d="M24 48c12-8 27-10 43-5M25 54c10 5 21 7 33 5" fill="none" stroke="#E8FFFB" stroke-width="3" stroke-linecap="round" opacity=".76"/>
-    <circle cx="72" cy="42" r="3.2" fill="#03101B"/>
-    <circle cx="71.1" cy="41.1" r="1" fill="#E8FFFB"/>
-    <path d="M49 57v14c0 10 13 16 21 9 6-5 3-13-4-13" fill="none" stroke="url(#signal)" stroke-width="4.5" stroke-linecap="round"/>
-    <circle cx="49" cy="57" r="2.6" fill="#D8FF5F"/>
+  <rect width="128" height="128" fill="#06121C"/>
+  <g transform="translate(64 64) scale(0.76) translate(-64 -64)">
+  <path fill="url(#sun)" d="M17 48A24 24 0 0 1 49 14Q32 17 20 31L29 32Q22 39 17 48Z"/>
+  <path fill="url(#fish)" fill-rule="evenodd" d="
+    M121 16L113 29L115 21Q105 27 100 36L113 37L117 33L116 37L121 33L117 41
+    C108 40 99 47 89 47Q73 47 57 60Q62 48 73 42C51 42 23 62 24 82
+    Q32 91 36 105Q29 102 23 97Q13 105 9 116Q6 98 15 86L19 91Q12 78 20 60L12 70
+    C16 42 54 29 77 22Q54 26 31 38L42 28Q37 26 32 26Q43 22 54 23L47 18.5
+    Q56 17 67 20Q63 14 57 11Q70 12 82 19Q106 13 121 16Z
+    M85 25C73 32 78 47 93 44Q78 39 85 25Z
+    M87 21L104 22L109 20L102 26Q96 31 92 23Z
+    M95 23Q97 27 101 24Q98 25 98 23Z"/>
+  <path fill="url(#hook)" d="
+    M117 41C114 87 93 119 58 119Q38 119 23 102Q33 109 45 110
+    C30 94 40 77 70 67Q61 77 59 90L55 82
+    C43 93 50 106 65 104C87 101 105 76 117 41Z"/>
   </g>
 </svg>

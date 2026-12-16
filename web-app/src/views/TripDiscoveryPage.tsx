@@ -1,16 +1,18 @@
-import { type FormEvent, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { TripCover } from "../components/TripCover";
+import { UiIcon } from "../components/UiIcon";
+import { community } from "../lib/community";
+import { centre, distanceLabel, quickDays, rankedTrips } from "../lib/locality";
+import type { Preferences } from "../lib/locality";
+
+import { tripPreviewPath } from "../lib/tripPreview";
+import { readDiscoveryMemory, writeDiscoveryMemory } from "../lib/discoveryMemory";
 import { Notice } from "../components/Notice";
 import { useAuth } from "../contexts/AuthContext";
 import { readableError } from "../lib/errors";
 import { formatTripSchedule } from "../lib/tripExperience";
-import {
-  cancelTripParticipation,
-  loadDiscoverableTrips,
-  loadFishingTechniques,
-  MAX_REQUEST_MESSAGE_LENGTH,
-  requestTripParticipation,
-} from "../lib/trips";
+import { loadDiscoverableTrips, loadFishingTechniques } from "../lib/trips";
 import {
   EMPTY_TRIP_DISCOVERY_FILTERS,
   LAZIO_PROVINCES,
@@ -20,6 +22,21 @@ import {
   type TripDiscoveryFilters,
   type TripParticipationStatus,
 } from "../types/domain";
+
+const defaults = { radius: 0, beginner: false, favorites: false, smart: true };
+function restoreOptions(key: string) {
+  try {
+    const row = JSON.parse(sessionStorage.getItem(key) ?? "{}");
+    return {
+      radius: [10, 25, 50].includes(row.radius) ? Number(row.radius) : 0,
+      beginner: row.beginner === true,
+      favorites: row.favorites === true,
+      smart: row.smart !== false,
+    };
+  } catch {
+    return defaults;
+  }
+}
 
 const LEVEL_LABELS: Record<RecommendedLevel, string> = {
   any: "Tutti i livelli",
@@ -48,139 +65,154 @@ function localDateValue(date = new Date()) {
 function DiscoveryCard({
   trip,
   currentUserId,
-  busy,
-  onRequest,
-  onCancel,
+  remember,
+  wide,
+  km,
 }: {
   trip: FishingTripDiscovery;
   currentUserId: string;
-  busy: boolean;
-  onRequest: (tripId: string, message: string) => Promise<void>;
-  onCancel: (tripId: string) => void;
+  remember: () => void;
+  wide: boolean;
+  km?: number;
 }) {
-  const [showRequestForm, setShowRequestForm] = useState(false);
-  const [requestMessage, setRequestMessage] = useState("");
   const ownTrip = trip.organizerUserId === currentUserId;
-
-  function openRequestForm() {
-    setRequestMessage("");
-    setShowRequestForm(true);
-  }
-
+  const to =
+    ownTrip || trip.participationStatus === "confirmed" || trip.participationStatus === "completed"
+      ? `/uscite/${trip.id}`
+      : tripPreviewPath(trip.id);
   return (
-    <article className="discovery-card">
-      <div className="trip-card-heading">
-        <span className="trip-status">{trip.techniqueName}</span>
-        <span className="trip-privacy">
-          {trip.tripType === "protected" ? "Spot protetto" : "Uscita libera"}
-        </span>
-      </div>
-      <span className="trip-code">{trip.publicCode}</span>
-      <h2>{trip.title}</h2>
-      <p className="discovery-date">{formatTripSchedule(trip.startsAt, trip.endsAt, trip.endPrecision)}</p>
-      <p className="discovery-zone">{trip.publicZone} · {trip.provinceName}</p>
-      {trip.description && <p className="discovery-description">{trip.description}</p>}
-      <div className="discovery-facts" aria-label="Dettagli dell’uscita">
-        <span>{trip.waterType === "sea" ? "Mare" : "Acqua dolce"}</span>
-        <span>{LEVEL_LABELS[trip.recommendedLevel]}</span>
-        <span>{trip.participantCount}/{trip.maxParticipants} nel gruppo</span>
-        <span>{trip.availablePlaces} {trip.availablePlaces === 1 ? "posto" : "posti"} disponibili</span>
-      </div>
-      <div className="discovery-organizer">
-        {trip.organizerPhotoUrl ? (
-          <img src={trip.organizerPhotoUrl} alt={`Foto di ${trip.organizerName}`} />
-        ) : (
-          <span className="organizer-avatar-fallback" aria-hidden="true">
-            {trip.organizerName.charAt(0).toUpperCase()}
+    <article className="discovery-card notturna-trip-card">
+      <TripCover technique={trip.techniqueName} water={trip.waterType} wide={wide} />
+      <div className="trip-card-body">
+        <div className="trip-card-heading">
+          <span className="trip-status">{trip.techniqueName}</span>
+          <span className="trip-privacy">
+            {trip.tripType === "protected" ? "Spot protetto" : "Uscita libera"}
           </span>
-        )}
-        <span>Organizza <strong>{ownTrip ? "tu" : trip.organizerName}</strong></span>
-        {ownTrip && <span className="own-trip-badge">La tua uscita</span>}
-      </div>
-      <div className="discovery-actions" aria-live="polite">
-        {ownTrip ? (
-          <Link className="button button-secondary" to={`/uscite/${trip.id}`}>Gestisci la tua uscita</Link>
-        ) : trip.participationStatus === "requested" ? (
-          <>
-            <span className="participation-state state-requested">{PARTICIPATION_LABELS.requested}</span>
-            <button className="button button-secondary" disabled={busy} type="button" onClick={() => onCancel(trip.id)}>
-              {busy ? "Aggiornamento…" : "Annulla richiesta"}
-            </button>
-          </>
-        ) : trip.participationStatus === "cancelled" ? (
-          <>
-            <span className="participation-state">{PARTICIPATION_LABELS.cancelled}</span>
-            <button className="button button-primary" disabled={busy} type="button" onClick={openRequestForm}>
-              {busy ? "Invio…" : "Invia di nuovo"}
-            </button>
-          </>
-        ) : trip.participationStatus ? (
-          <span className={`participation-state state-${trip.participationStatus}`}>
+        </div>
+        <h2>{trip.title}</h2>
+        <p className="discovery-date">
+          <UiIcon name="calendar-days" />
+          {formatTripSchedule(trip.startsAt, trip.endsAt, trip.endPrecision)}
+        </p>
+        <p className="discovery-zone">
+          {trip.publicZone} · {trip.provinceName}
+          {km !== undefined && " · " + distanceLabel(km)}
+        </p>
+        <div className="trip-card-meta">
+          <span>{LEVEL_LABELS[trip.recommendedLevel]}</span>
+          <span>
+            {trip.availablePlaces} {trip.availablePlaces === 1 ? "posto libero" : "posti liberi"}
+          </span>
+        </div>
+        {trip.participationStatus && (
+          <p className={`participation-state state-${trip.participationStatus}`}>
             {PARTICIPATION_LABELS[trip.participationStatus]}
-          </span>
-        ) : (
-          <button className="button button-primary" disabled={busy} type="button" onClick={openRequestForm}>
-            {busy ? "Invio…" : "Chiedi di partecipare"}
-          </button>
+          </p>
         )}
+        <div className="trip-card-footer">
+          <span className="trip-organizer-name">{ownTrip ? "Organizzata da te" : trip.organizerName}</span>
+          <Link
+            className="button button-primary"
+            to={to}
+            state={{ fromDiscovery: true }}
+            onClick={remember}
+            aria-label={`${ownTrip ? "Gestisci" : "Vedi uscita"}: ${trip.title}`}
+          >
+            {ownTrip ? "Gestisci" : "Vedi uscita"}
+          </Link>
+        </div>
       </div>
-      {showRequestForm && [null, "cancelled"].includes(trip.participationStatus) && (
-        <form
-          className="request-message-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void onRequest(trip.id, requestMessage);
-          }}
-        >
-          <label htmlFor={`request-message-${trip.id}`}>
-            Messaggio per l’organizzatore <span className="optional">opzionale</span>
-          </label>
-          <textarea
-            id={`request-message-${trip.id}`}
-            maxLength={MAX_REQUEST_MESSAGE_LENGTH}
-            placeholder="Es. Pesco spesso in zona e ho macchina e waders."
-            rows={3}
-            value={requestMessage}
-            onChange={(event) => setRequestMessage(event.target.value)}
-          />
-          <div className="request-message-form-footer">
-            <span>{requestMessage.length}/{MAX_REQUEST_MESSAGE_LENGTH}</span>
-            <div className="inline-actions">
-              <button className="button button-primary" disabled={busy} type="submit">
-                {busy ? "Invio…" : "Invia richiesta"}
-              </button>
-              <button className="button button-secondary" disabled={busy} type="button" onClick={() => setShowRequestForm(false)}>
-                Annulla
-              </button>
-            </div>
-          </div>
-        </form>
-      )}
     </article>
   );
 }
 
 export function TripDiscoveryPage() {
   const { user } = useAuth();
+  const userId = user?.id;
   const [techniques, setTechniques] = useState<CatalogItem[]>([]);
-  const [filters, setFilters] = useState<TripDiscoveryFilters>({ ...EMPTY_TRIP_DISCOVERY_FILTERS });
-  const [trips, setTrips] = useState<FishingTripDiscovery[]>([]);
   const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState<Preferences>();
+  const origin = profile && centre(profile.provinceCode, profile.municipalityName);
+  const optionKey = "escoapesca:quick:" + userId;
+  const [options, setOptions] = useState(() => restoreOptions(optionKey));
+  function adjust(changes: Partial<typeof defaults>) {
+    const next = { ...options, ...changes };
+    setOptions(next);
+    try {
+      sessionStorage.setItem(optionKey, JSON.stringify(next));
+    } catch {
+      /* Optional storage */
+    }
+  }
+  const location = useLocation();
+  const [initial] = useState(() => readDiscoveryMemory(user?.id ?? ""));
+  const appliedFilters = useRef(initial.filters);
+  const [filters, setFilters] = useState<TripDiscoveryFilters>(() => ({
+    ...initial.draft,
+    waterType: initial.filters.waterType,
+  }));
+  const [filtersOpen, setFiltersOpen] = useState(initial.filtersOpen);
+  const filtersOpenRef = useRef(filtersOpen);
+  filtersOpenRef.current = filtersOpen;
+  const restoreScroll = useRef(
+    Boolean((location.state as { restoreDiscovery?: boolean } | null)?.restoreDiscovery || initial.scroll),
+  );
+  const filtersRef = useRef(filters);
+  filtersRef.current = filters;
+  const lastScroll = useRef(initial.scroll);
+  function saveMemory() {
+    if (user)
+      writeDiscoveryMemory(user.id, {
+        filters: appliedFilters.current,
+        draft: filtersRef.current,
+        scroll: lastScroll.current,
+        filtersOpen: filtersOpenRef.current,
+      });
+  }
+  function remember() {
+    lastScroll.current = window.scrollY;
+    saveMemory();
+  }
+  useEffect(() => {
+    const trackScroll = () => {
+      if (!restoreScroll.current) lastScroll.current = window.scrollY;
+    };
+    const save = () => saveMemory();
+    window.addEventListener("scroll", trackScroll, { passive: true });
+    window.addEventListener("pagehide", save);
+    return () => {
+      window.removeEventListener("scroll", trackScroll);
+      window.removeEventListener("pagehide", save);
+      // Do not reread window.scrollY here: the layout may already have reset the next route.
+      save();
+    };
+  }, [user?.id]);
+  useEffect(() => {
+    if (loading || !restoreScroll.current) return;
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo(0, initial.scroll);
+      lastScroll.current = window.scrollY;
+      restoreScroll.current = false;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [loading]);
+  const [results, setTrips] = useState<FishingTripDiscovery[]>([]);
   const [searching, setSearching] = useState(false);
-  const [actionTripId, setActionTripId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     let active = true;
     void Promise.all([
       loadFishingTechniques(),
-      loadDiscoverableTrips(EMPTY_TRIP_DISCOVERY_FILTERS, user.id),
+      community<Preferences>("preferences").catch(() => null),
+      loadDiscoverableTrips(appliedFilters.current, userId),
     ])
-      .then(([loadedTechniques, loadedTrips]) => {
+      .then(([loadedTechniques, loadedProfile, loadedTrips]) => {
         if (!active) return;
         setTechniques(loadedTechniques);
+        setProfile(loadedProfile ?? undefined);
         setTrips(loadedTrips);
       })
       .catch((caught) => {
@@ -190,15 +222,41 @@ export function TripDiscoveryPage() {
         if (active) setLoading(false);
       });
 
-    return () => { active = false; };
-  }, [user]);
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
-  async function search(nextFilters: TripDiscoveryFilters) {
-    if (!user) return;
+  async function search(nextFilters: TripDiscoveryFilters, mode: "form" | "quick" | "date" | "reset" = "form") {
+    if (!user || searching || loading) return;
+    const quick = mode === "quick" || mode === "date";
     setSearching(true);
     setError(null);
     try {
-      setTrips(await loadDiscoverableTrips(nextFilters, user.id));
+      const loaded = await loadDiscoverableTrips(nextFilters, user.id);
+      appliedFilters.current = { ...nextFilters };
+      const draft =
+        mode === "reset"
+          ? nextFilters
+          : {
+              ...filtersRef.current,
+              waterType: nextFilters.waterType,
+              ...(mode === "date" ? { date: nextFilters.date, weekend: nextFilters.weekend } : {}),
+            };
+      setFilters(draft);
+      lastScroll.current = 0;
+      restoreScroll.current = false;
+      const keepOpen = quick && filtersOpenRef.current;
+      setFiltersOpen(keepOpen);
+      writeDiscoveryMemory(user.id, { filters: nextFilters, draft, scroll: 0, filtersOpen: keepOpen });
+      setTrips(loaded);
+      if (!quick && window.matchMedia("(max-width: 699px)").matches) {
+        requestAnimationFrame(() => {
+          const toggle = document.getElementById("discovery-filter-toggle");
+          toggle?.focus({ preventScroll: true });
+          if (toggle && toggle.getBoundingClientRect().top < 0) toggle.scrollIntoView({ block: "center" });
+        });
+      }
     } catch (caught) {
       setError(readableError(caught));
     } finally {
@@ -206,72 +264,178 @@ export function TripDiscoveryPage() {
     }
   }
 
-  function updateParticipationStatus(tripId: string, status: TripParticipationStatus) {
-    setTrips((current) => current.map((trip) => (
-      trip.id === tripId ? { ...trip, participationStatus: status } : trip
-    )));
-  }
-
-  async function requestParticipation(tripId: string, requestMessage: string) {
-    setActionTripId(tripId);
-    setError(null);
-    setNotice(null);
-    try {
-      const status = await requestTripParticipation(tripId, requestMessage);
-      updateParticipationStatus(tripId, status);
-      setNotice("Richiesta inviata. Lo stato è visibile direttamente sulla card dell’uscita.");
-    } catch (caught) {
-      setError(readableError(caught));
-    } finally {
-      setActionTripId(null);
-    }
-  }
-
-  async function cancelParticipation(tripId: string) {
-    setActionTripId(tripId);
-    setError(null);
-    setNotice(null);
-    try {
-      const status = await cancelTripParticipation(tripId);
-      updateParticipationStatus(tripId, status);
-      setNotice("Richiesta annullata. Puoi inviarla di nuovo finché l’uscita resta disponibile.");
-    } catch (caught) {
-      setError(readableError(caught));
-    } finally {
-      setActionTripId(null);
-    }
-  }
-
   function submit(event: FormEvent) {
     event.preventDefault();
-    void search(filters);
+    void search({ ...filters, zone: filters.zone.trim() });
   }
 
   function resetFilters() {
+    adjust(defaults);
     const empty = { ...EMPTY_TRIP_DISCOVERY_FILTERS };
-    setFilters(empty);
-    void search(empty);
+    void search(empty, "reset");
   }
 
-  if (loading) return <div className="page-status">Cerco le prossime uscite…</div>;
+  function chooseWater(waterType: TripDiscoveryFilters["waterType"]) {
+    if (appliedFilters.current.waterType === waterType && !error) return;
+    const next = { ...appliedFilters.current, waterType };
+    void search(next, "quick");
+  }
+  const applied = appliedFilters.current;
+  const filterSummary = [
+    applied.zone,
+    techniques.find((t) => t.id === applied.techniqueId)?.label,
+    applied.weekend ? "Weekend" : applied.date && applied.date.split("-").reverse().join("/"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const radius = origin ? options.radius : 0;
+  const trips = rankedTrips(results, profile, options.smart).filter(
+    (row) =>
+      (!radius || (row.km !== undefined && row.km <= radius)) &&
+      (!options.favorites || !profile || row.favorite) &&
+      (!options.beginner || row.beginner),
+  );
+  const activeFilterCount =
+    Object.values(applied).filter((value) => typeof value !== "boolean" && !!value).length +
+    Number(!!radius) +
+    Number(options.favorites) +
+    Number(options.beginner);
 
   return (
     <section className="page-wide discovery-page">
       <div className="discovery-heading">
         <div>
           <div className="eyebrow">Beta Lazio</div>
-          <h1>Trova un’uscita</h1>
-          <p>Scopri chi va a pesca, scegli la proposta giusta e organizza il prossimo incontro.</p>
+          <h1>Esplora le uscite</h1>
+          <p>Scegli dove, quando e con chi andare a pesca.</p>
         </div>
-        <span className="result-count">{trips.length} {trips.length === 1 ? "uscita" : "uscite"}</span>
+        <span className="result-count" role="status">
+          {loading || searching
+            ? "Cerco…"
+            : error
+              ? "Errore"
+              : trips.length + (trips.length === 1 ? " uscita" : " uscite")}
+        </span>
       </div>
 
-      <form className="discovery-filters" onSubmit={submit}>
+      <div className="water-options" role="group" aria-label="Filtra per tipo d’acqua">
+        {(
+          [
+            ["", "Tutte"],
+            ["sea", "Mare"],
+            ["freshwater", "Acqua dolce"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            disabled={loading || searching}
+            aria-pressed={applied.waterType === value}
+            onClick={() => chooseWater(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="quick-picks" role="group" aria-label="Filtri rapidi">
+        {quickDays().map((day) => {
+          const active = applied.date === day.date && Boolean(applied.weekend) === day.weekend;
+          return (
+            <button
+              key={day.label}
+              aria-pressed={active}
+              disabled={loading || searching}
+              onClick={() =>
+                void search(
+                  { ...applied, date: active ? "" : day.date, weekend: !active && day.weekend },
+                  "date",
+                )
+              }
+            >
+              {day.label}
+            </button>
+          );
+        })}
+        <button aria-pressed={options.beginner} onClick={() => adjust({ beginner: !options.beginner })}>
+          Per principianti
+        </button>
+        {profile && (
+          <button aria-pressed={options.favorites} onClick={() => adjust({ favorites: !options.favorites })}>
+            Le mie tecniche
+          </button>
+        )}
+        {origin && (
+          <select
+            aria-label={"Distanza da " + origin.name}
+            value={radius}
+            onChange={(e) => adjust({ radius: Number(e.target.value) })}
+          >
+            <option value="0">Distanza</option>
+            {[10, 25, 50].map((n) => (
+              <option key={n} value={n}>
+                Entro {n} km
+              </option>
+            ))}
+          </select>
+        )}
+        {profile && (
+          <select
+            aria-label="Ordina uscite"
+            value={options.smart ? "smart" : "date"}
+            onChange={(e) => adjust({ smart: e.target.value === "smart" })}
+          >
+            <option value="smart">Per affinità</option>
+            <option value="date">Per data</option>
+          </select>
+        )}
+        {activeFilterCount > 0 && (
+          <button className="reset-quick" disabled={loading || searching} onClick={resetFilters}>
+            Azzera
+          </button>
+        )}
+      </div>
+      <div className="discovery-filter-bar">
+        <span>
+          <strong>
+            {LAZIO_PROVINCES.find((p) => p.code === appliedFilters.current.provinceCode)?.name ??
+              "Tutto il Lazio"}
+          </strong>
+          <small>
+            {filterSummary ||
+              (activeFilterCount === 0
+                ? "Nessun filtro attivo"
+                : `${activeFilterCount} ${activeFilterCount === 1 ? "filtro attivo" : "filtri attivi"}`)}
+          </small>
+        </span>
+        <button
+          id="discovery-filter-toggle"
+          className="button button-secondary"
+          type="button"
+          aria-expanded={filtersOpen}
+          aria-controls="discovery-filter-form"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <UiIcon name="search" />
+          {filtersOpen ? "Chiudi filtri" : "Filtri"}
+        </button>
+      </div>
+      <form
+        id="discovery-filter-form"
+        className={`discovery-filters${filtersOpen ? " is-open" : ""}`}
+        onSubmit={submit}
+      >
         <label>
           Provincia
-          <select value={filters.provinceCode} onChange={(event) => setFilters((current) => ({ ...current, provinceCode: event.target.value }))}>
+          <select
+            value={filters.provinceCode}
+            onChange={(event) => setFilters((current) => ({ ...current, provinceCode: event.target.value }))}
+          >
             <option value="">Tutto il Lazio</option>
-            {LAZIO_PROVINCES.map((province) => <option key={province.code} value={province.code}>{province.name}</option>)}
+            {LAZIO_PROVINCES.map((province) => (
+              <option key={province.code} value={province.code}>
+                {province.name}
+              </option>
+            ))}
           </select>
         </label>
         <label>
@@ -286,55 +450,105 @@ export function TripDiscoveryPage() {
         </label>
         <label>
           Tecnica
-          <select value={filters.techniqueId} onChange={(event) => setFilters((current) => ({ ...current, techniqueId: event.target.value ? Number(event.target.value) : "" }))}>
+          <select
+            value={filters.techniqueId}
+            onChange={(event) =>
+              setFilters((current) => ({
+                ...current,
+                techniqueId: event.target.value ? Number(event.target.value) : "",
+              }))
+            }
+          >
             <option value="">Tutte le tecniche</option>
-            {techniques.map((technique) => <option key={technique.id} value={technique.id}>{technique.label}</option>)}
-          </select>
-        </label>
-        <label>
-          Tipo d’acqua
-          <select value={filters.waterType} onChange={(event) => setFilters((current) => ({ ...current, waterType: event.target.value as TripDiscoveryFilters["waterType"] }))}>
-            <option value="">Mare e acqua dolce</option>
-            <option value="sea">Mare</option>
-            <option value="freshwater">Acqua dolce</option>
+            {techniques.map((technique) => (
+              <option key={technique.id} value={technique.id}>
+                {technique.label}
+              </option>
+            ))}
           </select>
         </label>
         <label>
           Data
-          <input min={localDateValue()} type="date" value={filters.date} onChange={(event) => setFilters((current) => ({ ...current, date: event.target.value }))} />
+          <input
+            min={localDateValue()}
+            type="date"
+            value={filters.date}
+            onChange={(event) =>
+              setFilters((current) => ({ ...current, date: event.target.value, weekend: false }))
+            }
+          />
         </label>
         <div className="filter-actions">
-          <button className="button button-primary" disabled={searching} type="submit">
+          <button className="button button-primary" disabled={loading || searching} type="submit">
             {searching ? "Ricerca…" : "Applica filtri"}
           </button>
-          <button className="button button-secondary" disabled={searching} type="button" onClick={resetFilters}>Azzera</button>
+          <button
+            className="button button-secondary"
+            disabled={loading || searching}
+            type="button"
+            onClick={resetFilters}
+          >
+            Azzera
+          </button>
         </div>
       </form>
 
-      <Notice kind="info">Per le uscite protette mostriamo soltanto la zona generica. Lo spot preciso resta riservato.</Notice>
-      {notice && <Notice kind="success">{notice}</Notice>}
-      {error && <Notice kind="error">{error}</Notice>}
+      <p className="discovery-privacy">
+        Solo uscite con posti liberi.{" "}
+        {origin ? (
+          "Distanze stimate in linea d’aria da " + origin.name + " alla zona pubblica."
+        ) : (
+          <Link to="/profilo">Imposta un comune del Lazio per le distanze.</Link>
+        )}
+        {!!radius && " Le zone non riconosciute sono escluse."}{" "}
+        {results.length === 50 && " Filtri rapidi sulle prime 50 uscite. Restringi per data o provincia."}
+      </p>
+      {error && (
+        <Notice kind="error">
+          {error}{" "}
+          <button type="button" className="link-button" onClick={() => window.location.reload()}>
+            Riprova
+          </button>
+        </Notice>
+      )}
 
-      {!error && trips.length === 0 ? (
+      {loading ? (
+        <div className="page-status" role="status">
+          Cerco le uscite nel Lazio…
+        </div>
+      ) : !error && trips.length === 0 ? (
         <div className="empty-state">
-          <span aria-hidden="true">≈</span>
-          <h2>Nessuna uscita con questi filtri</h2>
+          <UiIcon name="search" />
+          <h2>
+            {activeFilterCount ? "Nessuna uscita con questi filtri" : "Non ci sono ancora uscite disponibili"}
+          </h2>
           <p>Non trovi quella giusta? Proponi tu la prossima uscita e condividila con altri pescatori.</p>
           <div className="empty-state-actions">
-            <Link className="button button-primary" to="/crea-uscita">Proponi un’uscita</Link>
-            <button className="button button-secondary" type="button" onClick={resetFilters}>Mostra tutto il Lazio</button>
+            <Link className="button button-primary" to="/crea-uscita">
+              Proponi un’uscita
+            </Link>
+            {activeFilterCount > 0 && (
+              <button
+                className="button button-secondary"
+                type="button"
+                disabled={searching}
+                onClick={resetFilters}
+              >
+                Azzera tutti i filtri
+              </button>
+            )}
           </div>
         </div>
       ) : (
         <div className={`discovery-grid${searching ? " is-searching" : ""}`} aria-live="polite">
-          {trips.map((trip) => (
+          {trips.map(({ trip, km }) => (
             <DiscoveryCard
               key={trip.id}
               trip={trip}
+              km={km}
               currentUserId={user?.id ?? ""}
-              busy={actionTripId === trip.id}
-              onRequest={requestParticipation}
-              onCancel={(tripId) => void cancelParticipation(tripId)}
+              wide={trips.length === 1}
+              remember={remember}
             />
           ))}
         </div>

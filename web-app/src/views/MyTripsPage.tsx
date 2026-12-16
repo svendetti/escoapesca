@@ -1,6 +1,8 @@
+import { localDay } from "../lib/locality";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Notice } from "../components/Notice";
+import { TripCover } from "../components/TripCover";
 import { useAuth } from "../contexts/AuthContext";
 import { loadMyTripFeedback } from "../lib/feedback";
 import { readableError } from "../lib/errors";
@@ -52,6 +54,7 @@ type DashboardTrip = {
   role: DashboardTripRole;
   title: string;
   techniqueName: string;
+  waterType: FishingTrip["waterType"];
   startsAt: string;
   endsAt: string;
   endPrecision: TripEndPrecision;
@@ -79,6 +82,7 @@ function organizedTrip(
     role: "organizer",
     title: trip.title,
     techniqueName: trip.techniqueName,
+    waterType: trip.waterType,
     startsAt: trip.startsAt,
     endsAt: trip.endsAt,
     endPrecision: trip.endPrecision,
@@ -107,6 +111,7 @@ function participatingTrip(
     role: "participant",
     title: trip.title,
     techniqueName: trip.techniqueName,
+    waterType: trip.waterType,
     startsAt: trip.startsAt,
     endsAt: trip.endsAt,
     endPrecision: trip.endPrecision,
@@ -210,6 +215,53 @@ function cardDestination(trip: DashboardTrip) {
   return null;
 }
 
+function TripCalendar({trips}: {trips: DashboardTrip[]}) {
+  const [selected,setSelected]=useState(localDay());
+  const current=new Date(selected+"T12:00");
+  const year=current.getFullYear(), month=current.getMonth();
+  const first=new Date(year,month,1);
+  const blanks=(first.getDay()+6)%7;
+  const days=new Date(year,month+1,0).getDate();
+  const label=first.toLocaleDateString("it-IT",{month:"long",year:"numeric"});
+  const visible=trips.filter(t=>!t.adminHidden && t.status!=="cancelled" && !["cancelled","rejected"].includes(t.participationStatus ?? ""));
+  function events(date:string) {
+    return visible.filter(t=>localDay(0,new Date(t.startsAt))<=date && localDay(0,new Date(t.endsAt))>=date);
+  }
+  function move(delta:number) { setSelected(localDay(0,new Date(year,month+delta,1))); }
+  return <details className="lake-panel">
+    <summary>Calendario delle uscite</summary>
+    <div className="calendar-body">
+      <div>
+        <div className="month-bar">
+          <button type="button" aria-label="Mese precedente" onClick={()=>move(-1)}>‹</button>
+          <strong aria-live="polite">{label}</strong>
+          <button type="button" aria-label="Mese successivo" onClick={()=>move(1)}>›</button>
+        </div>
+        <div className="calendar-days">
+          {["Lu","Ma","Me","Gi","Ve","Sa","Do"].map(d=><small key={d}>{d}</small>)}
+          {Array.from({length:days},(_,i)=>{
+            const date=localDay(i,first);
+            const count=events(date).length;
+            return <button key={date} style={i===0?{gridColumnStart:blanks+1}:undefined} type="button"
+              aria-pressed={selected===date} aria-label={(i+1)+" "+label+", uscite "+count}
+              aria-current={date===localDay()?"date":undefined} className={count?"has-event":""}
+              onClick={()=>setSelected(date)}>{i+1}</button>;
+          })}
+        </div>
+      </div>
+      <div aria-live="polite">
+        <h3>{current.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})}</h3>
+        {events(selected).length===0 && <p>Nessuna uscita in programma.</p>}
+        {events(selected).map(t=><p key={t.key}>
+          {cardDestination(t) ? <Link to={cardDestination(t)!}>{t.title}</Link> : t.title}
+          <br/>{statusLabel(t)} · {formatTripSchedule(t.startsAt,t.endsAt,t.endPrecision)}
+        </p>)}
+        <button className="link-button" type="button" onClick={()=>setSelected(localDay())}>Torna a oggi</button>
+      </div>
+    </div>
+  </details>;
+}
+
 function TripCardContent({ trip }: { trip: DashboardTrip }) {
   return (
     <>
@@ -249,6 +301,7 @@ function TripCard({
 
   return (
     <article className="trip-list-card">
+      {destination && <TripCover technique={trip.techniqueName} water={trip.waterType} />}
       {destination ? (
         <Link className="trip-list-card-link" to={destination}>
           <TripCardContent trip={trip} />
@@ -256,6 +309,7 @@ function TripCard({
       ) : (
         <TripCardContent trip={trip} />
       )}
+      {trip.role==="organizer" && !trip.adminHidden && <Link className="copy-link" to={"/crea-uscita?duplica="+trip.id}>Duplica uscita</Link>}
       {onToggleHidden && (
         <div className="trip-history-actions">
           <button
@@ -423,6 +477,7 @@ export function MyTripsPage() {
         <Link className="button button-primary" to="/crea-uscita">Crea un’uscita</Link>
       </div>
 
+      <TripCalendar trips={[...grouped.organized,...grouped.participating,...grouped.past]} />
       {notice && <Notice kind="success">{notice}</Notice>}
       {error && <Notice kind="error">{error}</Notice>}
 

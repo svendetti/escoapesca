@@ -4,7 +4,7 @@ self.addEventListener("push", (event) => {
   const title = data.title || "EscoAPesca";
   const options = {
     body: data.body || "Hai un nuovo aggiornamento.",
-    icon: "/logo-escoapesca.svg",
+    icon: "/icon-192.png",
     badge: "/logo-escoapesca.svg",
     tag: data.tag || "escoapesca-update",
     renotify: true,

@@ -7,6 +7,10 @@ export function automaticTripTitle(techniqueName: string, publicZone: string) {
   return technique || (zone ? `Uscita a ${zone}` : "Nuova uscita");
 }
 
+const day = new Intl.DateTimeFormat("it-IT", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Rome" });
+const time = new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
+const key = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Europe/Rome" });
+
 export function formatTripSchedule(
   startsAtValue: string,
   endsAtValue: string,
@@ -14,9 +18,6 @@ export function formatTripSchedule(
 ) {
   const startsAt = new Date(startsAtValue);
   const endsAt = new Date(endsAtValue);
-  const day = new Intl.DateTimeFormat("it-IT", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Rome" });
-  const time = new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
-  const key = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Europe/Rome" });
   const sameDay = key.format(startsAt) === key.format(endsAt);
 
   if (endPrecision === "date" && sameDay) {

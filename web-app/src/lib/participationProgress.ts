@@ -18,7 +18,7 @@ export function participationProgressNotice(
       return {
         kind: "info",
         message:
-          "Richiesta accettata — in attesa di conferma. L’organizzatore deve ancora confermare definitivamente l’uscita. Riceverai un avviso quando potrai vedere i dettagli dell’incontro.",
+          "L’organizzatore ha accettato la tua richiesta e deve ancora confermare definitivamente l’uscita. Riceverai un avviso quando saranno disponibili i dettagli dell’incontro.",
       };
     case "confirmed":
     case "completed":

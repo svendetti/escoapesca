@@ -1,0 +1,564 @@
+/* Home and shared controls */
+.home-dashboard,
+.home-dashboard > *,
+.home-discovery-grid,
+.home-discovery-card,
+.calendar-body > *,
+.quick-picks,
+.lake-panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.home-dashboard .home-hero {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(22px, 4vw, 48px);
+  margin: 0;
+  border-radius: 24px;
+  background: #0b2331;
+  align-items: end;
+  grid-template-columns: 1fr;
+  min-height: 310px;
+  align-content: center;
+}
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #041521ef 0%, #041521bb 35%, transparent 85%),
+    image-set(url("/images/alba-mobile.webp") 1x, url("/images/alba.webp") 2x) 75% 35% / cover;
+}
+.home-hero h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: #fff;
+  margin: 4px 0;
+}
+.home-hero .eyebrow {
+  color: #71f1dc;
+}
+.home-hero p {
+  color: #eef8fc;
+  font-size: 1.12rem;
+}
+.home-dashboard .home-primary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.home-hero .button-secondary {
+  color: #fff;
+  border-color: #ffffff75;
+  background: #071e2dad;
+}
+.home-hero .button-secondary:hover:not(:disabled) {
+  background: #143749;
+  color: white;
+}
+.home-dashboard .home-section {
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  margin: 0;
+}
+.home-dashboard .home-discovery-card {
+  overflow: hidden;
+  background: var(--night-surface);
+}
+.home-discovery-card .trip-cover {
+  margin: -0.95rem -0.95rem 1rem;
+  width: auto;
+}
+.home-discovery-card .trip-code {
+  float: right;
+}
+.home-discovery-card:hover {
+  border-color: var(--ocean);
+}
+.home-discovery-card h3 {
+  font-size: 1.2rem;
+}
+.home-section-heading h2 {
+  font-size: 1.6rem;
+}
+.home-discovery-empty,
+.empty-state {
+  position: relative;
+  padding: 22px;
+  background: var(--night-surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.home-discovery-empty::before,
+.empty-state::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 96px;
+  border-radius: 12px;
+  background: url("/images/notturna/spinning-acqua-dolce-lago-960.webp") center 48% / cover;
+}
+.empty-state > :is(.ui-icon, span[aria-hidden]) {
+  display: none;
+}
+.lake-panel {
+  background: var(--night-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--night-radius);
+  margin-block: 14px;
+  padding: 16px 20px;
+  color: var(--ink);
+}
+.lake-panel > summary {
+  font:
+    600 1.12rem Outfit,
+    sans-serif;
+  padding: 10px 0;
+  margin-block: -6px;
+}
+.lake-panel summary,
+.fisher-tools summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.lake-panel summary::marker,
+.fisher-tools summary::marker {
+  color: var(--ocean);
+}
+.lake-panel p,
+.fisher-tools p {
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin: 10px 0;
+}
+.lake-panel small,
+.draft-tools small {
+  color: var(--muted);
+  line-height: 1.4;
+}
+.quick-picks {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.quick-picks button,
+.quick-picks select,
+.calendar-body button:not(.link-button) {
+  min-height: 44px;
+  cursor: pointer;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--night-surface);
+  border: 1px solid var(--line);
+  font:
+    600 0.85rem "Work Sans",
+    sans-serif;
+  color: var(--ink);
+  width: auto;
+}
+.quick-picks select {
+  font-size: 0.92rem;
+}
+.quick-picks button:hover,
+.calendar-body button:not(.link-button):hover {
+  border-color: var(--ocean);
+}
+.quick-picks button[aria-pressed="true"],
+.calendar-body button[aria-pressed="true"]:not(.link-button) {
+  color: var(--night-background);
+  background: var(--ocean);
+}
+.quick-picks .reset-quick {
+  color: var(--ocean);
+  background: none;
+  border: 0;
+}
+.picture-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.picture-choices button {
+  position: relative;
+  padding: 0;
+  border: 2px solid transparent;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--night-background);
+  color: var(--ink);
+  font:
+    600 1rem Outfit,
+    sans-serif;
+  border-radius: 13px;
+}
+.picture-choices img {
+  width: 100%;
+  display: block;
+  height: clamp(76px, 10vw, 122px);
+  object-fit: cover;
+}
+.picture-choices span {
+  display: block;
+  padding: 9px 2px;
+}
+.picture-choices button[aria-pressed="true"] {
+  border-color: var(--ocean);
+  color: var(--ocean);
+}
+.picture-choices button[aria-pressed="true"]::before {
+  content: "✓";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--ocean);
+  color: var(--night-background);
+  border-radius: 50%;
+  width: 24px;
+  line-height: 24px;
+}
+.draft-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.preview-card .trip-cover {
+  border-radius: 12px;
+}
+.copy-link {
+  display: block;
+  padding: 13px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+.calendar-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin: 18px auto 0;
+}
+.month-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  text-transform: capitalize;
+}
+.calendar-body .month-bar button:not(.link-button) {
+  width: 44px;
+  font-size: 1.5rem;
+}
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+.calendar-body .calendar-days button:not(.link-button) {
+  padding: 0;
+  position: relative;
+  border-color: transparent;
+}
+.calendar-days button[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.calendar-body .calendar-days .has-event[aria-pressed="false"]:not(.link-button) {
+  background: var(--foam);
+  color: var(--ocean);
+}
+.has-event::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: calc(50% - 2px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.fisher-tools {
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.fisher-tools summary {
+  display: list-item;
+  color: var(--ocean);
+  line-height: 1.5;
+  padding: 10px 0;
+}
+.fisher-tools textarea {
+  width: 100%;
+}
+.fisher-tools button {
+  min-height: 44px;
+}
+.fisher-tools small {
+  display: block;
+}
+.trip-group-list li,
+.organizer-identity-card {
+  min-width: 0;
+}
+.trip-group-list li:has(details[open]) {
+  grid-column: 1/-1;
+}
+.match-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.match-toggle input {
+  width: 22px;
+  height: 22px;
+}
+.safety-row {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.lake-log {
+  max-height: 330px;
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.lake-log > div {
+  max-width: 85%;
+  justify-self: start;
+  background: var(--night-background);
+  border-radius: 12px;
+  padding: 10px 14px;
+  line-height: 1.45;
+}
+.lake-log .mine {
+  justify-self: end;
+  background: var(--foam);
+  border: 1px solid var(--ocean);
+}
+.lake-send {
+  display: flex;
+  gap: 10px;
+}
+.lake-send input {
+  flex: 1;
+  min-width: 0;
+}
+.weather-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.weather-grid div {
+  padding: 12px;
+  background: var(--night-background);
+  border-radius: 12px;
+}
+.weather-grid dt {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.weather-grid dd {
+  margin: 4px 0 0;
+  font:
+    600 1.08rem Outfit,
+    sans-serif;
+}
+.trend-note {
+  border-left: 3px solid #ecae45;
+  padding-left: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .picture-choices img,
+  .home-discovery-card img {
+    transition: transform 0.24s ease;
+  }
+  .picture-choices button:hover img,
+  .home-discovery-card:hover img {
+    transform: scale(1.035);
+  }
+  .quick-picks button,
+  .home-discovery-card {
+    transition:
+      background 0.16s ease,
+      border-color 0.16s ease;
+  }
+}
+@media (max-width: 699px) {
+  .home-dashboard .home-hero {
+    min-height: 270px;
+    align-content: end;
+    gap: 18px;
+    padding: 18px;
+  }
+  .home-hero::before {
+    background:
+      linear-gradient(0deg, #041521fa, #04152199 60%, transparent),
+      url("/images/alba-mobile.webp") 80% center / cover;
+  }
+  .home-dashboard .home-primary-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 8px;
+  }
+  .home-hero .button {
+    padding-inline: 6px;
+    font-size: 0.84rem;
+  }
+  .home-dashboard .home-section-heading {
+    align-items: center;
+  }
+  .home-section-heading h2 {
+    font-size: 1.38rem;
+  }
+  .quick-picks {
+    gap: 6px;
+  }
+  .quick-picks :is(select, button) {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0 8px;
+    font-size: 0.82rem;
+  }
+  .quick-picks select { font-size: 1rem; }
+  .calendar-body {
+    grid-template-columns: 100%;
+    gap: 16px;
+  }
+  .lake-panel {
+    padding: 14px;
+  }
+  .picture-choices {
+    gap: 5px;
+  }
+  .picture-choices button {
+    font-size: 0.81rem;
+  }
+  .weather-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 359px) {
+  .picture-choices button { font-size: .75rem; overflow-wrap: anywhere; }
+  .weather-grid { grid-template-columns: 1fr; }
+  .lake-send { flex-wrap: wrap; }
+  .lake-send input { flex-basis: 8rem; }
+  .lake-send .button { flex-grow: 1; }
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --night-background: #f2f7f7;
+    --night-surface: #fff;
+    --night-surface-raised: #e1f1ef;
+    --night-text: #102d38;
+    --night-muted: #47616c;
+    --night-border: #c8d9dc;
+    --night-accent: #006e68;
+    --danger: #9a2639;
+    --success: #09624a;
+  }
+  .mobile-account-menu > div,
+  .zone-combobox-options,
+  .admin-modal,
+  .ios-install-steps li,
+  .request-message-form {
+    background: var(--night-surface);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #5c727c;
+  }
+  .ui-icon,
+  .trip-share-actions-compact .button-secondary img,
+  .mobile-nav-icon > img,
+  .mobile-create-link img,
+  .mobile-account-menu summary img {
+    filter: none;
+  }
+  .button-primary:hover:not(:disabled) {
+    color: white;
+    background: #00534f;
+  }
+  .mobile-nav-badge,
+  .notification-nav-link > span,
+  .skip-link,
+  .ios-install-steps li::before {
+    color: white;
+  }
+  .water-options button[aria-pressed="true"] {
+    background: var(--foam);
+    border-color: var(--ocean);
+  }
+  .notice-error,
+  .status-cancelled,
+  .button-danger,
+  .participation-state.state-no_show {
+    background: #fff0ef;
+    color: #932136;
+    border-color: #e1adb7;
+  }
+  .notice-success {
+    background: #e5f7f0;
+    border-color: #95d0bf;
+    color: #125441;
+  }
+  .status-hidden {
+    background: #fff4db;
+    color: #784513;
+  }
+  .home-hero .button-primary {
+    background: #61ebd8;
+    color: #042229;
+  }
+  .home-hero .button-primary:hover:not(:disabled) {
+    background: #b4fff5;
+    color: #042229;
+  }
+  .welcome-scene .button-secondary {
+    background: #123a49;
+    color: white;
+  }
+}
+@media (prefers-color-scheme: light) and (min-width: 700px) {
+  .welcome-scene {
+    --ink: white;
+    --ocean: #71f1dc;
+    --muted: white;
+  }
+  .welcome-scene .button-primary {
+    background: #61ebd8;
+    color: #042229;
+  }
+}
+
+.home-discovery-card p,
+.home-trip-date {
+  text-transform: none;
+}
+@media (min-width: 700px) {
+  .home-discovery-grid:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-discovery-grid:has(> :only-child) .trip-cover img {
+    max-height: 210px;
+  }
+  .home-discovery-grid:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

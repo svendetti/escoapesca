@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>EscoAPesca</title>
+  <rect width="32" height="32" rx="7" fill="#06121C"/>
+  <path fill="#FF9211" d="M4 13A6 6 0 0 1 12 4Q7 7 4 13Z"/>
+  <path fill="#27F7E2" fill-rule="evenodd" d="
+    M30 4L24 9L29 9Q27 12 22 12L14 16L17 12Q7 15 6 21L8 25L5.5 24L2 29
+    Q2 24 4 21Q2 12 16 7L9 9L14 6L12 4L18 5L15 2Q18 2 21 4Q25 3 30 4Z
+    M20.5 5.8L25.5 5.8L23 8.5Q21 8.5 20.5 5.8Z"/>
+  <path fill="#FFAB0B" d="M29 9C29 22 22 30 15 30C8 30 7 20 18 17L15 23L14 21C10 27 23 31 29 9Z"/>
+</svg>

@@ -1,3 +1,4 @@
+import { FisherActions } from "../components/Community";
 import { useEffect, useMemo, useState } from "react";
 import { Notice } from "./Notice";
 import { readableError } from "../lib/errors";
@@ -278,6 +279,7 @@ export function TripRequestsPanel({ trip, onConfirmed }: Props) {
                           .join(" · ") || "Non indicata"}
                       </strong>
                     </div>
+                    <FisherActions trip={trip.id} target={request.userId} name={request.displayName} />
                     <div className="request-profile-bio">
                       <span>Bio</span>
                       <p>{request.bio?.trim() || "Nessuna bio inserita."}</p>

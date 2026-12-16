@@ -16,7 +16,7 @@ function browserStorage() {
 }
 
 export function normalizeInternalReturnPath(value: string | null | undefined) {
-  if (!value) return null;
+  if (typeof value !== "string") return null;
   const candidate = value.trim();
   if (
     candidate.length === 0
@@ -31,7 +31,7 @@ export function normalizeInternalReturnPath(value: string | null | undefined) {
 
   try {
     const parsed = new URL(candidate, APP_ORIGIN);
-    if (parsed.origin !== APP_ORIGIN) return null;
+    if (parsed.origin !== APP_ORIGIN || parsed.pathname.startsWith("//")) return null;
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {
     return null;

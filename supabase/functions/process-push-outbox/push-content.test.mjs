@@ -38,3 +38,9 @@ test("i link prima della conferma usano i dati pubblici, la conferma apre i dett
     assert.equal(content.url, notification_type === "trip_confirmed" ? "/uscite/trip-1" : "/u/trip-1");
   }
 });
+
+test("gli avvisi per affinità aprono la scheda senza rivelare la zona sul telefono", () => {
+  const copy = buildPushContent({ notification_type: "trip_match", trip_id: "abc", trip_title: "Zona di test" });
+  assert.equal(copy.url, "/u/abc");
+  assert.doesNotMatch(copy.body, /Zona di test/);
+});

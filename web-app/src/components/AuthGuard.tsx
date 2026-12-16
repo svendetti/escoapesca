@@ -20,6 +20,12 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   if (accountStatus === "disabled") {
     return <Navigate to="/account-disabilitato" replace />;
   }
+  if (accountStatus !== "active") {
+    return <div className="page-status" role="alert">
+      <p>Non è stato possibile verificare l’account.</p>
+      <button className="button button-secondary" onClick={() => window.location.reload()}>Riprova</button>
+    </div>;
+  }
   // A different account or entity route must not retain a previous form's state.
   return <Fragment key={`${user.id}:${location.pathname}`}>{children}</Fragment>;
 }

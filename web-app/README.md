@@ -2,7 +2,7 @@
 
 Applicazione della Beta Lazio: SPA React Router e pagina pubblica server `/u/:tripId`, ospitate tramite vinext/Cloudflare Sites. Il sito pubblico nella root resta indipendente.
 
-Sono presenti autenticazione, profilo, uscite, richieste/conferma, dettagli privati, storico, feedback, notifiche, inviti e amministrazione. Presenza del codice e collaudo completo sono distinti: stato, limiti e verifiche aggiornati sono nel [rapporto del 14 novembre 2026](../docs/PROJECT_REVIEW_2026-11-14.md).
+La Home personalizzata è in `/attivita`. Il [collaudo del 16 dicembre](../docs/COLLAUDO_2026-12-16.md) descrive i flussi e le verifiche di chat, calendario, meteo, ricerca e avvisi. Prima di pubblicare serve la migrazione `20261216092022_community_tools.sql`. Aggiornare anche il worker push che gestisce `trip_match`.
 
 ## Configurazione locale
 
@@ -63,12 +63,12 @@ temporanea da rivalutare all'aggiornamento di vinext; il test Node incluso in
 
 ## Navigazione e gestione uscite
 
-Sotto 900px gli account attivi usano cinque destinazioni in basso: Home, Trova,
-Uscite, Avvisi, Profilo. Proponi resta nell'header; profilo, logout e accesso
-amministratore sono disponibili anche dal menu account. Desktop mantiene la
-navigazione orizzontale. Spazio inferiore, safe area e salvataggio sticky del
-profilo tengono conto della barra fissa; il comportamento su telefono resta da
-collaudare, inclusa la tastiera virtuale.
+Sotto 900px gli account attivi usano quattro destinazioni in basso, Esplora,
+Uscite, Avvisi e Profilo. Proponi resta nell’intestazione. Il menu account contiene
+anche Attività, uscita dall’account e amministrazione per chi ha il ruolo.
+La ricerca offre filtri rapidi per tipo di acqua e conserva la selezione nella scheda
+del browser, separata per account. Il controllo su telefono fisico con tastiera
+virtuale rimane da eseguire.
 
 Il dettaglio mantiene riepilogo, richieste, conferma, gruppo e punto d'incontro.
 Ricerca utenti e condivisione sono nella route `/uscite/:tripId/inviti`, protetta
