@@ -7,9 +7,9 @@ export async function newPasswordIssue(password: string): Promise<string | null>
   try {
     const bytes = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(password));
     const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-    const response = await fetch("/api/password-range", {
-      method: "POST",
-      headers: { "X-Password-Range": hash.slice(0, 5) },
+    const response = await fetch(`https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`, {
+      headers: { "Add-Padding": "true" },
+      referrerPolicy: "no-referrer",
       credentials: "omit",
       cache: "no-store",
       redirect: "error",
