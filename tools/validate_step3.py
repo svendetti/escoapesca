@@ -82,8 +82,17 @@ def main() -> int:
     require("auth_user_created" in sql_test, "Il test SQL non verifica il trigger Auth")
     require("relforcerowsecurity" in sql_test, "Il test SQL non verifica FORCE RLS")
 
-    for fragment in ("signUp", "privacy_accepted", "terms_accepted", "adult_confirmed"):
+    for fragment in ("submitPassword(", 'action: "signup"', "privacy_accepted", "terms_accepted", "adult_confirmed"):
         require(fragment in register, f"Registrazione incompleta: {fragment}")
+    change = (WEB_APP / "src/views/PasswordPages.tsx").read_text(encoding="utf-8")
+    client = (WEB_APP / "src/lib/passwordCheck.ts").read_text(encoding="utf-8")
+    guard = (ROOT / "supabase/functions/password-guard/index.ts").read_text(encoding="utf-8")
+    require("submitPassword(" in change and 'action: "update"' in change, "Cambio password senza verifica")
+    require('functions.invoke("password-guard"' in client, "Funzione di controllo password assente")
+    for source in (register, change, client):
+        require(".signUp(" not in source and ".updateUser(" not in source, "Scrittura diretta password vietata")
+    for fragment in ("await screened(password)", "issue_password_approval", 'await auth("user", bearer)'):
+        require(fragment in guard, f"Controllo server mancante: {fragment}")
     for fragment in ("loadCatalogs", "saveProfile", "uploadProfilePhoto", "techniqueIds", "availabilitySlotIds"):
         require(fragment in profile, f"Profilo incompleto: {fragment}")
 
