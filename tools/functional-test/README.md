@@ -7,6 +7,7 @@ Il tooling non legge `.env.local` dell'app e non importa segreti di produzione.
 ```powershell
 npm.cmd exec --yes --package=supabase@3.1.0 -- supabase start --workdir tools/functional-test --exclude studio,logflare,vector,supavisor,edge-runtime,imgproxy,realtime
 python tools/functional-test/replay.py
+./tools/functional-test/start-password-guard.ps1
 python tools/functional-test/api_cycle.py
 ```
 
@@ -17,7 +18,7 @@ al processo cron. Gli output sono in `docs/functional-test-2026-11-14/`.
 
 `api_cycle.py` salva gli esiti in `tools/functional-test/api-cycle.local.json` oppure nel percorso indicato da `ESCO_QA_OUTPUT`. Include controlli per preferenze, avvisi, chat, segnalazioni e blocchi. I provider esterni restano esclusi.
 
-Lo script registra organizzatore, partecipante e un terzo account di sola prova capienza. Usa account `@example.invalid` e usa solo API loopback.
+Lo script registra organizzatore, partecipante e un terzo account di prova. Usa account `@example.invalid` e API loopback. Il container Deno espone la funzione sulla sola rete Docker del gateway locale e verifica i prefissi delle impronte di password sintetiche tramite Pwned Passwords. Richiede accesso a Internet. Per aggiornarlo, ferma solo il container di prova con `docker stop esco-password-qa` e riesegui lo script PowerShell.
 La configurazione richiede conferma email: lo script legge il solo digest dal database locale e lo verifica tramite Auth. Questo verifica il backend di conferma, non il click sul link o il template nel browser. Mailpit cattura localmente le email.
 Per il feedback sposta l'orario delle sole uscite sintetiche tramite il
 container dedicato. Non misura l'attesa reale dello scheduler. Il cambio account

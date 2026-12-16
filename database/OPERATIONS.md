@@ -14,7 +14,14 @@ Lo schema gira su Supabase PostgreSQL 17. Lo STEP 3 usa Supabase Auth per l’id
 
 - Mantieni `rpc_internal` fuori dagli schemi esposti nella Data API. Le funzioni SQL pubbliche usano i privilegi del chiamante e dipendono direttamente dalle implementazioni interne. Modifica i controlli di autorizzazione nelle funzioni interne e verifica sempre i contratti 019 e 024. Nessun ruolo client deve avere `USAGE` sullo schema.
 - La migrazione di `pg_net` si interrompe con richieste in coda o se cambia versione. Riprovala a coda vuota e verifica le risposte dei job successivi. Non forzare la rimozione delle dipendenze.
-- Il controllo gratuito di Pwned Passwords viene eseguito dall’app alla registrazione e alla sostituzione della password. Se il controllo non è disponibile, l’utente deve riprovare. Le chiamate dirette a Supabase Auth possono saltarlo. Con un piano compatibile attiva anche la [protezione nativa](https://supabase.com/docs/guides/auth/password-security) e verifica nuovamente il Security Advisor.
+- La funzione Supabase `password-guard` controlla ogni nuova password tramite Pwned Passwords. Se il controllo fallisce, l’utente deve riprovare. L’accesso ordinario continua a usare Supabase Auth. L’avviso sulla [protezione nativa](https://supabase.com/docs/guides/auth/password-security) resta visibile sul piano Free.
+
+## Rilascio della protezione password
+
+1. Applica la migrazione `20261216211618`. Solo il servizio può richiedere un codice monouso. Ogni codice vale 45 secondi per la registrazione di un’email o la modifica di un account. La tabella privata conserva il digest del codice e limita le autorizzazioni a 10 per destinatario in 10 minuti. La successiva richiesta elimina le righe scadute oltre questa finestra.
+2. Pubblica `password-guard` senza verifica JWT del gateway per consentire la registrazione. La funzione controlla la chiave pubblica e per il cambio password verifica la sessione con Auth. Usa i segreti predefiniti del progetto solo sul server. Non registrare mai body, token, codici o password.
+3. Verifica la funzione e pubblica il client aggiornato. Applica `20261216211851` per rifiutare i salvataggi diretti. Le schede aperte sulla versione precedente richiedono un aggiornamento.
+4. Verifica il contratto 025 in Docker e i permessi in produzione. Ripeti il ciclo locale dopo aggiornamenti di Supabase Auth. I trigger su `auth.users` e `auth.identities` dipendono dal fatto che Auth aggiorni metadati e password nella stessa transazione. Anche gli strumenti di amministrazione che impostano direttamente password sono soggetti al controllo. Usa il recupero via email per gli utenti.
 
 Non inserire mai la `service_role` nella SPA. `app_users.id` coincide con `auth.users.id`; autorizzazione e proprietà sono imposte da RLS tramite `auth.uid()`.
 

@@ -19,7 +19,8 @@ key = config["ANON_KEY"]
 results = []
 
 def call(path, token=None, body=None, method=None):
-    req = urllib.request.Request(base + path, data=json.dumps(body).encode() if body is not None else None,
+    endpoint = base + ("/functions/v1/password-guard" if path == "/password-guard" else path)
+    req = urllib.request.Request(endpoint, data=json.dumps(body).encode() if body is not None else None,
         headers={"apikey": key, "Authorization": "Bearer " + (token or key), "Content-Type": "application/json", "Prefer": "return=representation"}, method=method or ("POST" if body is not None else "GET"))
     try:
         with urllib.request.urlopen(req, timeout=15) as response:
@@ -47,20 +48,51 @@ def local_sql(statement):
 stamp = uuid.uuid4().hex[:10]
 users = []
 for role in ["organizer", "participant", "capacity-probe"]:
-    status, data = call("/auth/v1/signup", body={"email": f"qa-{role}-{stamp}@example.invalid", "password": "Synthetic-QA-Only-2030!", "data": {"display_name": "QA " + role, "province_code": "RM", "municipality_name": "Roma", "age_band": "25_34", "adult_confirmed": True, "privacy_accepted": True, "terms_accepted": True}})
-    registered_user = data.get("user", data)
-    check("signup " + role, status == 200 and bool(registered_user.get("id")), {"status": status})
-    if not data.get("access_token"):
-        # Token digest from this disposable local DB only; never log it.
-        uid = registered_user["id"]
-        digest = local_sql(f"SELECT confirmation_token FROM auth.users WHERE id='{uid}'")
-        status, data = call("/auth/v1/verify", body={"token_hash": digest, "type": "email"})
-        check("email confirmation API " + role, status == 200 and bool(data.get("access_token")))
+    email = f"qa-{role}-{stamp}@example.invalid"
+    payload = {"email": email, "password": "Synthetic-QA-Only-2030!", "data": {"display_name": "QA " + role, "province_code": "RM", "municipality_name": "Roma", "age_band": "25_34", "adult_confirmed": True, "privacy_accepted": True, "terms_accepted": True}}
+    if role == "organizer":
+        check("direct signup denied", call("/auth/v1/signup",body=payload)[0] >= 400)
+        check("direct signup leaves no account", local_sql(f"SELECT count(*) FROM auth.users WHERE email='{email}'") == "0")
+        check("leaked signup denied", call("/password-guard",body={**payload,"action":"signup","password":"password123456"}) == (422,{"code":"leaked"}))
+        check("session required for update", call("/password-guard",body={"action":"update","password":uuid.uuid4().hex})[0] == 401)
+    status, data = call("/password-guard", body={**payload, "action":"signup"})
+    check("signup " + role, status == 200 and data == {"code":"ok"}, {"status": status})
+    digest = local_sql(f"SELECT confirmation_token FROM auth.users WHERE email='{email}'")
+    status, data = call("/auth/v1/verify", body={"token_hash": digest, "type": "email"})
+    check("email confirmation API " + role, status == 200 and bool(data.get("access_token")))
+    check("no approval in user or identities " + role, "_esco_password_ticket" not in json.dumps(data))
     token = data["access_token"]
     users.append((data["user"]["id"], token))
     rpc("save_fisher_profile", token, {"p_display_name": "QA " + role, "p_province_code": "RM", "p_municipality_name": "Roma", "p_generic_zone": "Zona sintetica", "p_age_band": "25_34", "p_bio": "Solo test locale", "p_water_type": "both", "p_skill_level": "intermediate", "p_travel_radius_km": 25, "p_technique_ids": [1], "p_availability_slot_ids": [1]})
     check("onboarding " + role, True)
 (org, ot), (part, pt), (probe, probe_token) = users
+email = f"qa-capacity-probe-{stamp}@example.invalid"
+def login_with(password):
+    return call("/auth/v1/token?grant_type=password",body={"email":email,"password":password})
+def guarded_change(token, password):
+    return call("/password-guard", token, {"action":"update","password":password})
+for token in [None, probe_token]:
+    check("approval RPC private", call("/rest/v1/rpc/issue_password_approval",token,{"p_user_id":probe,"p_email":None})[0] in (401,403,404))
+candidate = uuid.uuid4().hex
+check("forged metadata rejected",call("/auth/v1/user",probe_token,{"password":candidate,"data":{"_esco_password_ticket":str(uuid.uuid4())}},"PUT")[0]>=400)
+check("denied change rolled back",login_with(candidate)[0] == 400)
+check("leaked update denied",guarded_change(probe_token,"password123456") == (422,{"code":"leaked"}))
+check("old password still usable",login_with(payload["password"])[0] == 200)
+check("guarded update",guarded_change(probe_token,candidate) == (200,{"code":"ok"}))
+check("old password retired",login_with(payload["password"])[0] == 400)
+check("login after update",login_with(candidate)[0] == 200)
+check("recovery email",call("/auth/v1/recover",body={"email":email})[0] == 200)
+recovery = local_sql(f"SELECT recovery_token FROM auth.users WHERE id='{probe}'")
+status, recovered = call("/auth/v1/verify",body={"token_hash":recovery,"type":"recovery"})
+check("recovery session",status == 200 and bool(recovered.get("access_token")))
+recovery_token = recovered["access_token"]
+reset = uuid.uuid4().hex
+check("direct recovery denied",call("/auth/v1/user",recovery_token,{"password":reset},"PUT")[0] >= 400)
+check("leaked reset denied",guarded_change(recovery_token,"password123456") == (422,{"code":"leaked"}))
+check("guarded recovery",guarded_change(recovery_token,reset) == (200,{"code":"ok"}))
+status, recovered = login_with(reset)
+check("login after recovery",status == 200 and recovered["user"]["id"] == probe)
+probe_token = recovered["access_token"]
 now = dt.datetime.now(dt.timezone.utc)
 
 def trip():

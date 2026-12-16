@@ -1,5 +1,5 @@
 import { setPendingEmail } from "../lib/pendingEmail";
-import { newPasswordIssue } from "../lib/passwordCheck";
+import { submitPassword } from "../lib/passwordCheck";
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -70,34 +70,37 @@ export function RegisterPage() {
 
     setSubmitting(true);
     try {
-      const issue = await newPasswordIssue(values.password);
+      const email = values.email.trim();
+      const profilePath = withReturnPath("/profilo", requestedReturnPath);
+      const { issue, confirmed } = await submitPassword({
+        action: "signup",
+        email,
+        password: values.password,
+        returnTo: requestedReturnPath,
+        data: {
+          display_name: values.displayName.trim(),
+          province_code: values.provinceCode,
+          municipality_name: values.municipalityName.trim(),
+          age_band: values.ageBand,
+          adult_confirmed: values.adultConfirmed,
+          privacy_accepted: values.privacyAccepted,
+          terms_accepted: values.termsAccepted,
+        },
+      });
       if (issue) {
         setErrors({ password: issue });
         document.getElementById("register-password")?.focus();
         return;
       }
-      const email = values.email.trim();
-      const profilePath = withReturnPath("/profilo", requestedReturnPath);
-      const { data, error } = await requireSupabase().auth.signUp({
-        email,
-        password: values.password,
-        options: {
-          emailRedirectTo: new URL(profilePath, window.location.origin).toString(),
-          data: {
-            display_name: values.displayName.trim(),
-            province_code: values.provinceCode,
-            municipality_name: values.municipalityName.trim(),
-            age_band: values.ageBand,
-            adult_confirmed: values.adultConfirmed,
-            privacy_accepted: values.privacyAccepted,
-            terms_accepted: values.termsAccepted,
-          },
-        },
-      });
-      if (error) throw error;
+      if (confirmed) {
+        const { error } = await requireSupabase().auth.signInWithPassword({ email, password: values.password });
+        if (error) throw error;
+        navigate(profilePath, { replace: true });
+        return;
+      }
 
       setPendingEmail(email);
-      navigate(data.session ? profilePath : withReturnPath("/controlla-email", requestedReturnPath), {
+      navigate(withReturnPath("/controlla-email", requestedReturnPath), {
         replace: true,
         state: { email },
       });

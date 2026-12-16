@@ -1,27 +1,31 @@
+import { requireSupabase } from "./supabase";
+
+type Request =
+  | { action: "update"; password: string }
+  | { action: "signup"; password: string; email: string; returnTo: string | null; data: Record<string, string | boolean> };
+
+const problems: Record<string, string> = {
+  leaked: "Questa password è comparsa in una violazione di dati. Scegline una diversa e unica.",
+  length: "Usa almeno 10 caratteri e non superare 72 byte. Le lettere accentate e le emoji possono occupare più byte.",
+  same: "Scegli una password diversa da quella attuale.",
+  weak: "Scegli una password più sicura.",
+  session: "Il link o la sessione non sono più validi. Accedi o richiedi un nuovo link.",
+  rate: "Troppi tentativi. Attendi qualche minuto e riprova.",
+  invalid: "Controlla i dati inseriti e riprova.",
+};
 const unavailable = "Verifica di sicurezza non disponibile. Riprova tra poco.";
 
-// SHA-1 is required by the Pwned Passwords range protocol, not used for storage.
-// Check only a submitted new password. Never check login attempts or partial input.
-export async function newPasswordIssue(password: string): Promise<string | null> {
-  if (!globalThis.crypto?.subtle) return "Apri EscoAPesca in HTTPS per verificare la password.";
+export async function submitPassword(body: Request) {
   try {
-    const bytes = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(password));
-    const hash = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-    const response = await fetch(`https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`, {
-      headers: { "Add-Padding": "true" },
-      referrerPolicy: "no-referrer",
-      credentials: "omit",
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (response.status !== 200) return unavailable;
-    const entries = (await response.text()).trim().split(/\r?\n/);
-    if (!entries.every(line => /^[A-F0-9]{35}:\d+$/i.test(line))) return unavailable;
-    const suffix = hash.slice(5);
-    const leaked = entries.some(line => line.slice(0, 35).toUpperCase() === suffix && Number(line.slice(36)) > 0);
-    return leaked ? "Questa password è comparsa in una violazione di dati. Scegline una diversa e unica." : null;
+    const { data, error } = await requireSupabase().functions.invoke("password-guard", { body });
+    if (!error && (data?.code === "ok" || data?.code === "confirmed")) {
+      return { confirmed: data.code === "confirmed", issue: null };
+    }
+    const result = error?.context instanceof Response ? await error.context.json() : data;
+    const message = problems[result?.code];
+    return { confirmed: false, issue: typeof message === "string" ? message : unavailable };
   } catch {
-    return unavailable;
+    // Never fall back to a direct Auth call, even if the guard is unavailable.
+    return { confirmed: false, issue: unavailable };
   }
 }

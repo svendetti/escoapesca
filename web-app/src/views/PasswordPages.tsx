@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Notice } from "../components/Notice";
 import { useAuth } from "../contexts/AuthContext";
 import { readableError } from "../lib/errors";
-import { newPasswordIssue } from "../lib/passwordCheck";
+import { submitPassword } from "../lib/passwordCheck";
 import { requireSupabase } from "../lib/supabase";
 
 export function ForgotPasswordPage() {
@@ -68,10 +68,8 @@ export function UpdatePasswordPage() {
     setError(null);
     setSubmitting(true);
     try {
-      const issue = await newPasswordIssue(password);
+      const { issue } = await submitPassword({ action: "update", password });
       if (issue) return setError(issue);
-      const { error: updateError } = await requireSupabase().auth.updateUser({ password });
-      if (updateError) throw updateError;
       navigate("/profilo", { replace: true, state: { passwordUpdated: true } });
     } catch (caught) {
       setError(readableError(caught));
