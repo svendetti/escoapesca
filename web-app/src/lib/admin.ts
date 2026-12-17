@@ -54,6 +54,8 @@ export type AdminUser = {
 };
 
 export type AdminTrip = {
+  completedAt?: string | null;
+  isTest?: boolean;
   id: string;
   title: string;
   organizerUserId: string;
@@ -75,6 +77,7 @@ export type AdminTrip = {
 };
 
 export type AdminParticipation = {
+  isTest?: boolean;
   id: string;
   tripId: string;
   tripTitle: string;
@@ -112,7 +115,21 @@ export type AdminAction = {
   createdAt: string;
 };
 
+export type WeeklyActivity = { until: string; registered: number; active: number };
+export type DeliveryHealth = { enabled: boolean; late: number; failed: number; sent: number };
+export type ControlData = {
+  as_of: string;
+  weekly: WeeklyActivity[];
+  active_ids: string[];
+  published: number;
+  completed: number;
+  requests: number;
+  reports: number;
+  health: { push: DeliveryHealth; email: DeliveryHealth };
+};
+
 export type AdminDashboard = {
+  control?: ControlData;
   metrics: AdminMetrics;
   users: AdminUser[];
   trips: AdminTrip[];
@@ -179,6 +196,7 @@ export async function loadAdminDashboard(limit = 100): Promise<AdminDashboard> {
   const metric = (source.metrics ?? {}) as JsonRow;
 
   return {
+    control: source.control as ControlData | undefined,
     metrics: {
       registeredUsers: numberValue(metric.registered_users),
       completedProfiles: numberValue(metric.completed_profiles),
@@ -227,6 +245,7 @@ export async function loadAdminDashboard(limit = 100): Promise<AdminDashboard> {
       disabledAt: row.disabled_at ? String(row.disabled_at) : null, createdAt: String(row.created_at),
     })),
     trips: rows(source.trips).map((row) => ({
+      completedAt: row.completed_at ? String(row.completed_at) : null, isTest: Boolean(row.is_test),
       id: String(row.id), title: String(row.title), organizerUserId: String(row.organizer_user_id),
       organizerName: String(row.organizer_name), techniqueName: String(row.technique_name), status: String(row.status),
       startsAt: String(row.starts_at), endsAt: String(row.ends_at), provinceCode: String(row.province_code),
@@ -238,6 +257,7 @@ export async function loadAdminDashboard(limit = 100): Promise<AdminDashboard> {
       createdAt: String(row.created_at),
     })),
     participations: rows(source.participations).map((row) => ({
+      isTest: Boolean(row.is_test),
       id: String(row.id), tripId: String(row.trip_id), tripTitle: String(row.trip_title),
       userId: String(row.user_id), userName: String(row.user_name), status: String(row.status),
       requestedAt: String(row.requested_at), updatedAt: String(row.updated_at),

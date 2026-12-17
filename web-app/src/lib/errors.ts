@@ -8,6 +8,7 @@ const AUTH_MESSAGES: Array<[RegExp, string]> = [
   [/network|fetch/i, "Connessione non disponibile. Controlla la rete e riprova."],
   [/^sessione non valida$/i, "La sessione non è più valida. Accedi di nuovo."],
   [/^completa il profilo prima di partecipare$/i, "Completa il profilo prima di chiedere di partecipare."],
+  [/^non puoi scendere sotto/i, "Ci sono più persone nel gruppo. Ricarica l’uscita e controlla i posti occupati."],
   [/^non ci sono più posti disponibili$/i, "I posti disponibili sono terminati. Aggiorna l’uscita per vedere lo stato attuale."],
   [/^uscita non disponibile per una nuova richiesta$/i, "Questa uscita non accetta più nuove richieste. Aggiorna l’elenco delle uscite."],
   [/^la richiesta è già stata elaborata$/i, "La richiesta è già stata elaborata. Aggiorna l’uscita per vedere lo stato attuale."],

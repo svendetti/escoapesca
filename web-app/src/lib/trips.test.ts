@@ -11,7 +11,7 @@ import {
   loadTripParticipationRequests,
   mapParticipationManagementRow,
   mergeParticipationDecision,
-  mergeParticipationStatuses,
+  groupGrowth,
   normalizeParticipationRequestMessage,
   saveTripPrivateDetails,
   setTripHistoryHidden,
@@ -70,52 +70,36 @@ describe("loadDiscoverableTrips", () => {
     const createSignedUrl = vi.fn(async (key: string) => key === "denied/avatar"
       ? { data: null, error: { message: "Not allowed" } }
       : { data: { signedUrl: "https://example.test/signed-avatar" }, error: null });
-    const query = {
-      select: vi.fn(), eq: vi.fn(),
-      in: vi.fn().mockResolvedValue({ data: [{ trip_id: "trip-1", status: "requested" }], error: null }),
-    };
-    query.select.mockReturnValue(query);
-    query.eq.mockReturnValue(query);
+    const from = vi.fn();
     vi.mocked(requireSupabase).mockReturnValue({
       rpc: vi.fn().mockResolvedValue({ data: [
-        { id: "trip-1", organizer_profile_photo_key: "organizer/avatar" },
+        { id: "trip-1", trip_status: "confirmed", my_participation_status: "requested", organizer_profile_photo_key: "organizer/avatar" },
         { id: "trip-2", organizer_profile_photo_key: "organizer/avatar" },
         { id: "trip-3", organizer_profile_photo_key: "denied/avatar" },
       ], error: null }),
       storage: { from: vi.fn().mockReturnValue({ createSignedUrl }) },
-      from: vi.fn().mockReturnValue(query),
+      from,
     } as never);
 
-    const trips = await loadDiscoverableTrips({ provinceCode: "", zone: "", techniqueId: "", waterType: "", date: "" }, "user-1");
+    const trips = await loadDiscoverableTrips({ provinceCode: "", zone: "", techniqueId: "", waterType: "", date: "" });
     expect(createSignedUrl).not.toHaveBeenCalled();
-    expect(query.in).toHaveBeenCalledWith("trip_id", ["trip-1", "trip-2", "trip-3"]);
+    expect(from).not.toHaveBeenCalled();
+    expect(trips[0].status).toBe("confirmed");
+    expect(trips[1].participationStatus).toBeNull();
     expect(trips[0].participationStatus).toBe("requested");
   });
 });
 
-describe("mergeParticipationStatuses", () => {
-  it("associa soltanto lo stato della richiesta relativo alla stessa uscita", () => {
-    const trip = {
-      id: "trip-1",
-      participationStatus: null,
-    } as FishingTripDiscovery;
-
-    expect(mergeParticipationStatuses(
-      [trip],
-      [
-        { trip_id: "trip-1", status: "requested" },
-        { trip_id: "trip-2", status: "cancelled" },
-      ],
-    )[0].participationStatus).toBe("requested");
+describe("groupGrowth", () => {
+  const trip = (id: string, participantCount: number) => ({ id, participantCount } as FishingTripDiscovery);
+  it("conta gli ingressi per uscita anche quando cambia l’ordine", () => {
+    const changes = groupGrowth([trip("a", 1), trip("b", 2)], [trip("b", 2), trip("a", 3)]);
+    expect(changes.get("a")).toBe(2);
+    expect(changes.get("b")).toBe(0);
   });
-
-  it("mantiene null quando non esiste una richiesta", () => {
-    const trip = {
-      id: "trip-1",
-      participationStatus: null,
-    } as FishingTripDiscovery;
-
-    expect(mergeParticipationStatuses([trip], [])[0].participationStatus).toBeNull();
+  it("non inventa ingressi al primo caricamento, per nuove uscite o se il gruppo si riduce", () => {
+    expect(groupGrowth([], [trip("a", 3)]).get("a")).toBe(0);
+    expect(groupGrowth([trip("a", 2)], [trip("b", 4), trip("a", 1)]).get("a")).toBe(0);
   });
 });
 

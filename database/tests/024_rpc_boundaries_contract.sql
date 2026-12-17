@@ -29,7 +29,7 @@ BEGIN
         AND has_function_privilege('anon',p.oid,'EXECUTE')=(p.proname='get_public_fishing_trip')
     ) THEN RAISE EXCEPTION 'Invalid wrapper %',api; END IF;
   END LOOP;
-  IF checked <> 25 THEN RAISE EXCEPTION 'Unexpected number of RPCs %',checked; END IF;
+  IF checked <> 27 THEN RAISE EXCEPTION 'Unexpected number of RPCs %',checked; END IF;
 
   FOREACH relation IN ARRAY ARRAY[
     'community.alerts','community.blocks','community.messages','community.reports',

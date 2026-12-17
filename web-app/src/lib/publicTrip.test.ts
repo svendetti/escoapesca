@@ -42,6 +42,15 @@ describe("public trip lifecycle", () => {
     )).toBe(false);
   });
 
+  it("distingue la conferma dalle iscrizioni e dal tutto esaurito", () => {
+    const confirmed = { ...futureTrip, status: "confirmed" as const };
+    const now = Date.parse("2030-01-01T00:00:00Z");
+    expect(canRequestPublicTrip({ ...confirmed, availablePlaces: 1 }, now)).toBe(true);
+    expect(canRequestPublicTrip({ ...confirmed, availablePlaces: 0 }, now)).toBe(false);
+    expect(canRequestPublicTrip({ ...confirmed, availablePlaces: 1 }, Date.parse(confirmed.startsAt))).toBe(false);
+    expect(publicTripPhase({ ...futureTrip, availablePlaces: null }, now)).toBe("closed");
+  });
+
   it("mantiene leggibili gli stati terminali in sola lettura", () => {
     expect(publicTripPhase({ ...futureTrip, status: "cancelled" })).toBe("cancelled");
     expect(publicTripPhase({ ...futureTrip, status: "confirmed" })).toBe("confirmed");

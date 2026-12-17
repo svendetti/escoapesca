@@ -155,7 +155,7 @@ export function TripDetailPage() {
         <div className="trip-detail-actions">
           {canManage && <Link className="button button-primary" to={`/uscite/${trip.id}/modifica`}>Modifica</Link>}
           {((showShare && !trip.hiddenByAdminAt) || canInvite) && (
-            <Link className="button button-secondary" to={`/uscite/${trip.id}/inviti`}>Invita e condividi</Link>
+            <Link className="button button-secondary" to={`/uscite/${trip.id}/inviti`}>{canInvite ? "Invita e condividi" : "Condividi"}</Link>
           )}
         </div>
         )}
@@ -172,7 +172,9 @@ export function TripDetailPage() {
 
       {isOrganizer ? (
         <TripRequestsPanel
+          key={"requests-" + trip.id}
           trip={trip}
+          onRegistrationChange={change => setTrip(current => current ? { ...current, ...change } : current)}
           onConfirmed={() => setTrip((current) => current
             ? { ...current, status: "confirmed", updatedAt: new Date().toISOString() }
             : current)}
@@ -216,7 +218,7 @@ export function TripDetailPage() {
 
       <TripGroupPanel
         tripId={trip.id}
-        enabled={isOrganizer || ["accepted", "confirmed", "completed"].includes(participationStatus ?? "")}
+        enabled={!isOrganizer && ["accepted", "confirmed", "completed"].includes(participationStatus ?? "")}
       />
       {trip.tripType === "protected" ? (
         <Notice kind="info">La posizione precisa non è pubblica e resta separata dalla zona generica.</Notice>

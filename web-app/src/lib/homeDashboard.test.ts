@@ -115,8 +115,18 @@ describe("buildHomeDashboard", () => {
       now: NOW,
     });
 
-    expect(result.actions[0].title).toBe("Conferma il gruppo");
+    expect(result.actions[0].title).toBe("Conferma l’uscita");
     expect(result.actions.some((action) => action.title === "Lascia il feedback")).toBe(false);
+  });
+
+  it("mostra le richieste successive alla conferma senza riproporre la conferma", () => {
+    const active = organized({ status: "confirmed" });
+    const dashboard = buildHomeDashboard({
+      organized: [active], participating: [], feedbackTripIds: new Set(), notifications: [],
+      requestSummaries: new Map([[active.id, { requested: 1, accepted: 0 }]]), now: NOW,
+    });
+    expect(dashboard.actions[0].title).toBe("1 richiesta da valutare");
+    expect(dashboard.actions.find(a => a.key.startsWith("confirm-"))).toBeUndefined();
   });
 
   it("sceglie la prossima uscita reale e ordina lo stato accettato dopo le urgenze", () => {

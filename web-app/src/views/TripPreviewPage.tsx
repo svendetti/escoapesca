@@ -12,7 +12,7 @@ import { requireSupabase } from "../lib/supabase";
 import { formatTripSchedule } from "../lib/tripExperience";
 import { loadTripPreview, tripPreviewPath } from "../lib/tripPreview";
 
-const PHASE_LABELS = { open: "Uscita aperta", full: "Posti esauriti", confirmed: "Uscita confermata", cancelled: "Uscita annullata", completed: "Uscita conclusa" };
+const PHASE_LABELS = { open: "Uscita aperta", closed: "Iscrizioni chiuse", full: "Posti esauriti", confirmed: "Uscita confermata", cancelled: "Uscita annullata", completed: "Uscita conclusa" };
 const LEVEL_LABELS = { any: "Qualsiasi livello", beginner: "Principiante", intermediate: "Intermedio", expert: "Esperto" };
 
 export function TripPreviewPage() {

@@ -26,6 +26,10 @@ export async function loadFishingTechniques(): Promise<CatalogItem[]> {
 }
 
 type DiscoveryRow = {
+  organizer_stars: number | null;
+  organizer_votes: number;
+  trip_status: "open" | "confirmed";
+  my_participation_status: TripParticipationStatus | null;
   id: string;
   public_code: string;
   organizer_user_id: string;
@@ -73,7 +77,6 @@ export function discoveryRpcArgs(filters: TripDiscoveryFilters) {
 
 export async function loadDiscoverableTrips(
   filters: TripDiscoveryFilters,
-  userId: string,
 ): Promise<FishingTripDiscovery[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase.rpc(
@@ -82,7 +85,7 @@ export async function loadDiscoverableTrips(
   );
 
   if (error) throw error;
-  const trips = ((data ?? []) as DiscoveryRow[]).map((row) => ({
+  return ((data ?? []) as DiscoveryRow[]).map((row) => ({
     id: row.id,
     publicCode: row.public_code,
     organizerUserId: row.organizer_user_id,
@@ -100,48 +103,23 @@ export async function loadDiscoverableTrips(
     provinceName: row.province_name,
     publicZone: row.public_zone,
     maxParticipants: row.max_participants,
+    status: row.trip_status,
+    organizerStars: row.organizer_stars ?? null,
+    organizerVotes: row.organizer_votes ?? 0,
     availablePlaces: row.available_places,
     participantCount: row.participant_count,
     recommendedLevel: row.recommended_level,
     description: row.description,
     tripType: row.trip_type,
-    participationStatus: null,
+    participationStatus: row.my_participation_status ?? null,
   }));
-
-  if (trips.length === 0) return trips;
-
-  // Only the detail page renders the organizer photo.
-  const { data: participationData, error: participationError } = await supabase
-    .from("trip_participants")
-    .select("trip_id, status")
-    .eq("user_id", userId)
-    .in("trip_id", trips.map((trip) => trip.id));
-
-  if (participationError) throw participationError;
-  return mergeParticipationStatuses(
-    trips,
-    (participationData ?? []) as Array<{
-      trip_id: string;
-      status: TripParticipationStatus;
-    }>,
-  );
 }
 
-export function mergeParticipationStatuses(
-  trips: FishingTripDiscovery[],
-  participations: Array<{ trip_id: string; status: TripParticipationStatus }>,
-) {
-  const statusByTrip = new Map(
-    participations.map((participation) => [
-      participation.trip_id,
-      participation.status,
-    ]),
-  );
-
-  return trips.map((trip) => ({
-    ...trip,
-    participationStatus: statusByTrip.get(trip.id) ?? null,
-  }));
+export function groupGrowth(before: FishingTripDiscovery[], after: FishingTripDiscovery[]) {
+  const prior = new Map(before.map(trip => [trip.id, trip.participantCount]));
+  return new Map(after.map(trip => [trip.id, Math.max(0,
+    trip.participantCount - (prior.get(trip.id) ?? trip.participantCount),
+  )]));
 }
 
 type ParticipationActionRow = {
@@ -305,6 +283,18 @@ export function mergeParticipationDecision(
     : request);
 }
 
+export async function manageTripRegistration(tripId: string, change: { closed: boolean } | { capacity: number }) {
+  const { data, error } = await requireSupabase().rpc("manage_trip_registration", {
+    p_trip_id: tripId,
+    p_closed: "closed" in change ? change.closed : null,
+    p_capacity: "capacity" in change ? change.capacity : null,
+  });
+  if (error) throw error;
+  const row = data?.[0];
+  if (!row) throw new Error("Impossibile aggiornare le iscrizioni.");
+  return { registrationClosed: Boolean(row.registration_closed), maxParticipants: Number(row.max_participants) };
+}
+
 type TripConfirmationRow = {
   trip_status: "confirmed";
   confirmed_at: string;
@@ -342,6 +332,7 @@ const TRIP_SELECT = `
   gear_notes,
   trip_type,
   status,
+  registration_closed,
   cancelled_at,
   cancellation_reason,
   hidden_by_admin_at,
@@ -371,6 +362,7 @@ type TripRow = {
   gear_notes: string | null;
   trip_type: FishingTrip["tripType"];
   status: FishingTrip["status"];
+  registration_closed: boolean;
   cancelled_at: string | null;
   cancellation_reason: string | null;
   hidden_by_admin_at: string | null;
@@ -406,6 +398,7 @@ function mapTrip(row: TripRow): FishingTrip {
     gearNotes: row.gear_notes,
     tripType: row.trip_type,
     status: row.status,
+    registrationClosed: row.registration_closed,
     cancelledAt: row.cancelled_at,
     cancellationReason: row.cancellation_reason,
     hiddenByAdminAt: row.hidden_by_admin_at,

@@ -69,6 +69,7 @@ export type TripValues = {
 };
 
 export type FishingTrip = {
+  registrationClosed?: boolean;
   id: string;
   publicCode: string;
   organizerUserId: string;
@@ -168,6 +169,9 @@ export type AppNotification = {
 };
 
 export type FishingTripDiscovery = {
+  organizerStars?: number | null;
+  organizerVotes?: number;
+  status?: "open" | "confirmed";
   id: string;
   publicCode: string;
   organizerUserId: string;

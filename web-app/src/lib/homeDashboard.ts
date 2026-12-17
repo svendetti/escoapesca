@@ -144,7 +144,7 @@ export function buildHomeDashboard({
 
   for (const trip of organized) {
     const summary = requestSummaries.get(trip.id);
-    if (!summary || new Date(trip.endsAt).getTime() <= now || trip.status !== "open") continue;
+    if (!summary || new Date(trip.startsAt).getTime() <= now || !["open", "confirmed"].includes(trip.status)) continue;
 
     if (summary.requested > 0) {
       actions.push({
@@ -156,12 +156,12 @@ export function buildHomeDashboard({
         to: `/uscite/${trip.id}`,
       });
     }
-    if (summary.accepted > 0) {
+    if (trip.status === "open" && summary.accepted > 0) {
       actions.push({
         key: `confirm-${trip.id}`,
         priority: 3,
         tripId: trip.id,
-        title: "Conferma il gruppo",
+        title: "Conferma l’uscita",
         description: `Hai già accettato ${summary.accepted === 1 ? "un partecipante" : `${summary.accepted} partecipanti`} per “${trip.title}”.`,
         to: `/uscite/${trip.id}`,
       });

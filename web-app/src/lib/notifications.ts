@@ -52,6 +52,13 @@ function announceNotificationUpdate() {
   window.dispatchEvent(new Event("escoapesca:notifications-updated"));
 }
 
+export async function deleteNotifications(ids: string[]) {
+  if (!ids.length) return;
+  const { error } = await requireSupabase().from("notifications").delete().in("id", ids);
+  if (error) throw error;
+  announceNotificationUpdate();
+}
+
 export async function markNotificationRead(notificationId: string) {
   const { error } = await requireSupabase()
     .from("notifications")

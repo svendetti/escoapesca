@@ -81,7 +81,7 @@ export function TripFeedbackPage() {
   }, [tripId, user]);
 
   function update<K extends keyof TripFeedbackValues>(key: K, value: TripFeedbackValues[K]) {
-    setValues((current) => ({ ...current, [key]: value }));
+    setValues((current) => ({ ...current, [key]: value, ...(key === "tripHappened" && !value ? { shareRating: false } : {}) }));
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -126,7 +126,7 @@ export function TripFeedbackPage() {
         <div className="eyebrow">Feedback ricevuto</div>
         <h1>Grazie per averci aiutato</h1>
         <Notice kind="success">Il feedback per “{trip.title}” è stato registrato.</Notice>
-        <p>Questa risposta resta privata e serve a misurare quante uscite reali nascono grazie a EscoAPesca.</p>
+        <p>Solo le stelle che scegli di condividere contribuiscono alla media dell’organizzatore. I commenti restano privati.</p>
         <p><strong>Valutazione:</strong> {feedback.rating}/5</p>
         <Link className="button button-primary" to="/mie-uscite">Torna alle mie uscite</Link>
       </section>
@@ -154,7 +154,7 @@ export function TripFeedbackPage() {
         <div>
           <div className="eyebrow">Dopo l’uscita</div>
           <h1>Com’è andata?</h1>
-          <p>“{trip.title}” · Le risposte restano private e servono a validare la Beta.</p>
+          <p>“{trip.title}” · Le risposte restano private, salvo le stelle che scegli di condividere.</p>
         </div>
       </div>
 
@@ -204,6 +204,12 @@ export function TripFeedbackPage() {
               </label>
             ))}
           </div>
+          {values.tripHappened && user?.id !== trip.organizerUserId && !trip.hiddenByAdminAt && (
+            <label className="rating-consent">
+              <input type="checkbox" checked={!!values.shareRating} onChange={event => update("shareRating", event.target.checked)} />
+              <span>Includi le mie stelle nella media dell’organizzatore visibile in Esplora. Il mio nome e il commento restano privati.</span>
+            </label>
+          )}
         </fieldset>
 
         <fieldset>

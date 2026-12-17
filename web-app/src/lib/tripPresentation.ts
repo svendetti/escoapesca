@@ -9,12 +9,13 @@ export function shouldShowTripShare(
 }
 
 export function canInviteToTrip(
-  trip: Pick<FishingTrip, "startsAt" | "status">,
+  trip: Pick<FishingTrip, "startsAt" | "status" | "registrationClosed"> & Partial<Pick<FishingTrip, "hiddenByAdminAt">>,
   isOrganizer: boolean,
   now = Date.now(),
 ): boolean {
   return isOrganizer
-    && trip.status === "open"
+    && !trip.registrationClosed && !trip.hiddenByAdminAt
+    && (trip.status === "open" || trip.status === "confirmed")
     && new Date(trip.startsAt).getTime() > now;
 }
 export function shouldShowFeedbackPrompt(

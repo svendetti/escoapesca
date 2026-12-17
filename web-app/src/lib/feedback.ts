@@ -12,6 +12,7 @@ export type TripFeedback = {
 };
 
 export type TripFeedbackValues = {
+  shareRating?: boolean;
   tripHappened: boolean | null;
   metNewFisher: boolean | null;
   wouldRepeat: boolean | null;
@@ -80,7 +81,8 @@ export async function submitTripFeedback(
   if (validationError) throw new Error(validationError);
 
   const tripHappened = values.tripHappened === true;
-  const { data, error } = await requireSupabase().rpc("submit_trip_feedback", {
+  const method = tripHappened && values.shareRating ? "submit_rated_trip_feedback" : "submit_trip_feedback";
+  const { data, error } = await requireSupabase().rpc(method, {
     p_trip_id: tripId,
     p_trip_happened: tripHappened,
     p_met_new_fisher: tripHappened && values.metNewFisher === true,

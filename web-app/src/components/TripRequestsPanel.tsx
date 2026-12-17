@@ -4,6 +4,7 @@ import { Notice } from "./Notice";
 import { readableError } from "../lib/errors";
 import {
   confirmFishingTrip,
+  manageTripRegistration,
   decideTripParticipation,
   loadTripParticipationRequests,
   mergeParticipationDecision,
@@ -58,12 +59,15 @@ const requestedFormatter = new Intl.DateTimeFormat("it-IT", {
 type Props = {
   trip: FishingTrip;
   onConfirmed: () => void;
+  onRegistrationChange: (change: { registrationClosed: boolean; maxParticipants: number }) => void;
 };
 
-export function TripRequestsPanel({ trip, onConfirmed }: Props) {
+export function TripRequestsPanel({ trip, onConfirmed, onRegistrationChange }: Props) {
   const [requests, setRequests] = useState<TripParticipationRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionId, setActionId] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [capacity, setCapacity] = useState<number | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -102,12 +106,36 @@ export function TripRequestsPanel({ trip, onConfirmed }: Props) {
     confirmed: requests.filter((request) => request.status === "confirmed").length,
   }), [requests]);
 
-  const canManage = trip.status === "open"
+  const disabled = loading || !!actionId || confirming || saving;
+  const isConfirmed = trip.status === "confirmed";
+  const canManage = (trip.status === "open" || isConfirmed) && !trip.hiddenByAdminAt
     && new Date(trip.startsAt).getTime() > Date.now();
   const availablePlaces = Math.max(
     trip.maxParticipants - 1 - summary.accepted - summary.confirmed,
     0,
   );
+
+  const occupied = 1 + summary.accepted + summary.confirmed;
+
+  async function changeRegistration(change: { closed: boolean } | { capacity: number }) {
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const updated = await manageTripRegistration(trip.id, change);
+      onRegistrationChange(updated);
+      setCapacity(null);
+      setNotice("capacity" in change
+        ? "Numero di posti aggiornato."
+        : change.closed
+          ? "Iscrizioni chiuse. Le richieste ricevute restano da valutare."
+          : "Iscrizioni riaperte. L’uscita compare in Esplora finché ci sono posti liberi.");
+    } catch (caught) {
+      setError(readableError(caught));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function decide(
     request: TripParticipationRequest,
@@ -120,7 +148,7 @@ export function TripRequestsPanel({ trip, onConfirmed }: Props) {
       const result = await decideTripParticipation(request.id, decision);
       setRequests((current) => mergeParticipationDecision(current, result));
       setNotice(decision === "accepted"
-        ? `${request.displayName} è stato accettato.`
+        ? `${request.displayName} ${result.participation_status === "confirmed" ? "fa ora parte del gruppo." : "ha un posto riservato."}`
         : `La richiesta di ${request.displayName} è stata rifiutata.`);
     } catch (caught) {
       setError(readableError(caught));
@@ -139,13 +167,10 @@ export function TripRequestsPanel({ trip, onConfirmed }: Props) {
         if (request.status === "accepted") {
           return { ...request, status: "confirmed", decidedAt: result.confirmed_at };
         }
-        if (request.status === "requested") {
-          return { ...request, status: "rejected", decidedAt: result.confirmed_at };
-        }
         return request;
       }));
       onConfirmed();
-      setNotice(`Uscita confermata con ${result.confirmed_participant_count} partecipante${result.confirmed_participant_count === 1 ? "" : "i"}.`);
+      setNotice("Uscita confermata. Chat e dettagli riservati sono ora disponibili per il gruppo.");
     } catch (caught) {
       setError(readableError(caught));
     } finally {
@@ -157,35 +182,55 @@ export function TripRequestsPanel({ trip, onConfirmed }: Props) {
     <section className="trip-requests-panel" aria-labelledby="requests-title">
       <div className="trip-requests-heading">
         <div>
-          <div className="eyebrow">Partecipazione</div>
-          <h2 id="requests-title">Richieste ricevute</h2>
-          <p>
-            {summary.pending} da valutare · {summary.accepted + summary.confirmed} accettate · {availablePlaces} posti disponibili
-          </p>
+          <h2 id="requests-title">Il tuo gruppo</h2>
+          {!loading && <p>{occupied} su {trip.maxParticipants}, te incluso · {summary.pending} da valutare</p>}
         </div>
-        {canManage && (
-          <button
-            className="button button-primary"
-            disabled={confirming || summary.accepted < 1}
-            type="button"
-            onClick={() => void confirmTrip()}
-          >
-            {confirming ? "Conferma…" : "Conferma l’uscita"}
-          </button>
-        )}
+        {canManage && !loading && <span className="trip-status">
+          {trip.registrationClosed ? "Iscrizioni chiuse" : availablePlaces === 0 ? "Gruppo completo"
+            : availablePlaces === 1 ? "1 posto libero" : availablePlaces + " posti liberi"}
+        </span>}
       </div>
-
-      {canManage && summary.accepted < 1 && (
-        <p className="confirmation-hint">Accetta almeno una persona prima di confermare definitivamente.</p>
-      )}
-      {canManage && summary.accepted > 0 && (
-        <Notice kind="info">
-          Hai accettato {summary.accepted === 1 ? "un partecipante" : `${summary.accepted} partecipanti`}.
-          Conferma l’uscita per rendere definitive le partecipazioni e sbloccare i dettagli riservati.
-        </Notice>
-      )}
-      {trip.status === "confirmed" && (
-        <Notice kind="info">Uscita confermata. I partecipanti autorizzati possono vedere i dettagli riservati.</Notice>
+      {canManage && !loading && (
+        <div className="registration-controls">
+          {!isConfirmed ? (
+            <div className="registration-confirm">
+              <p>{summary.accepted === 0
+                ? "Accetta almeno una persona. Conferma prima della partenza, quando sai che l’uscita si farà."
+                : "Conferma quando sai che l’uscita si farà. Chi hai accettato accede alla chat e ai dettagli privati. Le iscrizioni e le richieste in attesa restano invariate."}</p>
+              {summary.accepted > 0 && <button className="button button-primary" disabled={disabled}
+                type="button" onClick={() => void confirmTrip()}>
+                {confirming ? "Confermo…" : "Conferma l’uscita"}
+              </button>}
+            </div>
+          ) : <p className="confirmation-hint">Chi accetti entra subito nel gruppo e accede alla chat e ai dettagli privati.</p>}
+          <div className="registration-actions">
+            {(!trip.registrationClosed || availablePlaces > 0) && (
+              <button type="button" className="button button-secondary" disabled={disabled}
+                onClick={() => void changeRegistration({ closed: !trip.registrationClosed })}>
+                {trip.registrationClosed ? "Riapri iscrizioni" : "Chiudi iscrizioni"}
+              </button>
+            )}
+            {capacity === null && <button type="button" className="button button-secondary" disabled={disabled}
+              onClick={() => setCapacity(trip.maxParticipants)}>Modifica posti</button>}
+          </div>
+          {capacity !== null && <div className="registration-editor">
+            <label>Posti totali, te incluso
+              <select value={capacity} disabled={disabled} onChange={event => setCapacity(Number(event.target.value))}>
+                {Array.from({ length: 21 - Math.max(2, occupied) }, (_, index) => Math.max(2, occupied) + index)
+                  .map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <div className="registration-actions">
+              <button type="button" className="button button-primary" disabled={disabled || capacity === trip.maxParticipants || capacity < occupied}
+                onClick={() => void changeRegistration({ capacity })}>Salva posti</button>
+              <button type="button" className="button button-secondary" disabled={disabled} onClick={() => setCapacity(null)}>Annulla</button>
+            </div>
+          </div>}
+          <p className="field-help">{trip.registrationClosed
+            ? availablePlaces ? "Riapri per tornare in Esplora e ricevere nuove richieste." : "Aumenta i posti per poter riaprire le iscrizioni."
+            : !availablePlaces ? "Aumenta i posti per tornare in Esplora."
+            : "Visibile in Esplora. Se chiudi, blocchi solo le nuove richieste."}</p>
+        </div>
       )}
       {notice && <Notice kind="success">{notice}</Notice>}
       {error && <Notice kind="error">{error}</Notice>}
@@ -243,15 +288,15 @@ export function TripRequestsPanel({ trip, onConfirmed }: Props) {
                   <div className="request-actions">
                     <button
                       className="button button-primary"
-                      disabled={busy || !canAccept}
+                      disabled={disabled || !canAccept}
                       type="button"
                       onClick={() => void decide(request, "accepted")}
                     >
-                      {busy ? "Aggiornamento…" : "Accetta"}
+                      {busy ? "Aggiornamento…" : isConfirmed ? "Accetta nel gruppo" : "Accetta"}
                     </button>
                     <button
                       className="button button-secondary"
-                      disabled={busy}
+                      disabled={disabled}
                       type="button"
                       onClick={() => void decide(request, "rejected")}
                     >

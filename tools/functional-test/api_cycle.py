@@ -148,6 +148,54 @@ check("chat rate",denied_action("send",pt,tid,"11"))
 check("active group readable", len(rpc("list_trip_group_members", pt, {"p_trip_id": tid})) == 2)
 check("confirmed can read private", len(call(private_path, pt)[1]) == 1)
 check("account isolation", call("/rest/v1/fisher_profiles?select=user_id&user_id=eq." + org, pt)[1] == [])
+# Registration is independent from confirmation and restricted to the host.
+def registration(key, **params):
+    return rpc("manage_trip_registration", ot, {"p_trip_id": key, **params})[0]
+
+def seats(key):
+    return rpc("get_public_fishing_trip", pt, {"p_trip_id": key})[0]["available_places"]
+
+def discoverable(key, token):
+    return any(row["id"] == key for row in rpc("search_fishing_trips", token, {"p_limit": 100}))
+
+def hide(key, token, hidden):
+    rpc("set_my_trip_history_hidden", token, {"p_trip_id": key, "p_hidden": hidden})
+    return any(row["trip_id"] == key for row in rpc("list_my_hidden_trip_ids", token, {}))
+
+path = "/rest/v1/rpc/manage_trip_registration"
+check("only organizer can reopen", call(path, pt, {"p_trip_id": tid, "p_closed": False})[0] == 403)
+check("no bypass via direct update", call("/rest/v1/fishing_trips?id=eq."+tid, ot, {"registration_closed": True}, method="PATCH")[0] == 403)
+check("capacity limit", call(path, ot, {"p_trip_id": tid, "p_capacity": 21})[0] >= 400)
+registration(tid, p_closed=True, p_capacity=4)
+check("closed group has no advertised places", seats(tid) is None and not discoverable(tid,ot) and not discoverable(tid,probe_token))
+check("closed group refuses new applicants", call("/rest/v1/rpc/request_trip_participation", probe_token, {"p_trip_id": tid})[0] >= 400)
+registration(tid, p_closed=False)
+check("confirmed group reopens with two seats", seats(tid)==2)
+check("confirmed trip listed for everyone", discoverable(tid, ot) and discoverable(tid, probe_token))
+check("chat retained", len(community("chat", pt, tid)) > 0)
+new_req = rpc("request_trip_participation", probe_token, {"p_trip_id": tid})[0]
+def listing(token):
+    return next(row for row in rpc("search_fishing_trips",token,{"p_limit":100}) if row["id"]==tid)
+check("discovery counts only reserved places",listing(ot)["participant_count"]==2 and listing(ot)["trip_status"]=="confirmed")
+check("only viewer's status returned",listing(probe_token)["my_participation_status"]=="requested" and listing(ot)["my_participation_status"] is None)
+check("still needs approval", call(private_path, probe_token)[1]==[] and denied_action("chat",probe_token,tid))
+check("confirmed group has pending action", any(v["id"] == tid and v["pending"]==1 for v in community("summaries",ot)))
+decision = {"p_participant_id":new_req["participant_id"],"p_decision":"accepted"}
+for _ in range(2):
+    check("accept once and confirm",rpc("decide_trip_participation",ot,decision)[0]["participation_status"]=="confirmed")
+check("new member reflected in discovery",listing(pt)["participant_count"]==3 and listing(pt)["available_places"]==1)
+check("new member gets access",len(call(private_path,probe_token)[1])==1 and len(community("chat",probe_token,tid))>0)
+for token in [pt,probe_token]:
+    messages=call("/rest/v1/notifications?select=id&notification_type=eq.trip_confirmed&trip_id=eq."+tid,token)[1]
+    check("one notification per confirmed member",len(messages)==1)
+check("cannot drop occupied seats",call(path,ot,{"p_trip_id":tid,"p_capacity":2})[0]>=400 and seats(tid)==1)
+registration(tid,p_capacity=3)
+check("full after reduction",seats(tid)==0 and not discoverable(tid,ot))
+check("cannot hide active trip",call("/rest/v1/rpc/set_my_trip_history_hidden",ot,{"p_trip_id":tid,"p_hidden":True})[0]>=400)
+check("cannot delete another inbox item",call("/rest/v1/notifications?id=eq."+messages[0]["id"],pt,method="DELETE")[1]==[])
+check("delete own inbox item",len(call("/rest/v1/notifications?id=eq."+messages[0]["id"],probe_token,method="DELETE")[1])==1)
+check("removed after reload",call("/rest/v1/notifications?id=eq."+messages[0]["id"],probe_token)[1]==[])
+
 race = trip()
 requests = [rpc("request_trip_participation", token, {"p_trip_id": race})[0] for token in [pt, probe_token]]
 status, denied = call("/rest/v1/rpc/decide_trip_participation", pt, {"p_participant_id": requests[0]["participant_id"], "p_decision": "accepted"})
@@ -156,6 +204,14 @@ with ThreadPoolExecutor(max_workers=2) as pool:
     decisions = list(pool.map(lambda req: call("/rest/v1/rpc/decide_trip_participation", ot, {"p_participant_id": req["participant_id"], "p_decision": "accepted"}), requests))
 check("concurrent last place", sum(status == 200 for status, _ in decisions) == 1, {"statuses": [status for status, _ in decisions]})
 check("one reserved place after concurrency", sum(r["participation_status"] == "accepted" for r in rpc("list_trip_participation_requests", ot, {"p_trip_id": race})) == 1)
+
+registration(race,p_capacity=3,p_closed=True)
+check("closed trip not listed", not discoverable(race,pt))
+registration(race,p_closed=False)
+check("open trip listed for organizer too", discoverable(race,ot))
+rpc("confirm_fishing_trip",ot,{"p_trip_id":race})
+check("confirmation preserves pending request", any(row["participation_status"]=="requested" for row in rpc("list_trip_participation_requests",ot,{"p_trip_id":race})))
+check("confirmation keeps remaining seat", seats(race)==1)
 
 # Local outbox only: no Edge Function or push provider is called.
 subscription = {"p_endpoint": f"https://fcm.googleapis.com/wp/local-qa-{stamp}", "p_p256dh": "A" * 65, "p_auth_secret": "B" * 24}
@@ -178,13 +234,39 @@ for action in ["rejected", "cancelled"]:
             {"status": "cancelled", "cancelled_at": now.isoformat(), "cancellation_reason": "Annullamento sintetico"}, method="PATCH")
         check("organizer cancellation", status == 200 and data[0]["status"] == "cancelled")
 local_sql(f"UPDATE public.fishing_trips SET starts_at=now()-interval '8 hours', ends_at=now()-interval '4 hours' WHERE id='{tid}'")
+check("history persists for host",hide(tid,ot,True) and hide(tid,ot,True))
+check("history isolated per member",rpc("list_my_hidden_trip_ids",pt,{})==[])
+check("member can archive",hide(tid,pt,True))
+check("restore history",not hide(tid,pt,False) and not hide(tid,ot,False))
+check("past trip cannot reopen",call(path,ot,{"p_trip_id":tid,"p_closed":False})[0]>=400)
 check("ended chat denied",denied_action("chat",pt,tid))
 check("daily alert cap", local_sql(f"select count(*) from notifications where user_id='{part}' and notification_type='trip_match'") == "1")
 for token in [ot, pt]:
     rpc("submit_trip_feedback", token, {"p_trip_id": tid, "p_trip_happened": True, "p_met_new_fisher": True, "p_would_repeat": True, "p_rating": 5, "p_comment": "Feedback sintetico"})
     check("feedback", True)
-check("completed feedback counted", community("profile",pt,tid,org)["reviews"]==1)
+def score():
+    row=next(row for row in rpc("search_fishing_trips",pt,{"p_limit":100}) if row["id"]==race)
+    return row["organizer_stars"], row["organizer_votes"]
+
+check("private feedback excluded",score()==(None,0))
+rating={"p_trip_id":tid,"p_trip_happened":True,"p_met_new_fisher":True,"p_would_repeat":True,"p_rating":4}
+check("organizer cannot self rate",call("/rest/v1/rpc/submit_rated_trip_feedback",ot,rating)[0]==403)
+rpc("submit_rated_trip_feedback",probe_token,rating)
+check("only opted-in participant rating counted",score()==(4,1))
+check("one vote per participant",call("/rest/v1/rpc/submit_rated_trip_feedback",probe_token,rating)[0]>=400 and score()==(4,1))
+check("completed feedback counted", community("profile",pt,tid,org)["reviews"]==2)
 check("completed participation counted", community("profile",ot,tid,part)["joined"]==1)
+check("admin dashboard denied to member",call("/rest/v1/rpc/get_admin_dashboard",pt,{})[0]==403)
+local_sql(f"insert into public.user_roles(user_id,role) values('{org}','admin')")
+try:
+    dash = rpc("get_admin_dashboard",ot,{"p_limit":200})
+    control = dash["control"]
+    check("eight weeks and real users",len(control["weekly"])==8 and control["weekly"][-1]["registered"]==dash["metrics"]["registered_users"])
+    check("weekly activities and member drill-down",org in control["active_ids"] and control["weekly"][-1]["active"]>=3)
+    check("weekly counts",control["completed"]>=1 and control["published"]>=4 and control["requests"]>=6)
+    check("worker health reflects disabled QA schedule",not control["health"]["push"]["enabled"] and not control["health"]["email"]["enabled"])
+finally:
+    local_sql(f"delete from public.user_roles where user_id='{org}' and role='admin'")
 status, data = call("/auth/v1/logout?scope=local", pt, {})
 check("logout participant", status == 204)
 status, data = call("/auth/v1/token?grant_type=password", body={"email": f"qa-participant-{stamp}@example.invalid", "password": "Synthetic-QA-Only-2030!"})

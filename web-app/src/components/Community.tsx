@@ -105,10 +105,11 @@ type Entry = {
   trip_id?: string;
   created_at?: string;
 };
-export function SafetyList({ admin = false, memberLink, revision }: {
+export function SafetyList({ admin = false, memberLink, revision, onResolved }: {
   admin?: boolean;
   memberLink?: (id: string, name: string) => ReactNode;
   revision?: object;
+  onResolved?: () => void;
 }) {
   const [items, setItems] = useState<Entry[]>([]);
   const [status, setStatus] = useState("");
@@ -132,7 +133,7 @@ export function SafetyList({ admin = false, memberLink, revision }: {
     return () => { request.current++; };
   }, [admin, refresh, revision]);
   return (
-    <details
+    <details open={admin || undefined}
       className="lake-panel"
       onToggle={(e) => {
         if (e.currentTarget.open && (!admin || status === failure)) void refresh();
@@ -157,7 +158,7 @@ export function SafetyList({ admin = false, memberLink, revision }: {
             disabled={!!status}
             className="button button-secondary"
             type="button"
-            onClick={() => void refresh(item.id)}
+            onClick={() => void refresh(item.id).then(() => { if (admin) onResolved?.(); })}
           >
             {admin ? "Chiudi segnalazione" : "Sblocca"}
           </button>

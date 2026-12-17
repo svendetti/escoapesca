@@ -50,7 +50,7 @@ export function TripInvitationsPage() {
           compact
           inviteTargetId={invitePanelId}
           inviteDisabled={!canInvite}
-          inviteDisabledReason="Gli inviti diretti sono disponibili solo per uscite aperte prima dell’inizio."
+          inviteDisabledReason="Per invitare qualcuno servono iscrizioni aperte e posti liberi prima della partenza."
           data={{
             tripId: trip.id, publicCode: trip.publicCode, title: trip.title,
             techniqueName: trip.techniqueName, publicZone: trip.publicZone,

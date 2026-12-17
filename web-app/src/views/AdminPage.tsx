@@ -1,3 +1,4 @@
+import { AdminOverview } from "../components/AdminOverview";
 import { SafetyList } from "../components/Community";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -60,8 +61,8 @@ function userInitials(displayName: string) {
     .join("") || "U";
 }
 
-type Panel = "users" | "trips" | "requests" | "feedback";
-type UserFilter = "members" | "incomplete" | "disabled" | "test";
+type Panel = "users" | "trips" | "requests" | "feedback" | "reports";
+type UserFilter = "weekly" | "members" | "incomplete" | "disabled" | "test";
 const dashboardLimit = 200;
 
 export function AdminPage() {
@@ -69,7 +70,7 @@ export function AdminPage() {
   const [query, setQuery] = useState("");
   const [userFilter, setUserFilter] = useState<UserFilter>("members");
   const [tripFilter, setTripFilter] = useState("all");
-  const [requestsOnly, setRequestsOnly] = useState(false);
+  const [requestFilter, setRequestFilter] = useState("waiting");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
@@ -196,45 +197,56 @@ export function AdminPage() {
     return <section className="page-narrow"><Notice kind="error">{error ?? "Dashboard non disponibile."}</Notice></section>;
   }
 
-  const { metrics } = dashboard;
+  const { metrics, control } = dashboard;
+  const latest = control?.weekly.at(-1);
+  const weeklyActive = new Set(control?.active_ids);
+  const percent = latest && latest.registered
+    ? (latest.active / latest.registered).toLocaleString("it-IT", { style: "percent", maximumFractionDigits: 1 })
+    : "0%";
   const cards = [
-    ["users", "Iscritti", metrics.registeredUsers, "+" + metrics.newUsers7Days + " negli ultimi 7 giorni"],
-    ["trips", "Uscite attive", metrics.activeTrips, metrics.overdueTrips + " da chiudere"],
-    ["requests", "Richieste in attesa", metrics.pendingRequests, metrics.acceptedRequests + " accettate"],
-    ["feedback", "Feedback ricevuti", metrics.feedbackReceived, metrics.missingFeedback + " mancanti"],
+    ["users", "Utenti registrati", metrics.registeredUsers, "+" + metrics.newUsers7Days + " in 7 giorni", "members"],
+    ["users", "Utenti attivi settimanali", latest?.active, percent + " degli iscritti", "weekly"],
+    ["trips", "Uscite pubblicate", control?.published, "Ultimi 7 giorni", "published"],
+    ["trips", "Uscite completate", control?.completed, "Ultimi 7 giorni", "completed"],
+    ["requests", "Richieste di partecipazione", control?.requests, "Ultimi 7 giorni", "week"],
+    ["reports", "Segnalazioni aperte", control?.reports, control?.reports ? "Da verificare" : "Nessuna in attesa", "reports"],
   ] as const;
   const search = query.trim().toLocaleLowerCase("it");
   const userById = new Map(dashboard.users.map(member => [member.id, member]));
-  const testTrips = new Set(dashboard.trips.filter(trip => userById.get(trip.organizerUserId)?.isTest).map(trip => trip.id));
+  const now = control ? Date.parse(control.as_of) : Date.now();
+  const cutoff = now - 7 * 86400000;
   const users = dashboard.users.filter(member => {
     if (member.isTest !== (userFilter === "test")) return false;
+    if (userFilter === "weekly" && !weeklyActive.has(member.id)) return false;
     if (userFilter === "incomplete" && member.profileCompletedAt) return false;
     if (userFilter === "disabled" && member.status !== "disabled") return false;
     return [member.displayName, member.email, member.municipalityName, member.provinceCode]
       .some(value => value?.toLocaleLowerCase("it").includes(search));
   });
-  const now = Date.now();
   const trips = dashboard.trips.filter(trip => {
     if (tripFilter === "all") return true;
     if (tripFilter === "hidden") return Boolean(trip.hiddenByAdminAt);
-    if (testTrips.has(trip.id) || !["open", "confirmed"].includes(trip.status)) return false;
+    if (trip.isTest) return false;
+    if (tripFilter === "published") return trip.status !== "draft" && Date.parse(trip.createdAt) > cutoff;
+    if (tripFilter === "completed") return trip.status === "completed" && Date.parse(trip.completedAt ?? "") > cutoff;
+    if (!["open", "confirmed"].includes(trip.status)) return false;
     return tripFilter === "active" ? Date.parse(trip.endsAt) > now : Date.parse(trip.endsAt) <= now;
   });
-  const requests = dashboard.participations.filter(item => !requestsOnly || (
-    item.status === "requested" && !userById.get(item.userId)?.isTest && !testTrips.has(item.tripId)
+  const requests = dashboard.participations.filter(item => requestFilter === "all" || (
+    !item.isTest && (requestFilter === "week" ? Date.parse(item.requestedAt) > cutoff : item.status === "requested")
   ));
 
-  function selectPanel(next: Panel, member?: AdminUser) {
+  function selectPanel(next: Panel, member?: AdminUser, filter?: string) {
     setPanel(next);
-    setUserFilter(member?.isTest ? "test" : "members");
+    setUserFilter(member?.isTest ? "test" : filter === "weekly" ? "weekly" : "members");
     setQuery("");
     setSelectedId(member?.id ?? null);
-    setTripFilter("active");
-    setRequestsOnly(true);
+    setTripFilter(next === "trips" && filter ? filter : "active");
+    setRequestFilter(filter === "week" ? "week" : "waiting");
     requestAnimationFrame(() => {
       const target = member ? document.getElementById("member-" + member.id) : panelRef.current;
       target?.focus({ preventScroll: true });
-      target?.scrollIntoView({ block: "nearest" });
+      target?.scrollIntoView({ block: "start" });
     });
   }
 
@@ -256,7 +268,8 @@ export function AdminPage() {
   return (
     <section className="admin-page">
       <header className="admin-heading">
-        <h1>Amministrazione</h1>
+        <div><div className="eyebrow">EscoAPesca · Amministrazione</div>
+          <h1>Control Center</h1></div>
         <button className="button button-secondary" type="button" disabled={refreshing || submitting} onClick={() => void reload()}>
           {refreshing ? "Aggiorno…" : "Aggiorna"}
         </button>
@@ -265,19 +278,33 @@ export function AdminPage() {
       {success && <Notice kind="success">{success}</Notice>}
 
       <div className="admin-overview" role="group" aria-label="Riepilogo e sezioni">
-        {cards.map(([key, label, value, note]) => (
-          <button type="button" key={key} aria-pressed={panel === key} aria-controls="admin-results"
-            onClick={() => selectPanel(key)}>
+        {cards.map(([key, label, value, note, filter]) => (
+          <button type="button" key={filter} aria-controls="admin-results"
+            className={key === "reports" && value ? "requires-review" : ""}
+            onClick={() => selectPanel(key, undefined, filter)}>
             <span>{label}</span>
-            <strong>{value}</strong>
+            <strong>{value == null ? "—" : value.toLocaleString("it-IT")}</strong>
             <small>{note}</small>
           </button>
         ))}
       </div>
-      <p className="admin-caption">I totali escludono gli account di prova.</p>
-      <SafetyList admin memberLink={memberLink} revision={dashboard} />
+      <p className="admin-caption">Statistiche senza account di prova · Segnalazioni di tutti gli utenti
+        {control && " · " + new Date(control.as_of).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</p>
+      {control && <AdminOverview data={control} />}
+      <div className="control-nav" role="group" aria-label="Gestione">
+        {([["users", "Iscritti"], ["trips", "Uscite"], ["requests", "Richieste"], ["feedback", "Feedback"], ["reports", "Segnalazioni"]] as const)
+          .map(([key, label]) => <button key={key} type="button" aria-pressed={panel === key}
+            onClick={() => selectPanel(key)}>{label}</button>)}
+      </div>
       <section className="admin-section admin-results" id="admin-results" ref={panelRef} tabIndex={-1}
         aria-labelledby="admin-results-title">
+      {((panel === "trips" && dashboard.trips.length >= dashboardLimit) ||
+        (panel === "requests" && dashboard.participations.length >= dashboardLimit)) &&
+        <p className="admin-limit">Filtri applicati agli ultimi {dashboardLimit} elementi disponibili.</p>}
+      {panel === "reports" && <>
+        <h2 className="admin-tools" id="admin-results-title">Segnalazioni</h2>
+        <SafetyList admin memberLink={memberLink} revision={dashboard} onResolved={() => void reload()} />
+      </>}
       {panel === "users" && <>
         <div className="admin-tools">
           <h2 id="admin-results-title">Iscritti <span>{users.length}</span></h2>
@@ -287,6 +314,7 @@ export function AdminPage() {
             setUserFilter(event.target.value as UserFilter); setSelectedId(null);
           }}>
             <option value="members">Tutti gli iscritti</option>
+            <option value="weekly">Attivi in 7 giorni</option>
             <option value="incomplete">Profilo incompleto</option>
             <option value="disabled">Disabilitati</option>
             <option value="test">Account di prova</option>
@@ -351,6 +379,8 @@ export function AdminPage() {
           <h2 id="admin-results-title">Uscite <span>{trips.length}</span></h2>
           <select aria-label="Filtra uscite" value={tripFilter} onChange={e => setTripFilter(e.target.value)}>
             <option value="all">Tutte le uscite</option>
+            <option value="published">Pubblicate in 7 giorni</option>
+            <option value="completed">Concluse in 7 giorni</option>
             <option value="active">Attive</option>
             <option value="overdue">Da chiudere</option>
             <option value="hidden">Oscurate</option>
@@ -404,9 +434,10 @@ export function AdminPage() {
       {panel === "requests" && <>
         <div className="admin-tools">
           <h2 id="admin-results-title">Richieste <span>{requests.length}</span></h2>
-          <select aria-label="Filtra richieste" value={requestsOnly ? "waiting" : "all"} onChange={e => setRequestsOnly(e.target.value === "waiting")}>
+          <select aria-label="Filtra richieste" value={requestFilter} onChange={e => setRequestFilter(e.target.value)}>
             <option value="all">Tutte le richieste</option>
             <option value="waiting">In attesa</option>
+            <option value="week">Ultimi 7 giorni</option>
           </select>
         </div>
         <div className="admin-list compact">

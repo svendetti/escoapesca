@@ -20,6 +20,9 @@ describe("trip presentation", () => {
     expect(canInviteToTrip(upcoming, true, now)).toBe(true);
     expect(canInviteToTrip(started, true, now)).toBe(false);
     expect(canInviteToTrip(upcoming, false, now)).toBe(false);
+    expect(canInviteToTrip({ ...upcoming, status: "confirmed" }, true, now)).toBe(true);
+    expect(canInviteToTrip({ ...upcoming, registrationClosed: true }, true, now)).toBe(false);
+    expect(canInviteToTrip({ ...upcoming, hiddenByAdminAt: past }, true, now)).toBe(false);
   });
   it("nasconde la richiesta feedback quando l'utente ha già risposto", () => {
     const trip = { endsAt: past, status: "completed" as const };

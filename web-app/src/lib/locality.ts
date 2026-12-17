@@ -84,3 +84,18 @@ export function quickDays(now = new Date()) {
     { label: "Weekend", date: localDay(now.getDay() === 0 ? -1 : 6 - now.getDay(), now), weekend: true },
   ];
 }
+
+export type DiscoverySort = "popular" | "stars" | "smart" | "date";
+
+export function sortDiscovery(
+  rows: ReturnType<typeof rankedTrips>, sort: DiscoverySort, growth: Map<string, number>,
+) {
+  // Stable sorting preserves the previous date or affinity order for ties.
+  return rows.sort(({ trip: a }, { trip: b }) => {
+    const promotion = Number(!!growth.get(b.id)) - Number(!!growth.get(a.id));
+    if (promotion || sort === "smart" || sort === "date") return promotion;
+    const people = b.participantCount - a.participantCount;
+    const stars = (b.organizerStars ?? 0) - (a.organizerStars ?? 0);
+    return sort === "stars" ? stars || people : people || stars;
+  });
+}

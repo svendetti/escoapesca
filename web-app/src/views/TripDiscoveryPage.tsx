@@ -1,10 +1,10 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { TripCover } from "../components/TripCover";
 import { UiIcon } from "../components/UiIcon";
 import { community } from "../lib/community";
-import { centre, distanceLabel, quickDays, rankedTrips } from "../lib/locality";
-import type { Preferences } from "../lib/locality";
+import { centre, distanceLabel, quickDays, rankedTrips, sortDiscovery } from "../lib/locality";
+import type { DiscoverySort, Preferences } from "../lib/locality";
 
 import { tripPreviewPath } from "../lib/tripPreview";
 import { readDiscoveryMemory, writeDiscoveryMemory } from "../lib/discoveryMemory";
@@ -12,7 +12,7 @@ import { Notice } from "../components/Notice";
 import { useAuth } from "../contexts/AuthContext";
 import { readableError } from "../lib/errors";
 import { formatTripSchedule } from "../lib/tripExperience";
-import { loadDiscoverableTrips, loadFishingTechniques } from "../lib/trips";
+import { groupGrowth, loadDiscoverableTrips, loadFishingTechniques } from "../lib/trips";
 import {
   EMPTY_TRIP_DISCOVERY_FILTERS,
   LAZIO_PROVINCES,
@@ -23,7 +23,7 @@ import {
   type TripParticipationStatus,
 } from "../types/domain";
 
-const defaults = { radius: 0, beginner: false, favorites: false, smart: true };
+const defaults = { radius: 0, beginner: false, favorites: false, sort: "popular" as DiscoverySort };
 function restoreOptions(key: string) {
   try {
     const row = JSON.parse(sessionStorage.getItem(key) ?? "{}");
@@ -31,7 +31,7 @@ function restoreOptions(key: string) {
       radius: [10, 25, 50].includes(row.radius) ? Number(row.radius) : 0,
       beginner: row.beginner === true,
       favorites: row.favorites === true,
-      smart: row.smart !== false,
+      sort: (["smart", "stars", "date", "popular"].includes(row.sort) ? row.sort : row.smart === false ? "date" : "popular") as DiscoverySort,
     };
   } catch {
     return defaults;
@@ -67,12 +67,14 @@ function DiscoveryCard({
   currentUserId,
   remember,
   wide,
+  added,
   km,
 }: {
   trip: FishingTripDiscovery;
   currentUserId: string;
   remember: () => void;
   wide: boolean;
+  added: number;
   km?: number;
 }) {
   const ownTrip = trip.organizerUserId === currentUserId;
@@ -81,7 +83,7 @@ function DiscoveryCard({
       ? `/uscite/${trip.id}`
       : tripPreviewPath(trip.id);
   return (
-    <article className="discovery-card notturna-trip-card">
+    <article data-trip={trip.id} className={`discovery-card notturna-trip-card${added ? " just-joined" : ""}`}>
       <TripCover technique={trip.techniqueName} water={trip.waterType} wide={wide} />
       <div className="trip-card-body">
         <div className="trip-card-heading">
@@ -101,9 +103,19 @@ function DiscoveryCard({
         </p>
         <div className="trip-card-meta">
           <span>{LEVEL_LABELS[trip.recommendedLevel]}</span>
-          <span>
-            {trip.availablePlaces} {trip.availablePlaces === 1 ? "posto libero" : "posti liberi"}
-          </span>
+          {trip.status === "confirmed" && <span>✓ Confermata</span>}
+        </div>
+        <div className={`group-progress${trip.availablePlaces === 1 ? " last-place" : ""}`}>
+          <div className="group-numbers">
+            <strong>{trip.participantCount} su {trip.maxParticipants} nel gruppo</strong>
+            <span>{trip.availablePlaces === 1 ? "Ultimo posto" : trip.availablePlaces + " posti liberi"}</span>
+          </div>
+          <div className="group-slots" aria-hidden="true">
+            {Array.from({ length: trip.maxParticipants }, (_, i) => (
+              <span key={i} className={i < trip.participantCount ? "occupied" : ""} />
+            ))}
+          </div>
+          {added > 0 && <strong className="group-added">{added === 1 ? "Una persona si è unita al gruppo" : added + " persone si sono unite al gruppo"}</strong>}
         </div>
         {trip.participationStatus && (
           <p className={`participation-state state-${trip.participationStatus}`}>
@@ -111,7 +123,15 @@ function DiscoveryCard({
           </p>
         )}
         <div className="trip-card-footer">
-          <span className="trip-organizer-name">{ownTrip ? "Organizzata da te" : trip.organizerName}</span>
+          <div className="trip-host">
+            <span className="trip-organizer-name">{ownTrip ? "Organizzata da te" : trip.organizerName}</span>
+            {trip.organizerStars != null ? (
+              <span className="host-rating" aria-label={`Organizzatore, ${trip.organizerStars} stelle su 5, ${trip.organizerVotes} voti`}>
+                <span className="host-stars" aria-hidden="true">★★★★★<span style={{ width: trip.organizerStars * 20 + "%" }}>★★★★★</span></span>
+                {trip.organizerStars.toLocaleString("it-IT", { minimumFractionDigits: 1 })} ({trip.organizerVotes})
+              </span>
+            ) : <small>Ancora senza voti</small>}
+          </div>
           <Link
             className="button button-primary"
             to={to}
@@ -197,7 +217,43 @@ export function TripDiscoveryPage() {
     });
     return () => cancelAnimationFrame(frame);
   }, [loading]);
-  const [results, setTrips] = useState<FishingTripDiscovery[]>([]);
+  const [results, setResults] = useState<FishingTripDiscovery[]>([]);
+  const latest = useRef<FishingTripDiscovery[]>([]);
+  const [growth, setGrowth] = useState(new Map<string, number>());
+  const [updated, setUpdated] = useState<Date>();
+  const [stale, setStale] = useState(false);
+  const grid = useRef<HTMLDivElement>(null);
+  const positions = useRef(new Map<string, DOMRect>());
+  useLayoutEffect(() => {
+    if (!positions.current.size || !grid.current) return;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (const card of grid.current.querySelectorAll<HTMLElement>("[data-trip]")) {
+        const previous = positions.current.get(card.dataset.trip!);
+        if (!previous || !card.animate) continue;
+        const next = card.getBoundingClientRect();
+        const x = previous.left - next.left;
+        const y = previous.top - next.top;
+        if (x || y) card.animate([
+          { transform: Math.abs(y) > window.innerHeight ? "translateY(60px)" : `translate(${x}px,${y}px)` },
+          { transform: "translate(0,0)" },
+        ], { duration: 540, easing: "cubic-bezier(.2,.8,.2,1)" });
+      }
+    }
+    positions.current.clear();
+  }, [growth]);
+  function setTrips(rows: FishingTripDiscovery[], refresh = false) {
+    const changes = refresh ? groupGrowth(latest.current, rows) : new Map<string, number>();
+    if (refresh && ([...changes.values()].some(Boolean) || grid.current?.querySelector(".just-joined"))) {
+      grid.current?.querySelectorAll<HTMLElement>("[data-trip]").forEach(card => {
+        positions.current.set(card.dataset.trip!, card.getBoundingClientRect());
+      });
+    }
+    setGrowth(changes);
+    latest.current = rows;
+    setResults(rows);
+    setUpdated(new Date());
+    setStale(false);
+  }
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -207,7 +263,7 @@ export function TripDiscoveryPage() {
     void Promise.all([
       loadFishingTechniques(),
       community<Preferences>("preferences").catch(() => null),
-      loadDiscoverableTrips(appliedFilters.current, userId),
+      loadDiscoverableTrips(appliedFilters.current),
     ])
       .then(([loadedTechniques, loadedProfile, loadedTrips]) => {
         if (!active) return;
@@ -227,13 +283,49 @@ export function TripDiscoveryPage() {
     };
   }, [userId]);
 
+  // One authenticated query per refresh. Keep results and scroll position
+  // while fetching, and discard responses for superseded searches.
+  useEffect(() => {
+    if (!userId || loading || searching || error) return;
+    let active = true;
+    let pending = false;
+    async function refresh() {
+      if (document.hidden || pending) return;
+      if (!navigator.onLine) { setStale(true); return; }
+      const snapshot = appliedFilters.current;
+      pending = true;
+      try {
+        const rows = await loadDiscoverableTrips(snapshot);
+        if (active && snapshot === appliedFilters.current) setTrips(rows, true);
+      } catch {
+        if (active) setStale(true);
+      } finally {
+        pending = false;
+      }
+    }
+    const offline = () => setStale(true);
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", offline);
+    window.addEventListener("escoapesca:notifications-updated", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("escoapesca:notifications-updated", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [userId, loading, searching, error]);
+
   async function search(nextFilters: TripDiscoveryFilters, mode: "form" | "quick" | "date" | "reset" = "form") {
     if (!user || searching || loading) return;
     const quick = mode === "quick" || mode === "date";
     setSearching(true);
     setError(null);
     try {
-      const loaded = await loadDiscoverableTrips(nextFilters, user.id);
+      const loaded = await loadDiscoverableTrips(nextFilters);
       appliedFilters.current = { ...nextFilters };
       const draft =
         mode === "reset"
@@ -289,12 +381,12 @@ export function TripDiscoveryPage() {
     .filter(Boolean)
     .join(" · ");
   const radius = origin ? options.radius : 0;
-  const trips = rankedTrips(results, profile, options.smart).filter(
+  const trips = sortDiscovery(rankedTrips(results, profile, options.sort === "smart").filter(
     (row) =>
       (!radius || (row.km !== undefined && row.km <= radius)) &&
       (!options.favorites || !profile || row.favorite) &&
       (!options.beginner || row.beginner),
-  );
+  ), options.sort, growth);
   const activeFilterCount =
     Object.values(applied).filter((value) => typeof value !== "boolean" && !!value).length +
     Number(!!radius) +
@@ -305,7 +397,12 @@ export function TripDiscoveryPage() {
     <section className="page-wide discovery-page">
       <div className="discovery-heading">
         <div>
-          <div className="eyebrow">Beta Lazio</div>
+          <div className={`explore-freshness${stale || error ? " stale" : ""}`}>
+            <span aria-hidden="true" />
+            {stale || error ? "Aggiornamento sospeso" : updated
+              ? "Aggiornato alle " + updated.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+              : "Lazio"}
+          </div>
           <h1>Esplora le uscite</h1>
           <p>Scegli dove, quando e con chi andare a pesca.</p>
         </div>
@@ -378,16 +475,16 @@ export function TripDiscoveryPage() {
             ))}
           </select>
         )}
-        {profile && (
-          <select
-            aria-label="Ordina uscite"
-            value={options.smart ? "smart" : "date"}
-            onChange={(e) => adjust({ smart: e.target.value === "smart" })}
-          >
-            <option value="smart">Per affinità</option>
-            <option value="date">Per data</option>
-          </select>
-        )}
+        <select
+          aria-label="Ordina uscite"
+          value={options.sort}
+          onChange={(e) => adjust({ sort: e.target.value as DiscoverySort })}
+        >
+          <option value="popular">Più iscritti</option>
+          <option value="stars">Più stelle</option>
+          {profile && <option value="smart">Per affinità</option>}
+          <option value="date">Per data</option>
+        </select>
         {activeFilterCount > 0 && (
           <button className="reset-quick" disabled={loading || searching} onClick={resetFilters}>
             Azzera
@@ -540,12 +637,13 @@ export function TripDiscoveryPage() {
           </div>
         </div>
       ) : (
-        <div className={`discovery-grid${searching ? " is-searching" : ""}`} aria-live="polite">
+        <div ref={grid} className={`discovery-grid${searching ? " is-searching" : ""}`} aria-live="polite">
           {trips.map(({ trip, km }) => (
             <DiscoveryCard
               key={trip.id}
               trip={trip}
               km={km}
+              added={growth.get(trip.id) ?? 0}
               currentUserId={user?.id ?? ""}
               wide={trips.length === 1}
               remember={remember}

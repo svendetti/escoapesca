@@ -23,12 +23,14 @@ DECLARE
     'rpc_internal.list_trip_invite_candidates(uuid,text,integer)',
     'rpc_internal.list_trip_participation_requests(uuid)',
     'private.is_active_trip_organizer(uuid)',
+    'rpc_internal.manage_trip_registration(uuid,boolean,integer)',
     'rpc_internal.remove_my_push_subscription(text)',
     'rpc_internal.request_trip_participation(uuid,text)',
     'rpc_internal.search_fishing_trips(text,text,smallint,text,timestamptz,timestamptz,integer)',
     'rpc_internal.send_test_push_notification()',
     'rpc_internal.send_trip_invitation(uuid,uuid)',
     'rpc_internal.set_my_trip_history_hidden(uuid,boolean)',
+    'rpc_internal.submit_rated_trip_feedback(uuid,boolean,boolean,boolean,smallint,text)',
     'rpc_internal.submit_trip_feedback(uuid,boolean,boolean,boolean,smallint,text)',
     'rpc_internal.upsert_my_push_subscription(text,text,text,bigint)'
   ]::regprocedure[];

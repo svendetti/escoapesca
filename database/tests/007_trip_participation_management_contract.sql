@@ -46,7 +46,7 @@ BEGIN
 
   IF position('accepted_count < 1' IN confirmation_definition) = 0
      OR position('status = ''confirmed''' IN confirmation_definition) = 0
-     OR position('status = ''rejected''' IN confirmation_definition) = 0 THEN
+     OR position('status = ''rejected''' IN confirmation_definition) <> 0 THEN
     RAISE EXCEPTION 'Conferma priva delle transizioni richieste';
   END IF;
 

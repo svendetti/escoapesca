@@ -19,7 +19,7 @@ import { loadNotifications } from "../lib/notifications";
 import { readableError } from "../lib/errors";
 import { tripPreviewPath } from "../lib/tripPreview";
 import { formatTripSchedule } from "../lib/tripExperience";
-import { loadDiscoverableTrips, loadMyFishingTrips } from "../lib/trips";
+import { loadDiscoverableTrips, loadMyFishingTrips, loadMyHiddenTripIds } from "../lib/trips";
 import { EMPTY_TRIP_DISCOVERY_FILTERS, type FishingTripDiscovery } from "../types/domain";
 
 type AuthenticatedHomeData = {
@@ -82,15 +82,16 @@ function AuthenticatedHome({ userId }: { userId: string }) {
 
     void (async () => {
       try {
-        const [organized, participating, feedback, notifications, discoverable, profile, summaries] =
+        const [organized, participating, feedback, notifications, discoverable, profile, summaries, hidden] =
           await Promise.all([
             loadMyFishingTrips(userId),
             loadMyTripParticipations(),
             loadMyTripFeedback(),
             loadNotifications(),
-            loadDiscoverableTrips(EMPTY_TRIP_DISCOVERY_FILTERS, userId),
+            loadDiscoverableTrips(EMPTY_TRIP_DISCOVERY_FILTERS),
             community<Preferences>("preferences").catch(() => null),
             community<{ id: string; pending: number; accepted: number }[]>("summaries"),
+            loadMyHiddenTripIds(),
           ]);
 
         const requestSummaries = new Map(
@@ -98,11 +99,11 @@ function AuthenticatedHome({ userId }: { userId: string }) {
         );
         const ranked = rankedTrips(discoverable, profile ?? undefined);
         const dashboard = buildHomeDashboard({
-          organized,
-          participating,
+          organized: organized.filter(t => !hidden.has(t.id)),
+          participating: participating.filter(t => !hidden.has(t.id)),
           feedbackTripIds: new Set(feedback.map((item) => item.tripId)),
           requestSummaries,
-          notifications,
+          notifications: notifications.filter(n => !n.tripId || !hidden.has(n.tripId)),
         });
 
         if (!active) return;

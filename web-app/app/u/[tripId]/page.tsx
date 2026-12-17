@@ -23,6 +23,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3
 
 const PHASE_LABELS: Record<PublicTripPhase, string> = {
   open: "Uscita aperta",
+  closed: "Iscrizioni chiuse",
   full: "Posti esauriti",
   confirmed: "Uscita confermata",
   cancelled: "Uscita annullata",
@@ -170,7 +171,7 @@ export default async function PublicTripPage({ params }: PageProps) {
           <section className="public-trip-cta">
             <div>
               <h2>Vuoi unirti a questa uscita?</h2>
-              <p>Invia la richiesta: l’organizzatore sceglierà il gruppo prima della conferma.</p>
+              <p>Invia la richiesta. L’organizzatore deciderà se accettarla.</p>
             </div>
             <PublicTripAction
               tripId={trip.id}

@@ -68,6 +68,7 @@ type DashboardTrip = {
   feedbackSubmitted: boolean;
   hidden: boolean;
   adminHidden: boolean;
+  registrationClosed?: boolean;
 };
 
 function organizedTrip(
@@ -96,6 +97,7 @@ function organizedTrip(
     feedbackSubmitted: feedbackTripIds.has(trip.id),
     hidden: hiddenTripIds.has(trip.id),
     adminHidden: Boolean(trip.hiddenByAdminAt),
+    registrationClosed: trip.registrationClosed,
   };
 }
 
@@ -173,8 +175,9 @@ function nextAction(trip: DashboardTrip) {
     if (trip.status === "completed") return "Esito già registrato.";
     if (phase === "in_progress" && trip.status === "confirmed") return "L’uscita è in corso.";
     if (phase === "in_progress") return "Il periodo è iniziato senza conferma definitiva.";
-    if (trip.status === "confirmed") return "Controlla i dettagli privati e il punto d’incontro.";
-    return "Gestisci le richieste e conferma quando il gruppo è pronto.";
+    if (trip.registrationClosed) return "Iscrizioni chiuse. Puoi riaprirle prima della partenza.";
+    if (trip.status === "confirmed") return "Puoi accettare altre persone finché ci sono posti liberi.";
+    return "Conferma quando sai che l’uscita si farà. Puoi aggiungere persone anche dopo.";
   }
 
   switch (trip.participationStatus) {
@@ -493,20 +496,23 @@ export function MyTripsPage() {
             emptyMessage="Non hai partecipazioni attive. Trova un’uscita compatibile per iniziare."
           />
           <TripSection
-            title="Passate"
+            title="Storico"
             trips={grouped.past}
             emptyMessage="Qui compariranno le uscite terminate, annullate o non confermate."
             onToggleHidden={(trip) => void toggleHistoryVisibility(trip)}
             updatingTripId={updatingTripId}
           />
           {grouped.hidden.length > 0 && (
-            <TripSection
-              title="Archivio personale"
-              trips={grouped.hidden}
-              emptyMessage="Non hai uscite nascoste."
-              onToggleHidden={(trip) => void toggleHistoryVisibility(trip)}
-              updatingTripId={updatingTripId}
-            />
+            <details className="lake-panel personal-archive">
+              <summary>Uscite nascoste ({grouped.hidden.length})</summary>
+              <TripSection
+                title="Archivio personale"
+                trips={grouped.hidden}
+                emptyMessage="Non hai uscite nascoste."
+                onToggleHidden={(trip) => void toggleHistoryVisibility(trip)}
+                updatingTripId={updatingTripId}
+              />
+            </details>
           )}
       </>
     </section>

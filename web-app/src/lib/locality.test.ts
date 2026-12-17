@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centre, distanceKm, rankedTrips, quickDays, type Preferences } from "./locality";
+import { centre, distanceKm, rankedTrips, sortDiscovery, quickDays, type Preferences } from "./locality";
 import type { FishingTripDiscovery } from "../types/domain";
 
 describe("zone e preferenze", () => {
@@ -37,5 +37,19 @@ describe("zone e preferenze", () => {
     ] as FishingTripDiscovery[];
     expect(rankedTrips(trips, profile)[0]).toMatchObject({ favorite: true, beginner: true, trip: trips[1] });
     expect(rankedTrips(trips, profile, false)[0].trip).toBe(trips[0]);
+  });
+});
+
+describe("Ordine di Esplora", () => {
+  const trips = [
+    { id: "a", participantCount: 2, organizerStars: 5 },
+    { id: "b", participantCount: 3, organizerStars: 3 },
+    { id: "c", participantCount: 3, organizerStars: 4 },
+  ].map(t => ({ ...t, provinceCode: "RM", publicZone: "Ostia" } as FishingTripDiscovery));
+  it("ordina per gruppo e poi per stelle, con precedenza alle nuove adesioni", () => {
+    const rows = rankedTrips(trips);
+    expect(sortDiscovery(rows, "popular", new Map()).map(r => r.trip.id)).toEqual(["c", "b", "a"]);
+    expect(sortDiscovery(rows, "popular", new Map([["a", 1]]))[0].trip.id).toBe("a");
+    expect(sortDiscovery(rows, "stars", new Map()).map(r => r.trip.id)).toEqual(["a", "c", "b"]);
   });
 });
