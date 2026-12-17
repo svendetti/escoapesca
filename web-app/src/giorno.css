@@ -160,8 +160,49 @@
   color: var(--ink);
   width: auto;
 }
-.quick-picks select {
-  font-size: 0.92rem;
+.app-shell select:not([multiple]), .public-trip-shell select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  height: var(--field-height);
+  min-height: var(--field-height);
+  font-size: 1rem;
+  line-height: 1.3;
+  padding-block: 0;
+  padding-right: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23b6c5ce' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 16px;
+  background-position: right 10px center;
+  background-repeat: no-repeat;
+}
+.app-shell select option { background: var(--night-surface); color: var(--ink); }
+.discovery-picks button { min-height: var(--field-height); font-size: .9rem; }
+.discovery-picks select { flex: 1 1 9rem; }
+@media (max-width: 899px) {
+  .quick-picks.discovery-picks {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .quick-picks.discovery-picks > :is(button, select) {
+    grid-column: span 3;
+    width: 100%;
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: .9rem;
+    border-radius: 12px;
+  }
+  .quick-picks.discovery-picks > :nth-child(-n+3) { grid-column: span 2; }
+  .quick-picks.discovery-picks > :nth-child(even):is(:last-child, :has(+ .reset-quick)),
+  .quick-picks.discovery-picks > .reset-quick { grid-column: 1 / -1; }
+  .quick-picks.discovery-picks > select:not([multiple]) {
+    padding-right: 1.8rem;
+    font-size: 1rem;
+  }
+}
+@media (max-width: 359px) {
+  .quick-picks.discovery-picks > select:not([multiple]) { grid-column: 1 / -1; }
+  .quick-picks.discovery-picks > .reset-quick { grid-column: 1 / -1; }
 }
 .quick-picks button:hover,
 .calendar-body button:not(.link-button):hover {
@@ -460,93 +501,6 @@
   .lake-send input { flex-basis: 8rem; }
   .lake-send .button { flex-grow: 1; }
 }
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    --night-background: #f2f7f7;
-    --night-surface: #fff;
-    --night-surface-raised: #e1f1ef;
-    --night-text: #102d38;
-    --night-muted: #47616c;
-    --night-border: #c8d9dc;
-    --night-accent: #006e68;
-    --danger: #9a2639;
-    --success: #09624a;
-  }
-  .mobile-account-menu > div,
-  .zone-combobox-options,
-  .admin-modal,
-  .ios-install-steps li,
-  .request-message-form {
-    background: var(--night-surface);
-  }
-  input::placeholder,
-  textarea::placeholder {
-    color: #5c727c;
-  }
-  .ui-icon,
-  .trip-share-actions-compact .button-secondary img,
-  .mobile-nav-icon > img,
-  .mobile-create-link img,
-  .mobile-account-menu summary img {
-    filter: none;
-  }
-  .button-primary:hover:not(:disabled) {
-    color: white;
-    background: #00534f;
-  }
-  .mobile-nav-badge,
-  .notification-nav-link > span,
-  .skip-link,
-  .ios-install-steps li::before {
-    color: white;
-  }
-  .water-options button[aria-pressed="true"] {
-    background: var(--foam);
-    border-color: var(--ocean);
-  }
-  .notice-error,
-  .status-cancelled,
-  .button-danger,
-  .participation-state.state-no_show {
-    background: #fff0ef;
-    color: #932136;
-    border-color: #e1adb7;
-  }
-  .notice-success {
-    background: #e5f7f0;
-    border-color: #95d0bf;
-    color: #125441;
-  }
-  .status-hidden {
-    background: #fff4db;
-    color: #784513;
-  }
-  .home-hero .button-primary {
-    background: #61ebd8;
-    color: #042229;
-  }
-  .home-hero .button-primary:hover:not(:disabled) {
-    background: #b4fff5;
-    color: #042229;
-  }
-  .welcome-scene .button-secondary {
-    background: #123a49;
-    color: white;
-  }
-}
-@media (prefers-color-scheme: light) and (min-width: 700px) {
-  .welcome-scene {
-    --ink: white;
-    --ocean: #71f1dc;
-    --muted: white;
-  }
-  .welcome-scene .button-primary {
-    background: #61ebd8;
-    color: #042229;
-  }
-}
-
 .home-discovery-card p,
 .home-trip-date {
   text-transform: none;

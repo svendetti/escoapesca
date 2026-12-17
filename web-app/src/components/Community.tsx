@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { community } from "../lib/community";
@@ -105,36 +105,49 @@ type Entry = {
   trip_id?: string;
   created_at?: string;
 };
-export function SafetyList({ admin = false }: { admin?: boolean }) {
+export function SafetyList({ admin = false, memberLink, revision }: {
+  admin?: boolean;
+  memberLink?: (id: string, name: string) => ReactNode;
+  revision?: object;
+}) {
   const [items, setItems] = useState<Entry[]>([]);
   const [status, setStatus] = useState("");
-  async function refresh(id?: string) {
+  const failure = "Servizio non disponibile. Riapri per riprovare.";
+  const request = useRef(0);
+  const refresh = useCallback(async (id?: string) => {
+    const current = ++request.current;
     setStatus("Caricamento…");
     try {
       if (id && !admin) await community("unblock", undefined, id);
-      setItems(await community<Entry[]>(admin ? (id ? "resolve" : "reports") : "blocks", undefined, id));
+      const result = await community<Entry[]>(admin ? (id ? "resolve" : "reports") : "blocks", undefined, id);
+      if (current !== request.current) return;
+      setItems(result);
       setStatus("");
     } catch {
-      setStatus("Servizio non disponibile. Riapri per riprovare.");
+      if (current === request.current) setStatus(failure);
     }
-  }
+  }, [admin]);
+  useEffect(() => {
+    if (admin) void refresh();
+    return () => { request.current++; };
+  }, [admin, refresh, revision]);
   return (
     <details
       className="lake-panel"
       onToggle={(e) => {
-        if (e.currentTarget.open) void refresh();
+        if (e.currentTarget.open && (!admin || status === failure)) void refresh();
       }}
     >
-      <summary>{admin ? "Segnalazioni aperte" : "Pescatori bloccati"}</summary>
+      <summary>{admin ? <>Segnalazioni aperte <span>{status === failure ? "Da verificare" : status ? "…" : items.length}</span></> : "Pescatori bloccati"}</summary>
       {status ||
         (!items.length && <p>{admin ? "Nessuna segnalazione aperta." : "Non hai bloccato nessuno."}</p>)}
       {items.map((item) => (
         <div key={item.id} className="safety-row">
-          <strong>{item.name}</strong>
+          {admin && item.target_id && memberLink ? memberLink(item.target_id, item.name) : <strong>{item.name}</strong>}
           {admin && (
             <>
               <small>
-                {item.target_id} · {new Date(item.created_at!).toLocaleDateString("it-IT")}
+                {new Date(item.created_at!).toLocaleDateString("it-IT")}
               </small>
               <p>{item.reason}</p>
               <Link to={"/uscite/" + item.trip_id}>Apri uscita</Link>

@@ -1,16 +1,13 @@
 import { SafetyList } from "../components/Community";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Notice } from "../components/Notice";
 import { useAuth } from "../contexts/AuthContext";
 import {
   ADMIN_DELETE_USER_CONFIRMATION,
   ADMIN_RESET_CONFIRMATION,
-  betaGoalProgress,
   cancelTripAsAdmin,
   deleteDisabledAdminUser,
-  formatDecimal,
-  formatRatio,
   loadAdminDashboard,
   resetAdminOperationalData,
   setAdminUserStatus,
@@ -27,7 +24,7 @@ const dateFormatter = new Intl.DateTimeFormat("it-IT", {
 const statusLabels: Record<string, string> = {
   active: "Attivo", disabled: "Disabilitato", draft: "Bozza", open: "Aperta",
   confirmed: "Confermata", completed: "Conclusa", cancelled: "Annullata",
-  requested: "Richiesta", accepted: "Accettata", rejected: "Rifiutata",
+  requested: "In attesa", accepted: "Accettata", rejected: "Rifiutata",
   no_show: "Assente",
 };
 
@@ -63,7 +60,19 @@ function userInitials(displayName: string) {
     .join("") || "U";
 }
 
+type Panel = "users" | "trips" | "requests" | "feedback";
+type UserFilter = "members" | "incomplete" | "disabled" | "test";
+const dashboardLimit = 200;
+
 export function AdminPage() {
+  const [panel, setPanel] = useState<Panel>("users");
+  const [query, setQuery] = useState("");
+  const [userFilter, setUserFilter] = useState<UserFilter>("members");
+  const [tripFilter, setTripFilter] = useState("all");
+  const [requestsOnly, setRequestsOnly] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
   const { user } = useAuth();
   const [dashboard, setDashboard] = useState<AdminDashboard | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,13 +87,13 @@ export function AdminPage() {
 
   const refresh = useCallback(async () => {
     setError(null);
-    const loaded = await loadAdminDashboard();
+    const loaded = await loadAdminDashboard(dashboardLimit);
     setDashboard(loaded);
   }, []);
 
   useEffect(() => {
     let active = true;
-    void loadAdminDashboard()
+    void loadAdminDashboard(dashboardLimit)
       .then((loaded) => { if (active) setDashboard(loaded); })
       .catch((caught) => { if (active) setError(readableError(caught)); })
       .finally(() => { if (active) setLoading(false); });
@@ -182,157 +191,135 @@ export function AdminPage() {
     }
   }
 
-  if (loading) return <div className="page-status">Caricamento controllo Beta…</div>;
+  if (loading) return <div className="page-status">Caricamento amministrazione…</div>;
   if (!dashboard) {
     return <section className="page-narrow"><Notice kind="error">{error ?? "Dashboard non disponibile."}</Notice></section>;
   }
 
   const { metrics } = dashboard;
-  const goalProgress = betaGoalProgress(metrics.realTrips);
-  const pulseCards = [
-    ["Utenti Beta", metrics.registeredUsers],
-    ["Nuovi utenti · 7 gg", metrics.newUsers7Days],
-    ["Uscite attive", metrics.activeTrips],
-    ["Confermate ora", metrics.confirmedStatusTrips],
-    ["Da chiudere", metrics.overdueTrips],
-    ["Richieste in attesa", metrics.pendingRequests],
-    ["Uscite reali", metrics.realTrips],
-    ["Feedback mancanti", metrics.missingFeedback],
+  const cards = [
+    ["users", "Iscritti", metrics.registeredUsers, "+" + metrics.newUsers7Days + " negli ultimi 7 giorni"],
+    ["trips", "Uscite attive", metrics.activeTrips, metrics.overdueTrips + " da chiudere"],
+    ["requests", "Richieste in attesa", metrics.pendingRequests, metrics.acceptedRequests + " accettate"],
+    ["feedback", "Feedback ricevuti", metrics.feedbackReceived, metrics.missingFeedback + " mancanti"],
   ] as const;
+  const search = query.trim().toLocaleLowerCase("it");
+  const userById = new Map(dashboard.users.map(member => [member.id, member]));
+  const testTrips = new Set(dashboard.trips.filter(trip => userById.get(trip.organizerUserId)?.isTest).map(trip => trip.id));
+  const users = dashboard.users.filter(member => {
+    if (member.isTest !== (userFilter === "test")) return false;
+    if (userFilter === "incomplete" && member.profileCompletedAt) return false;
+    if (userFilter === "disabled" && member.status !== "disabled") return false;
+    return [member.displayName, member.email, member.municipalityName, member.provinceCode]
+      .some(value => value?.toLocaleLowerCase("it").includes(search));
+  });
+  const now = Date.now();
+  const trips = dashboard.trips.filter(trip => {
+    if (tripFilter === "all") return true;
+    if (tripFilter === "hidden") return Boolean(trip.hiddenByAdminAt);
+    if (testTrips.has(trip.id) || !["open", "confirmed"].includes(trip.status)) return false;
+    return tripFilter === "active" ? Date.parse(trip.endsAt) > now : Date.parse(trip.endsAt) <= now;
+  });
+  const requests = dashboard.participations.filter(item => !requestsOnly || (
+    item.status === "requested" && !userById.get(item.userId)?.isTest && !testTrips.has(item.tripId)
+  ));
 
-  const metricGroups = [
-    {
-      title: "Utenti",
-      cards: [
-        ["Attivi", metrics.activeUsers],
-        ["Disabilitati", metrics.disabledUsers],
-        ["Nuovi · 30 gg", metrics.newUsers30Days],
-        ["Profili completati", metrics.completedProfiles],
-      ],
-    },
-    {
-      title: "Uscite",
-      cards: [
-        ["Create", metrics.createdTrips],
-        ["Aperte", metrics.openTrips],
-        ["Confermate almeno una volta", metrics.confirmedTrips],
-        ["Concluse", metrics.completedTrips],
-        ["Annullate", metrics.cancelledTrips],
-        ["Aperte senza richieste", metrics.openTripsWithoutRequests],
-        ["Posti disponibili", metrics.availablePlaces],
-      ],
-    },
-    {
-      title: "Richieste e feedback",
-      cards: [
-        ["Richieste totali", metrics.participationRequests],
-        ["Accettate", metrics.acceptedRequests],
-        ["Rifiutate", metrics.rejectedRequests],
-        ["Annullate dall’utente", metrics.cancelledRequests],
-        ["Feedback ricevuti", metrics.feedbackReceived],
-        ["Valutazione media", metrics.averageRating === null ? "—" : `${formatDecimal(metrics.averageRating)}/5`],
-        ["Pescherebbe di nuovo", formatRatio(metrics.wouldRepeatRatio)],
-        ["Uscite dichiarate", metrics.reportedTrips],
-        ["Utenti alla seconda uscita", metrics.repeatParticipants],
-      ],
-    },
-    {
-      title: "Conversioni",
-      cards: [
-        ["Registrazione → profilo", formatRatio(metrics.profileCompletionRatio)],
-        ["Registrati → partecipazione", formatRatio(metrics.registeredToParticipationRatio)],
-        ["Richiesta → accettazione", formatRatio(metrics.requestAcceptanceRatio)],
-        ["Creata → realmente svolta", formatRatio(metrics.createdToRealTripRatio)],
-        ["Confermata → realmente svolta", formatRatio(metrics.confirmedToRealTripRatio)],
-        ["Feedback completati", formatRatio(metrics.feedbackCompletionRatio)],
-        ["Richieste medie per uscita", formatDecimal(metrics.averageRequestsPerTrip, 2)],
-      ],
-    },
-  ] as const;
+  function selectPanel(next: Panel, member?: AdminUser) {
+    setPanel(next);
+    setUserFilter(member?.isTest ? "test" : "members");
+    setQuery("");
+    setSelectedId(member?.id ?? null);
+    setTripFilter("active");
+    setRequestsOnly(true);
+    requestAnimationFrame(() => {
+      const target = member ? document.getElementById("member-" + member.id) : panelRef.current;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  function memberLink(id: string, name: string) {
+    const member = userById.get(id);
+    return member
+      ? <button className="admin-person" type="button" onClick={() => selectPanel("users", member)}>{name}</button>
+      : <strong>{name}</strong>;
+  }
+
+  async function reload() {
+    setRefreshing(true);
+    setSuccess(null);
+    try { await refresh(); }
+    catch (caught) { setError(readableError(caught)); }
+    finally { setRefreshing(false); }
+  }
 
   return (
     <section className="admin-page">
       <header className="admin-heading">
-        <div>
-          <div className="eyebrow">Amministrazione riservata</div>
-          <h1>Controllo Beta Lazio</h1>
-          <p>Misura il percorso dal primo accesso fino a un’uscita reale tra pescatori che non si conoscevano.</p>
-        </div>
-        <button className="button button-secondary" type="button" onClick={() => void refresh()}>Aggiorna</button>
+        <h1>Amministrazione</h1>
+        <button className="button button-secondary" type="button" disabled={refreshing || submitting} onClick={() => void reload()}>
+          {refreshing ? "Aggiorno…" : "Aggiorna"}
+        </button>
       </header>
-      <SafetyList admin />
-
-      {error && <Notice kind="error">{error}</Notice>}
+      {error && !pendingAction && !resetOpen && <Notice kind="error">{error}</Notice>}
       {success && <Notice kind="success">{success}</Notice>}
 
-      <section className="admin-goal" aria-label="Obiettivo Beta">
-        <div><span>Milestone iniziale</span><strong>{metrics.realTrips}/5 uscite reali</strong></div>
-        <div className="admin-progress" role="progressbar" aria-valuemin={0} aria-valuemax={5} aria-valuenow={Math.min(metrics.realTrips, 5)}>
-          <span style={{ width: `${goalProgress}%` }} />
-        </div>
-        <p>{goalProgress < 100 ? `Mancano ${Math.max(0, 5 - metrics.realTrips)} uscite validate.` : "Prima milestone raggiunta."}</p>
-      </section>
-
-      <section className="admin-metric-overview" aria-labelledby="admin-pulse-title">
-        <div className="admin-metric-heading">
-          <h2 id="admin-pulse-title">Polso operativo</h2>
-          <p>Esclude gli account di test. Attive: aperte o confermate e non terminate. Da chiudere: terminate ma ancora aperte o confermate.</p>
-        </div>
-        <div className="admin-metrics admin-metrics-pulse">
-          {pulseCards.map(([label, value]) => <article key={label}><span>{label}</span><strong>{value}</strong></article>)}
-        </div>
-      </section>
-
-      <section className="admin-metric-groups" aria-label="Dettaglio metriche Beta">
-        {metricGroups.map((group) => (
-          <article className="admin-metric-group" key={group.title}>
-            <h2>{group.title}</h2>
-            <div className="admin-metrics">
-              {group.cards.map(([label, value]) => <article key={label}><span>{label}</span><strong>{value}</strong></article>)}
-            </div>
-          </article>
+      <div className="admin-overview" role="group" aria-label="Riepilogo e sezioni">
+        {cards.map(([key, label, value, note]) => (
+          <button type="button" key={key} aria-pressed={panel === key} aria-controls="admin-results"
+            onClick={() => selectPanel(key)}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+            <small>{note}</small>
+          </button>
         ))}
-      </section>
-
-      <section className="admin-danger-zone" aria-labelledby="admin-reset-title">
-        <div>
-          <div className="eyebrow">Strumenti di test · solo Admin</div>
-          <h2 id="admin-reset-title">Azzera i dati operativi</h2>
-          <p>
-            Elimina uscite, richieste, partecipazioni, dettagli privati, feedback,
-            notifiche, eventi, email in coda e registro moderazione.
-            Account, profili, preferenze, consensi e ruoli restano invariati.
-          </p>
+      </div>
+      <p className="admin-caption">I totali escludono gli account di prova.</p>
+      <SafetyList admin memberLink={memberLink} revision={dashboard} />
+      <section className="admin-section admin-results" id="admin-results" ref={panelRef} tabIndex={-1}
+        aria-labelledby="admin-results-title">
+      {panel === "users" && <>
+        <div className="admin-tools">
+          <h2 id="admin-results-title">Iscritti <span>{users.length}</span></h2>
+          <input type="search" aria-label="Cerca iscritti" placeholder="Nome, email o comune" value={query}
+            onChange={event => { setQuery(event.target.value); setSelectedId(null); }} />
+          <select aria-label="Filtra iscritti" value={userFilter} onChange={event => {
+            setUserFilter(event.target.value as UserFilter); setSelectedId(null);
+          }}>
+            <option value="members">Tutti gli iscritti</option>
+            <option value="incomplete">Profilo incompleto</option>
+            <option value="disabled">Disabilitati</option>
+            <option value="test">Account di prova</option>
+          </select>
         </div>
-        <button className="button button-danger" type="button" onClick={startReset}>
-          Elimina tutti i dati operativi
-        </button>
-      </section>
-
-      <details className="admin-section" open>
-        <summary>Utenti <span>{dashboard.users.length}</span></summary>
+        {dashboard.users.length >= dashboardLimit && <p className="admin-limit">Ricerca limitata agli ultimi {dashboardLimit} account, inclusi quelli di prova.</p>}
         <div className="admin-user-list">
-          {dashboard.users.map((appUser) => (
-            <details className="admin-user-item" key={appUser.id}>
-              <summary>
+          {!users.length && <p className="admin-empty">Nessun iscritto corrispondente.</p>}
+          {users.map((appUser) => (
+            <details className="admin-user-item" key={appUser.id} open={selectedId === appUser.id}>
+              <summary id={"member-" + appUser.id} onClick={event => {
+                event.preventDefault();
+                setSelectedId(selectedId === appUser.id ? null : appUser.id);
+              }}>
                 <span className="admin-user-avatar" aria-hidden="true">{userInitials(appUser.displayName)}</span>
                 <span className="admin-user-identity">
                   <strong>{appUser.displayName}</strong>
                   <small>
-                    {appUser.email} · {[appUser.municipalityName, appUser.provinceCode].filter(Boolean).join(" · ") || "Zona non indicata"}
+                    {[appUser.municipalityName, appUser.provinceCode].filter(Boolean).join(" · ") || "Zona non indicata"}
                   </small>
                 </span>
-                <span className={`admin-status ${appUser.status}`}>{statusLabels[appUser.status]}</span>
+                <span className={`admin-status ${appUser.status === "disabled" ? "disabled" : !appUser.emailVerifiedAt || !appUser.profileCompletedAt ? "requested" : "active"}`}>
+                  {appUser.status === "disabled" ? "Disabilitato" : !appUser.emailVerifiedAt ? "Email da verificare" : !appUser.profileCompletedAt ? "Da completare" : "Attivo"}
+                </span>
                 <span className="admin-user-chevron" aria-hidden="true">⌄</span>
               </summary>
               <div className="admin-user-details">
                 <dl>
-                  <div><dt>Zona</dt><dd>{[appUser.municipalityName, appUser.provinceCode].filter(Boolean).join(" · ") || "Non indicata"}</dd></div>
+                  <div><dt>Email</dt><dd>{appUser.email}</dd></div>
                   <div><dt>Profilo</dt><dd>{appUser.profileCompletedAt ? "Completo" : "Incompleto"}</dd></div>
-                  <div><dt>Email</dt><dd>{appUser.emailVerifiedAt ? "Confermata" : "Non confermata"}</dd></div>
+                  <div><dt>Verifica email</dt><dd>{appUser.emailVerifiedAt ? "Confermata" : "Non confermata"}</dd></div>
                   <div><dt>Registrazione</dt><dd>{formatDate(appUser.createdAt)}</dd></div>
-                  <div><dt>Account di test</dt><dd>{yesNo(appUser.isTest)}</dd></div>
-                  <div><dt>Disattivato il</dt><dd>{formatDate(appUser.disabledAt)}</dd></div>
+                  {appUser.disabledAt && <div><dt>Disattivato il</dt><dd>{formatDate(appUser.disabledAt)}</dd></div>}
                 </dl>
                 {appUser.id !== user?.id && (
                   <div className="admin-user-actions">
@@ -358,15 +345,23 @@ export function AdminPage() {
             </details>
           ))}
         </div>
-      </details>
-
-      <details className="admin-section" open>
-        <summary>Uscite <span>{dashboard.trips.length}</span></summary>
+      </>}
+      {panel === "trips" && <>
+        <div className="admin-tools">
+          <h2 id="admin-results-title">Uscite <span>{trips.length}</span></h2>
+          <select aria-label="Filtra uscite" value={tripFilter} onChange={e => setTripFilter(e.target.value)}>
+            <option value="all">Tutte le uscite</option>
+            <option value="active">Attive</option>
+            <option value="overdue">Da chiudere</option>
+            <option value="hidden">Oscurate</option>
+          </select>
+        </div>
         <div className="admin-list">
-          {dashboard.trips.map((trip) => (
+          {!trips.length && <p className="admin-empty">Nessuna uscita in questa sezione.</p>}
+          {trips.map((trip) => (
             <article className="admin-card" key={trip.id}>
               <div className="admin-card-title">
-                <div><Link to={`/uscite/${trip.id}`}><strong>{trip.title}</strong></Link><small>{trip.organizerName} · {trip.techniqueName}</small></div>
+                <div><Link to={`/uscite/${trip.id}`}><strong>{trip.title}</strong></Link><small>{memberLink(trip.organizerUserId, trip.organizerName)} · {trip.techniqueName}</small></div>
                 <span className={`admin-status ${trip.hiddenByAdminAt ? "hidden" : trip.status}`}>
                   {trip.hiddenByAdminAt ? "Oscurata" : statusLabels[trip.status] ?? trip.status}
                 </span>
@@ -405,28 +400,35 @@ export function AdminPage() {
             </article>
           ))}
         </div>
-      </details>
-
-      <details className="admin-section">
-        <summary>Partecipazioni <span>{dashboard.participations.length}</span></summary>
+      </>}
+      {panel === "requests" && <>
+        <div className="admin-tools">
+          <h2 id="admin-results-title">Richieste <span>{requests.length}</span></h2>
+          <select aria-label="Filtra richieste" value={requestsOnly ? "waiting" : "all"} onChange={e => setRequestsOnly(e.target.value === "waiting")}>
+            <option value="all">Tutte le richieste</option>
+            <option value="waiting">In attesa</option>
+          </select>
+        </div>
         <div className="admin-list compact">
-          {dashboard.participations.length === 0 && <p className="admin-empty">Nessuna partecipazione.</p>}
-          {dashboard.participations.map((participation) => (
+          {!requests.length && <p className="admin-empty">Nessuna richiesta in questa sezione.</p>}
+          {requests.map((participation) => (
             <article className="admin-card" key={participation.id}>
-              <div className="admin-card-title"><div><strong>{participation.userName}</strong><small>{participation.tripTitle}</small></div><span className={`admin-status ${participation.status}`}>{statusLabels[participation.status] ?? participation.status}</span></div>
+              <div className="admin-card-title"><div>{memberLink(participation.userId, participation.userName)}<small>{participation.tripTitle}</small></div><span className={`admin-status ${participation.status}`}>{statusLabels[participation.status] ?? participation.status}</span></div>
               <small>Richiesta il {formatDate(participation.requestedAt)}</small>
             </article>
           ))}
         </div>
-      </details>
-
-      <details className="admin-section">
-        <summary>Feedback privati <span>{dashboard.feedback.length}</span></summary>
+      </>}
+      {panel === "feedback" && <>
+        <div className="admin-tools">
+          <h2 id="admin-results-title">Feedback privati <span>{dashboard.feedback.length}</span></h2>
+          <span>{metrics.realTrips} uscite validate</span>
+        </div>
         <div className="admin-list compact">
           {dashboard.feedback.length === 0 && <p className="admin-empty">Nessun feedback raccolto.</p>}
           {dashboard.feedback.map((feedback) => (
             <article className="admin-card" key={feedback.id}>
-              <div className="admin-card-title"><div><strong>{feedback.authorName}</strong><small>{feedback.tripTitle}</small></div><span className="admin-rating">{feedback.rating}/5 ★</span></div>
+              <div className="admin-card-title"><div>{memberLink(feedback.authorUserId, feedback.authorName)}<small>{feedback.tripTitle}</small></div><span className="admin-rating">{feedback.rating}/5 ★</span></div>
               <dl>
                 <div><dt>Svolta</dt><dd>{yesNo(feedback.tripHappened)}</dd></div>
                 <div><dt>Nuovo pescatore</dt><dd>{yesNo(feedback.metNewFisher)}</dd></div>
@@ -436,7 +438,8 @@ export function AdminPage() {
             </article>
           ))}
         </div>
-      </details>
+      </>}
+      </section>
 
       <details className="admin-section">
         <summary>Registro moderazione <span>{dashboard.actions.length}</span></summary>
@@ -445,12 +448,30 @@ export function AdminPage() {
           {dashboard.actions.map((action) => (
             <article className="admin-card" key={action.id}>
               <strong>{actionLabels[action.actionType] ?? action.actionType}</strong>
-              <small>{action.actorName} · {formatDate(action.createdAt)}</small>
-              <p>{action.targetUserName ?? action.targetTripTitle ?? "Elemento non più disponibile"}</p>
+              <small>{memberLink(action.actorUserId, action.actorName)} · {formatDate(action.createdAt)}</small>
+              <p>{action.targetUserId && action.targetUserName ? memberLink(action.targetUserId, action.targetUserName) : action.targetUserName ?? action.targetTripTitle ?? "Elemento non più disponibile"}</p>
               <p className="admin-comment">Motivo: {action.reason}</p>
             </article>
           ))}
         </div>
+      </details>
+
+      <details className="admin-section">
+        <summary>Strumenti avanzati</summary>
+      <section className="admin-danger-zone" aria-labelledby="admin-reset-title">
+        <div>
+          <div className="eyebrow">Strumenti di test · solo Admin</div>
+          <h2 id="admin-reset-title">Azzera i dati operativi</h2>
+          <p>
+            Elimina uscite, richieste, partecipazioni, dettagli privati, feedback,
+            notifiche, eventi, email in coda e registro moderazione.
+            Account, profili, preferenze, consensi e ruoli restano invariati.
+          </p>
+        </div>
+        <button className="button button-danger" type="button" onClick={startReset}>
+          Elimina tutti i dati operativi
+        </button>
+      </section>
       </details>
 
       {pendingAction && (

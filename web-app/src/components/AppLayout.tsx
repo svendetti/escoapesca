@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { Brand } from "./Brand";
 import { useAuth } from "../contexts/AuthContext";
 import { loadUnreadNotificationCount } from "../lib/notifications";
+import { syncAppBadge } from "../lib/appBadge";
 import { APP_RELEASE_LABEL } from "../lib/release";
 import { signOutLocally } from "../lib/signOut";
 import { readableError } from "../lib/errors";
@@ -66,30 +67,39 @@ export function AppLayout() {
   }, [showNavigation]);
 
   useEffect(() => {
+    if (loading) return;
     if (!user || accountStatus !== "active") {
       setUnreadNotifications(0);
+      if (!user || accountStatus === "disabled") void syncAppBadge(0);
       return;
     }
 
     setUnreadNotifications(0);
     let active = true;
+    let revision = 0;
     const refresh = () => {
+      const request = ++revision;
       void loadUnreadNotificationCount()
         .then((count) => {
-          if (active) setUnreadNotifications(count);
+          if (!active || request !== revision) return;
+          setUnreadNotifications(count);
+          void syncAppBadge(count);
         })
-        .catch(() => {
-          if (active) setUnreadNotifications(0);
-        });
+        .catch(() => undefined); // Keep the last known count when offline.
     };
 
+    const resume = () => { if (!document.hidden) refresh(); };
     refresh();
     window.addEventListener("escoapesca:notifications-updated", refresh);
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", resume);
     return () => {
       active = false;
       window.removeEventListener("escoapesca:notifications-updated", refresh);
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", resume);
     };
-  }, [user?.id, accountStatus]);
+  }, [user?.id, accountStatus, loading]);
 
   async function signOut() {
     if (signingOut) return;

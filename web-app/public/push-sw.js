@@ -1,3 +1,6 @@
+self.addEventListener("install", (event) => event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = {}; }
@@ -5,7 +8,7 @@ self.addEventListener("push", (event) => {
   const options = {
     body: data.body || "Hai un nuovo aggiornamento.",
     icon: "/icon-192.png",
-    badge: "/logo-escoapesca.svg",
+    badge: "/notification-badge.png",
     tag: data.tag || "escoapesca-update",
     renotify: true,
     silent: false,
@@ -14,7 +17,10 @@ self.addEventListener("push", (event) => {
   };
   event.waitUntil(Promise.all([
     self.registration.showNotification(title, options),
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clients) => {
+      // Push payloads contain no account totals. Signal new activity until
+      // a signed-in window synchronizes the authoritative unread count.
+      try { await self.navigator.setAppBadge?.(); } catch { /* Optional OS support. */ }
       clients.forEach((client) => client.postMessage({ type: "escoapesca:push-received" }));
     }),
   ]));
@@ -22,7 +28,8 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = new URL(event.notification.data?.url || "/notifiche", self.location.origin).href;
+  const target = new URL(event.notification.data?.url || "/notifiche", self.location.origin);
+  const targetUrl = target.origin === self.location.origin ? target.href : self.location.origin + "/notifiche";
   event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clients) => {
     for (const client of clients) {
       if ("focus" in client) {

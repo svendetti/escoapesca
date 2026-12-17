@@ -337,7 +337,7 @@ export function TripDiscoveryPage() {
           </button>
         ))}
       </div>
-      <div className="quick-picks" role="group" aria-label="Filtri rapidi">
+      <div className="quick-picks discovery-picks" role="group" aria-label="Filtri rapidi">
         {quickDays().map((day) => {
           const active = applied.date === day.date && Boolean(applied.weekend) === day.weekend;
           return (

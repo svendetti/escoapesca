@@ -11,6 +11,10 @@ for (const name of ["logo-escoapesca.svg", "web-app/src/assets/logo-escoapesca.s
   await writeFile(file(name), mark);
 }
 await copyFile(file("assets/favicon.svg"), file(app + "favicon.svg"));
+// Android uses the alpha channel of the small notification icon.
+const badge = (await readFile(file("assets/favicon.svg"), "utf8"))
+  .replace(/<rect[^>]*\/>/, "").replace(/fill="#[0-9a-f]{6}"/gi, 'fill="#ffffff"');
+await sharp(Buffer.from(badge), { density: 216 }).resize(96).png().toFile(file(app + "notification-badge.png"));
 
 // Assemble the horizontal logo from the two editable SVGs, keeping the lettering font-free.
 const wordmark = await readFile(file("assets/wordmark.svg"), "utf8");
