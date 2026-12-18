@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, type ChangeEvent, type FormEvent } from "reac
 import { CoastalZoneCombobox } from "./CoastalZoneCombobox";
 import { FormError } from "./FormError";
 import { Notice } from "./Notice";
+import { TechniquePicker } from "./TechniquePicker";
 import { LAZIO_PROVINCES } from "../types/domain";
 import type { CatalogItem, FieldErrors, TripValues } from "../types/domain";
 import {
@@ -12,9 +13,6 @@ import {
 } from "../lib/lazioCoastalZones";
 import { automaticTripTitle, zoneFieldLabel } from "../lib/tripExperience";
 
-const pictures: Record<string,string> = {
-  surfcasting:"surfcasting-mare-spiaggia", spinning:"spinning-acqua-dolce-lago", "fly-fishing":"mosca-acqua-dolce-fiume",
-};
 type TripFormProps = {
   favorites?: number[];
   values: TripValues;
@@ -116,8 +114,6 @@ export function TripForm({
     });
   }
 
-  const quickTechniques = [...techniques].filter(t=>pictures[t.slug] || favorites?.includes(t.id))
-    .sort((a,b)=>Number(favorites?.includes(b.id))-Number(favorites?.includes(a.id))).slice(0,3);
   const provinceOptions = values.waterType === "sea" ? LAZIO_COASTAL_PROVINCES : LAZIO_PROVINCES;
   const proposedTitle = values.title || titleFor(values);
 
@@ -125,13 +121,8 @@ export function TripForm({
     <form ref={formRef} className="profile-form trip-create-form" onSubmit={(event) => { pendingInvalidFocus.current = true; onSubmit(event); }} noValidate>
       <fieldset>
         <legend>Che uscita proponi</legend>
-        {favorites && <div className="picture-choices">
-          {quickTechniques.map(item=><button type="button" key={item.id} aria-pressed={values.techniqueId===item.id}
-            onClick={()=>change({...values,techniqueId:item.id})}>
-            <img src={"/images/notturna/"+(pictures[item.slug] ?? "acqua-generica")+"-480.webp"} alt=""/>
-            <span>{item.label}</span>
-          </button>)}
-        </div>}
+        <TechniquePicker techniques={techniques} favorites={favorites} selected={values.techniqueId}
+          onSelect={techniqueId => change({ ...values, techniqueId })} />
         <div className="form-grid">
           <label>
             Tecnica

@@ -145,7 +145,6 @@ legend { font-size: 1.2rem; }
 .notturna-trip-card { padding: 0; overflow: hidden; background: var(--night-surface); border-radius: var(--night-radius); }
 .trip-cover { position: relative; overflow: hidden; background: var(--night-surface-raised); }
 .trip-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-.cover-caption { position: absolute; bottom: 8px; right: 10px; background: #06121ce6; color: #f4f7fa; padding: 4px 7px; font-size: .6rem; border-radius: 5px; }
 .trip-cover:not([data-cover="acqua-generica"]) img { aspect-ratio: 3 / 2; object-fit: contain; }
 .trip-card-body { padding: 18px; }
 .trip-card-heading { align-items: center; gap: 8px; }
@@ -318,7 +317,6 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--da
 .trip-card-footer a::after { content: ""; position: absolute; inset: 0; }
 .trip-card-footer a { position: static; transform: none !important; }
 .trip-cover:is([data-cover="mare"], [data-cover="acqua-dolce"]) img { object-fit: cover; aspect-ratio: 2.45; }
-.cover-caption { font-size: .67rem; }
 .discovery-privacy { font-size: .82rem; }
 .discovery-card h2 { overflow-wrap: anywhere; }
 @media (max-width: 699px) {
@@ -438,7 +436,7 @@ form, .form-grid, .trip-schedule-grid, .zone-combobox { min-inline-size: 0; }
   .trip-time-fields { grid-template-columns: 1fr; }
   .optional-details { padding: .8rem; }
   .optional-details summary span { margin-top: .2rem; }
-  .trip-create-form :is(.picture-choices, .quick-picks) { margin-bottom: 0; }
+  .trip-create-form .quick-picks { margin-bottom: 0; }
   .trip-create-form .quick-picks { display: grid; grid-template-columns: 1fr 1.15fr 1.65fr; }
   .trip-create-form .quick-picks + .quick-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trip-create-form .quick-picks button { min-width: 0; padding: 6px; height: 100%; }
