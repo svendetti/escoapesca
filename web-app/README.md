@@ -1,25 +1,30 @@
 # EscoAPesca Beta web app
 
-Applicazione della Beta Lazio: SPA React Router e pagina pubblica server `/u/:tripId`, ospitate tramite vinext/Cloudflare Sites. Il sito pubblico nella root resta indipendente.
+La Beta Lazio comprende una SPA React Router e una pagina pubblica server `/u/:tripId`, ospitate tramite vinext/Cloudflare Sites. Il sito pubblico nella root resta indipendente.
 
-La Home personalizzata è in `/attivita`. Il [collaudo del 16 dicembre](../docs/COLLAUDO_2026-12-16.md) descrive i flussi e le verifiche di chat, calendario, meteo, ricerca e avvisi. Prima di pubblicare serve la migrazione `20261216092022_community_tools.sql`. Aggiornare anche il worker push che gestisce `trip_match`.
+Le funzioni disponibili e il commit distribuito sono descritti nello [stato della Beta](../docs/README.md). La versione mostrata nel menu proviene da `package.json` e dal commit incluso nella build tramite `vite.config.ts`.
+
+## Tecniche e copertine
+
+[TripForm](src/components/TripForm.tsx) usa lo stesso [TechniquePicker](src/components/TechniquePicker.tsx) per creazione e modifica. Il catalogo fornisce ID, slug e nome. Il carosello e il menu aggiornano lo stesso campo `techniqueId`. In creazione le preferite precedono il resto del catalogo. Con una bozza o una modifica il componente porta in vista la scelta salvata.
+
+Le miniature WebP sono in [public/images/notturna](public/images/notturna). Per aggiungere una tecnica, verificare il catalogo, associare lo slug al file nel selettore e aggiornare [il test](src/components/TechniquePicker.test.tsx). Le voci senza una foto dedicata usano l’immagine neutra di «Altro». [TripCover](src/components/TripCover.tsx) sceglie separatamente la copertina dell’uscita dai campi strutturati e la mostra senza didascalia.
 
 ## Configurazione locale
 
-Per il collaudo isolato senza usare configurazioni di produzione seguire prima [tools/functional-test/README.md](../tools/functional-test/README.md), quindi `python tools/functional-test/serve.py` dalla root. Il server vinext usa la porta 3000. Questo percorso sovrascrive nell'ambiente del processo le due variabili pubbliche con quelle locali; non modifica `.env.local`.
-
-1. Crea un progetto Supabase dedicato a EscoAPesca.
-2. Applica in ordine le migrazioni e il seed descritti in `../database/OPERATIONS.md`.
-3. Copia `.env.example` in `.env.local`.
-4. Inserisci Project URL e publishable key. Non usare mai la `service_role` nel browser.
-5. In Supabase Auth configura Site URL e Redirect URLs per l'origine locale e quella di produzione.
+Dalla radice del repository installare prima le dipendenze con Node.js 22.13 o successivo.
 
 ```powershell
-npm.cmd ci
-npm.cmd run dev
+npm.cmd --prefix web-app ci
 ```
 
+Per le prove con Docker seguire la [guida al collaudo locale](../tools/functional-test/README.md). Dopo aver preparato il backend, eseguire `python tools/functional-test/serve.py` dalla radice. Il server usa la porta 3000 e imposta le variabili pubbliche nel processo senza cambiare `.env.local`.
+
+Per usare un progetto di sviluppo separato, preparare il database e le funzioni secondo le [istruzioni Supabase](../database/OPERATIONS.md). In `web-app/`, copiare `.env.example` in `.env.local` e compilare URL e chiave pubblicabile. Verificare che gli URL di reindirizzamento Auth corrispondano all’origine scelta. Avviare con `npm.cmd run dev` e usare la porta riportata da vinext. Non esporre credenziali server nel browser.
+
 ## Verifica
+
+Dalla directory `web-app/` eseguire i test del client e la build.
 
 ```powershell
 npm.cmd test
@@ -38,7 +43,7 @@ Per lo smoke test locale della build con configurazione runtime esplicita:
 node --env-file=.env.local scripts/start.mjs start --port 3001
 ```
 
-Controlli aggiuntivi dalla root:
+Dalla radice del repository eseguire anche i controlli del database e dei worker.
 
 ```powershell
 python tools/validate_database_schema.py
@@ -63,12 +68,11 @@ temporanea da rivalutare all'aggiornamento di vinext; il test Node incluso in
 
 ## Navigazione e gestione uscite
 
-Sotto 900px gli account attivi usano quattro destinazioni in basso, Esplora,
-Uscite, Avvisi e Profilo. Proponi resta nell’intestazione. Il menu account contiene
-anche Attività, uscita dall’account e amministrazione per chi ha il ruolo.
-La ricerca offre filtri rapidi per tipo di acqua e conserva la selezione nella scheda
-del browser, separata per account. Il controllo su telefono fisico con tastiera
-virtuale rimane da eseguire.
+Su mobile la barra inferiore contiene Home (`/attivita`), Esplora (`/trova-uscita`), Uscite (`/mie-uscite`), Avvisi (`/notifiche`) e Profilo (`/profilo`). Proponi resta nell’intestazione. Il menu account contiene anche La mia attività, l’uscita dall’account e Amministrazione per chi ha il ruolo.
+
+Esplora aggiorna le schede ogni 15 secondi mentre la pagina è visibile. I filtri rapidi lavorano sui primi 50 risultati restituiti dal database. La crescita di un gruppo porta temporaneamente in alto la scheda, nel rispetto dei filtri. L’ordinamento predefinito privilegia gli iscritti e poi le stelle condivise. Restano disponibili data, stelle e, con un profilo, affinità.
+
+La conferma dell’uscita e l’apertura delle iscrizioni sono indipendenti. L’organizzatore può gestire i posti, chiudere o riaprire le iscrizioni dal pannello «Il tuo gruppo». Per i vincoli vedere la [guida al database](../database/OPERATIONS.md).
 
 Il dettaglio mantiene riepilogo, richieste, conferma, gruppo e punto d'incontro.
 Ricerca utenti e condivisione sono nella route `/uscite/:tripId/inviti`, protetta

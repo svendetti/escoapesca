@@ -1,5 +1,7 @@
 # Consolidamento EscoAPesca — 15 novembre 2026
 
+> **Archivio.** Questa verifica descrive la versione disponibile alla data del documento. Per le funzioni attuali e le procedure di rilascio consultare lo [stato della Beta](README.md).
+
 ## Stato del prodotto
 
 **Collegamenti interni corretti:** richieste in attesa/accettate e avvisi prima
@@ -16,7 +18,7 @@ Nuovi test per navigazione, badge, menu e filtro proprietario: 117 frontend più
 **Collaudo assistito successivo del 16 novembre:** gli screenshot dell'utente
 confermano home autenticata, discovery dell'uscita manuale EP-E963E4481A,
 invio richiesta, notifica interna e richiesta ricevuta dall'organizzatore.
-Accettazione e conferma UI non sono ancora documentate. Il [rapporto aggiornato](FUNCTIONAL_QA_2026-11-16.md)
+Accettazione e conferma UI non sono ancora documentate. Il [rapporto del 16 novembre](FUNCTIONAL_QA_2026-11-16.md)
 separa queste evidenze dai precedenti test API e descrive la compattazione del
 dettaglio richiesta dall'utente, ancora da confrontare visivamente dopo il reload.
 

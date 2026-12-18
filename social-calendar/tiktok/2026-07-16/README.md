@@ -1,5 +1,7 @@
 # TikTok — 16 luglio 2026
 
+> **Campagna archiviata.** Per nuove pubblicazioni usare i [testi aggiornati](../../../social-launch-kit/copy-lancio-beta-lazio.md) e la registrazione diretta. Verificare anche la call to action impressa nei materiali del 2026.
+
 File video: `01-tiktok-escoapesca-beta-lazio-1080x1920.mp4`  
 Formato: 1080×1920, 9:16.  
 Cover opzionale: `01-tiktok-escoapesca-beta-lazio-1080x1920.png`.

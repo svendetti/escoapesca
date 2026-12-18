@@ -1,6 +1,6 @@
-# Esecuzione database Beta v0.1
+# Operazioni database · Beta Lazio
 
-Lo schema gira su Supabase PostgreSQL 17. Lo STEP 3 usa Supabase Auth per l’identità e Supabase Storage per le foto profilo private; nessuna password viene salvata nelle tabelle applicative.
+Lo schema usa PostgreSQL 17 su Supabase, Auth per l’identità e Storage per le foto profilo private. La [versione corrente](../docs/README.md) usa lo schema introdotto con la 0.1.10. La 0.1.11 aggiorna il client senza modificare il catalogo o il database.
 
 ## Requisiti
 
@@ -27,7 +27,7 @@ Non inserire mai la `service_role` nella SPA. `app_users.id` coincide con `auth.
 
 ## Ordine di applicazione
 
-Bootstrap **solo di un ambiente Supabase nuovo e isolato**, dalla root del repository. Occorrono anche gli schemi/ruoli Supabase Auth/Storage e le estensioni usate dalle migrazioni (Vault, pg_cron, pg_net): PostgreSQL vuoto da solo non basta. `DATABASE_URL` deve riferirsi al database di collaudo, mai alla Beta attiva. Al 15 novembre 2026 sono presenti 48 migrazioni e 22 contratti SQL.
+Bootstrap **solo di un ambiente Supabase nuovo e isolato**, dalla root del repository. Occorrono anche gli schemi/ruoli Supabase Auth/Storage e le estensioni usate dalle migrazioni (Vault, pg_cron, pg_net): PostgreSQL vuoto da solo non basta. `DATABASE_URL` deve riferirsi al database di collaudo, mai alla Beta attiva. Al 18 dicembre 2026 il repository contiene 54 migrazioni e 25 contratti SQL. Per l’ambiente Docker seguire la [procedura isolata](../tools/functional-test/README.md).
 
 ```powershell
 if (!$env:DATABASE_URL) { throw 'Configura DATABASE_URL per il database isolato' }
@@ -45,9 +45,11 @@ Get-ChildItem -LiteralPath database/tests -Filter '*.sql' |
   }
 ```
 
-L'ordine lessicografico attuale è `001`–`033`, poi le migrazioni con timestamp da `20260829104956` fino a `20261115084645`. Non fermarsi a `012`: mancherebbero colonne, RPC e policy usate dall'app attuale. La storia remota usa timestamp anche per le prime migrazioni: non usare questo bootstrap per riallineare una produzione già migrata. La correzione degli apici in `009` ripara il sorgente di bootstrap, non richiede di riapplicarlo al database esistente. Il replay completo resta da collaudare in ambiente isolato.
+L’ordine lessicografico va da `001` a `033`, poi da `20260829104956` a [20261217135845_flexible_trip_registration.sql](migrations/20261217135845_flexible_trip_registration.sql). La sequenza serve per un nuovo ambiente isolato. Per un aggiornamento già avviato confrontare le migrazioni per contenuto e nome, perché la storia remota usa timestamp anche per i primi file. Non ripetere il bootstrap sulla Beta attiva.
 
-Il seed è rieseguibile perché usa `ON CONFLICT`. I contratti comprendono fixture e rollback: anche se transazionali, non sono una suite da eseguire sui dati reali. I job di delivery richiedono i secret descritti sotto; il bootstrap non configura i provider né dimostra il recapito.
+Le ultime sei migrazioni introducono in ordine gli strumenti della community, l’isolamento delle RPC, la ricollocazione di `pg_net`, i due passaggi del controllo password e la gestione separata delle iscrizioni. In un ambiente che serve utenti reali, coordinare la transizione Auth con il worker e il client come descritto sopra.
+
+Il seed è rieseguibile perché usa `ON CONFLICT`. Eseguire i contratti con fixture e rollback solo sui dati di collaudo. Il bootstrap non configura i provider di invio e non dimostra il recapito.
 
 ## Auth e sessione
 
@@ -55,16 +57,16 @@ La SPA usa la publishable key, che può essere esposta nel browser. Il JWT della
 
 Il trigger `auth_user_created` crea in un’unica transazione `app_users`, `fisher_profiles` e le due accettazioni legali. Prima di aprire le registrazioni devono quindi esistere una Privacy Policy e dei Termini attivi nel seed.
 
-In Supabase Auth configurare Site URL e Redirect URLs per:
+Verificare il Site URL e i redirect consentiti in Supabase Auth per ciascun ambiente.
 
-- l’origine locale, ad esempio `http://127.0.0.1:5173`;
-- il dominio applicativo di produzione;
-- `/profilo` per la conferma email;
-- `/aggiorna-password` per il recupero password.
+- Per il collaudo isolato, l’origine del client è `http://127.0.0.1:3000`.
+- Per la Beta pubblicata, l’origine è `https://app.escoapesca.it`.
+- Il [template di conferma](../docs/operations/supabase-beta-environment.md#conferma-email-resistente-al-prefetch) presenta il passaggio intermedio `/conferma-email`. La destinazione del profilo è `/profilo`.
+- Il recupero della password usa `/aggiorna-password`.
 
 ## Spot privato
 
-- `fishing_trips` contiene esclusivamente zona e dati pubblici.
+- I campi pubblici di `fishing_trips` includono la zona e, per le sole uscite libere, il ritrovo pubblico. La RPC `get_public_fishing_trip` esclude quest’ultimo per le uscite protette.
 - `trip_private_details` contiene punto d'incontro, coordinate e note private.
 - `public_fishing_trips` non legge la tabella privata.
 - RLS sblocca i dettagli all'organizzatore e ai partecipanti autorizzati dopo la conferma dell'uscita.
@@ -72,19 +74,15 @@ In Supabase Auth configurare Site URL e Redirect URLs per:
 
 `max_participants` comprende sempre l'organizzatore.
 
-## Richieste di partecipazione
+## Richieste, conferma e iscrizioni
 
-- `request_trip_participation` accetta richieste soltanto da utenti attivi con profilo completo, su uscite aperte e future organizzate da altri utenti.
-- `cancel_trip_participation` consente di annullare esclusivamente una propria richiesta ancora in stato `requested`.
-- Le scritture avvengono tramite RPC con controlli espliciti; la tabella espone in lettura soltanto le righe dell’utente autenticato.
-- Ogni cambio effettivo registra un evento senza dati privati dello spot, pronto per le notifiche successive.
-
-## Gestione e conferma delle partecipazioni
-
-- `list_trip_participation_requests` espone all’organizzatore soltanto nome, livello e stato delle richieste della propria uscita.
-- `decide_trip_participation` serializza le decisioni sulla singola uscita e impedisce di superare i posti disponibili.
-- `confirm_fishing_trip` richiede almeno un partecipante accettato, conferma gli accettati e rifiuta le richieste ancora pendenti.
-- Le transizioni registrano eventi applicativi; contatti e dettagli privati dello spot restano esclusi.
+- `search_fishing_trips` restituisce le uscite future visibili con stato `open` o `confirmed`, iscrizioni aperte, posti residui e nessun blocco reciproco con l’organizzatore. Il client richiede fino a 50 risultati. Le uscite proprie possono comparire.
+- `request_trip_participation` verifica anche che il richiedente sia attivo, abbia completato il profilo e non sia l’organizzatore. `cancel_trip_participation` ritira una propria richiesta ancora in stato `requested`.
+- `list_trip_participation_requests` e `decide_trip_participation` sono riservate all’organizzatore della specifica uscita. Le decisioni serializzate proteggono la capienza. Un partecipante accettato a uscita già confermata entra direttamente in stato `confirmed`.
+- `confirm_fishing_trip` richiede almeno un partecipante accettato. Conferma gli accettati e lascia invariate sia le richieste pendenti sia l’apertura delle iscrizioni.
+- `manage_trip_registration` consente all’organizzatore attivo di chiudere o riaprire le iscrizioni e modificare la capienza di un’uscita futura visibile, aperta o confermata. Il limite è 2–20 persone incluso l’organizzatore. Non si può scendere sotto i posti occupati. La migrazione ha mantenuto chiuse le iscrizioni delle uscite future già confermate al momento dell’aggiornamento.
+- `set_my_trip_history_hidden` cambia la visibilità nello storico personale senza eliminare l’uscita. Il feedback con stelle condivise passa da `submit_rated_trip_feedback`. Per la media pubblica contano i voti condivisi dai partecipanti per uscite svolte, completate e visibili, esclusi organizzatore e account di prova.
+- Gli eventi operativi non devono includere contatti o dettagli riservati dello spot.
 
 ## Metriche
 
@@ -109,13 +107,9 @@ Prima di abilitare l’invio reale configurare i secret `EMAIL_PROVIDER`, `RESEN
 
 Il worker applica cinque tentativi massimi con backoff 2/4/8/16 minuti e recupera claim interrotti dopo 15 minuti. Un provider non configurato non preleva la coda.
 
-### Security gate P0.11
+### Verifiche di accesso
 
-Applicare database/migrations/031_security_gate_hardening.sql, quindi eseguire
-database/tests/019_security_gate_contract.sql. Il verbale, l’inventario delle
-RPC SECURITY DEFINER, gli avvisi Advisor motivati e il passaggio manuale per la
-protezione password compromesse sono in
-[SECURITY_GATE_P0_11.md](SECURITY_GATE_P0_11.md).
+Il [verbale P0.11](SECURITY_GATE_P0_11.md) documenta la verifica originaria. Oggi controllare anche [019](tests/019_security_gate_contract.sql), [023](tests/023_community_contract.sql), [024](tests/024_rpc_boundaries_contract.sql) e [025](tests/025_password_guard_contract.sql) nell’ambiente isolato. Il contratto 024 verifica 27 RPC, incluse le nuove operazioni della 0.1.10.
 
 ### Prompt feedback
 
@@ -127,14 +121,12 @@ La migration `032_admin_operational_reset.sql` espone la RPC distruttiva
 `admin_reset_operational_data`, protetta sia dal ruolo Admin verificato nel
 database sia dalla frase `ELIMINA USCITE`. Elimina esclusivamente dati operativi
 della Beta e conserva account, profili, preferenze, consensi, ruoli e cataloghi.
-Applicare la migration ed eseguire
-`database/tests/020_admin_operational_reset_contract.sql` prima della
-pubblicazione del relativo bottone Admin. Il test non esegue il reset.
+Il [contratto 020](tests/020_admin_operational_reset_contract.sql) verifica la protezione senza eseguire il reset. Non effettuare un reset per collaudare un rilascio.
 
-I controlli statici non sostituiscono i test SQL. Nella revisione del 14 novembre 2026 manca `psql`; Docker CLI è presente ma il daemon non è attivo. I 22 contratti devono essere collaudati dopo un replay completo su un ambiente isolato. Il verbale storico P0.11 e la presenza delle migrazioni remote non sostituiscono questa verifica.
+I controlli statici non sostituiscono il ciclo SQL e Auth/API su dati sintetici. I risultati registrati il 17 dicembre sono riepilogati nella [cronologia della Beta](../docs/README.md).
 
-## Funzioni della community del 16 dicembre 2026
+## Funzioni della community
 
-Distribuire il worker `process-push-outbox` con il supporto di `trip_match` prima di abilitare la nuova UI. Applicare `migrations/20261216092022_community_tools.sql` dopo le precedenti migrazioni. Lasciare lo schema `community` fuori dagli schemi esposti da PostgREST. Il solo punto d’ingresso client è `public.community_action` per utenti autenticati. La migrazione aggiorna anche `search_fishing_trips` per escludere gli organizzatori bloccati nelle due direzioni.
+La [migrazione community](migrations/20261216092022_community_tools.sql) introduce chat, blocchi, segnalazioni e avvisi. Il worker `process-push-outbox` deve conoscere `trip_match`. Lasciare lo schema `community` fuori dagli schemi esposti da PostgREST. Per le operazioni della community il client autenticato usa `public.community_action`. La ricerca esclude le relazioni bloccate nelle due direzioni.
 
 Controllare `tests/023_community_contract.sql` e la presenza in `cron.job` del job attivo `community-retention` alle 03:17 nel fuso di pg_cron. In collaudo isolato i job possono essere disabilitati. La tabella privata degli avvisi conserva l’ultimo invio anche durante la disattivazione. La routine di reset delle uscite elimina in cascata i relativi messaggi e segnalazioni. I blocchi e le preferenze sono legati all’account.

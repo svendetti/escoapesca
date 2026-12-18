@@ -1,62 +1,45 @@
 # EscoAPesca — checklist di deploy
 
-## Stato del deploy
+Per la versione distribuita, i commit e le prove vedere lo [stato della Beta](docs/README.md). Il sito statico, il client e il backend hanno pubblicazioni distinte.
 
-Verifica GitHub del 15 novembre 2026: Pages usa ancora `main`, root `/`, modalità legacy; il push autorizzato attiva automaticamente quella pubblicazione. Non sono stati cambiati DNS, impostazioni Pages, infrastruttura Supabase o servizi Sites. Nessun webhook GitHub era configurato al controllo. La nuova CI `Verify application` controlla test/build, senza step di deploy. Le migrazioni `20261115083444` e `20261115084645` sono state verificate solo nell'ambiente locale e non applicate a produzione.
+| Componente | Pubblicazione | Verifica |
+| --- | --- | --- |
+| [Landing](https://www.escoapesca.it/) | GitHub Pages dalla radice di `main`, dominio in [CNAME](CNAME). Un push anche solo documentale può ricostruire Pages. | Controllare il workflow Pages, HTTPS, collegamenti principali, privacy, termini e anteprima social. |
+| [App](https://app.escoapesca.it/) | OpenAI Sites con vinext e Cloudflare. Pubblicare il pacchetto della build verificata, con worker e asset dello stesso commit. | Verificare versione e commit, schermata di accesso, risorse con hash e una scheda pubblica valida. |
+| Database e funzioni | Progetto Supabase dedicato. Confrontare lo storico remoto con le [migrazioni](database/migrations) e valutare solo le differenze necessarie. | Seguire [OPERATIONS](database/OPERATIONS.md) e i contratti in Docker. Verificare dipendenze, privilegi e code interessate. |
 
-Questo documento conserva anche note storiche. Per stato verificato, modifiche locali ancora da rilasciare e limiti di collaudo leggere [il rapporto del 14 novembre 2026](docs/PROJECT_REVIEW_2026-11-14.md). Non è stato eseguito alcun nuovo deploy durante quella revisione.
+### Prima di un rilascio del client
 
-- [x] Pubblicazione su GitHub Pages dalla branch `main`, cartella root.
-- [x] Dominio personalizzato `www.escoapesca.it` configurato tramite `CNAME`.
-- [x] Landing collegata a registrazione, accesso, ricerca e creazione uscita su `app.escoapesca.it`.
-- [x] Contatti reali, consenso obbligatorio, Termini e informativa privacy collegati.
-- [x] UTM inoltrate ai principali punti di ingresso dell’app.
-- [ ] Revisione legale finale dell'informativa rispetto al trattamento effettivo.
-- [ ] Configurazione analytics e conversioni, se necessarie, con gestione del consenso.
-- [ ] Immagine Open Graph raster 1200×630.
-- [x] Test del percorso pubblico landing → registrazione/accesso e dei collegamenti principali.
+1. Controllare il diff e tenere separati i materiali locali. Allineare la versione in `web-app/package.json` e la voce radice in `web-app/package-lock.json`. La CI [Verify application](.github/workflows/verify.yml) verifica il progetto su Linux e gli asset statici su Windows.
+2. Eseguire i [test del client](web-app/README.md) e le verifiche di regressione pertinenti. Se cambiano schema, permessi, Auth o worker provare il [ciclo isolato](tools/functional-test/README.md). La CI ordinaria non riproduce da sola il ciclo Supabase completo.
+3. Preparare il commit, verificare che corrisponda ai sorgenti voluti e costruire da un checkout pulito. Per verificare la build di rilascio dalla cartella `web-app/` usare `npm.cmd ci` e `npm.cmd run build:release`.
+4. Configurare `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e i redirect Auth per l’ambiente corretto. Escludere file locali, URL di collaudo e credenziali private dal pacchetto. Il runtime serve la SPA e la pagina server `/u/:tripId`. Un semplice caricamento dei file statici non copre questa seconda funzione.
+5. Con il flusso Sites del progetto esistente, salvare una versione dal commit verificato e distribuire il relativo archivio. Conservare il dominio e la visibilità del sito. Una modifica alla sola documentazione non richiede una nuova build dell’app.
+6. Registrare nello [stato della Beta](docs/README.md) versione applicativa, commit effettivamente distribuito, versione Sites, controlli superati e limiti. Se un aggiornamento del client fallisce, valutare il ripristino della versione Sites precedente dopo la verifica della compatibilità del backend.
 
-## Confini della baseline
+### Verifiche sulla pubblicazione
 
-Il deploy pubblico comprende landing, privacy e termini su GitHub Pages. `web-app/` contiene autenticazione, profilo, uscite, richieste/conferma, dettagli privati, dashboard, feedback, amministrazione, inviti e notifiche. La presenza delle funzioni e lo stato storico di pubblicazione non attestano che tutte siano verificate in produzione.
+- [x] [Landing](index.html) con pulsanti per accesso, registrazione, esplorazione e creazione. I parametri UTM sono definiti sui collegamenti di uscita. Non dedurre da questo l’attribuzione delle registrazioni.
+- [x] Immagine [Open Graph JPEG 1200 × 630](assets/escoapesca-share-v1.jpg) referenziata dalla landing. Al cambio di immagine usare un URL versionato. Verificare a parte l’anteprima di una singola uscita generata dalla [pagina server](web-app/app/u/%5BtripId%5D/page.tsx).
+- [x] Font e icone locali. Confrontare CSS e JavaScript pubblicati con la build. Per il selettore della 0.1.11 controllare le 13 miniature, comprese le nove nuove immagini WebP.
+- [ ] Ripetere le prove su telefoni fisici per installazione, notifiche push, badge e riapertura di una PWA già installata.
+- [ ] Completare la revisione professionale dell’informativa prima delle campagne e valutare gli eventuali strumenti di misurazione.
 
-La landing va mantenuta separata dalla futura applicazione Beta: non deve diventare il contenitore della logica autenticata né dei dati privati degli spot.
+### Cache, dominio e intestazioni
 
-La SPA usa un adattatore vinext per il runtime Sites, con una pagina server dedicata ai link pubblici. Le variabili `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` e gli URL Auth vanno verificati nell'ambiente di destinazione prima del rilascio.
+Controllare le risposte HTTP effettive su entrambi i domini. Verificare compressione, aggiornamento dell’HTML e delle risorse non versionate come il service worker. Riservare la cache immutabile ai file il cui URL cambia insieme al contenuto. Controllare inoltre canonical, [sitemap](sitemap.xml), indicizzazione, LCP, INP e CLS.
 
-### Record DNS OVH attivi per la SPA
+L’hosting della landing e quello dell’app applicano configurazioni diverse. Verificare che le regole del client consentano le connessioni previste a Supabase e Open-Meteo. Nel repository non servono i token di verifica DNS. Per una riconfigurazione usare i valori correnti forniti dall’hosting e verificare la risoluzione di `www.escoapesca.it` e `app.escoapesca.it`.
 
-- `CNAME app -> custom-domains.chatgpt.site.`
-- `TXT _openai-site-verification.app -> openai-site-verification=jJmJGG04eWxD5wABZIMoD0M0OTNSQ6hpUfOR8Oux5hI`
-- `TXT _cf-custom-hostname.app -> 65f319ac-bb25-4f53-90de-50f34bb1a026`
+## Funzioni Supabase
 
-## Prestazioni
+Le funzioni in [supabase/functions](supabase/functions) gestiscono controllo password, cancellazione amministrativa di account disabilitati, email e push. Distribuire soltanto le funzioni interessate dalle modifiche, coordinando l’ordine con i relativi contratti SQL. Per la versione 0.1.11 non è stato necessario modificare questi servizi.
 
-- Attivare Brotli, con gzip come fallback.
-- Servire HTML con `Cache-Control: no-cache`.
-- Servire asset versionati con `Cache-Control: public, max-age=31536000, immutable`.
-- Usare HTTP/2 o HTTP/3 e una CDN europea.
-- Valutare il self-hosting di Three.js e dei font dopo il primo test pubblico.
-
-## Header consigliati
-
-```text
-Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
-Referrer-Policy: strict-origin-when-cross-origin
-X-Content-Type-Options: nosniff
-Permissions-Policy: camera=(), microphone=(), geolocation=()
-Strict-Transport-Security: max-age=31536000; includeSubDomains
-```
-
-## Verifica finale
-
-Eseguire PageSpeed Insights e Search Console sull’URL HTTPS definitivo. Controllare LCP, INP, CLS, indicizzazione, sitemap, canonical e anteprima social.
-
-## Email transazionali P0.8
+### Email transazionali
 
 Il delivery usa `app_events` e le notifiche in-app esistenti come sorgente. La tabella `email_outbox` mantiene uno stato separato e non contiene indirizzi email. Il worker `process-email-outbox` risolve l’indirizzo esclusivamente tramite Supabase Auth Admin, usa deep-link autenticati verso `app.escoapesca.it` e non riceve coordinate, punti precisi o note private.
 
-Configurazione richiesta nei secret della Edge Function:
+Configurare questi valori nei secret della funzione Edge.
 
 ```text
 EMAIL_PROVIDER=resend
@@ -65,11 +48,11 @@ EMAIL_FROM=EscoAPesca <mittente-verificato@example.com>
 APP_BASE_URL=https://app.escoapesca.it
 ```
 
-`RESEND_API_URL` è opzionale e usa come default `https://api.resend.com/emails`. Se provider, API key o mittente non sono configurati, il worker risponde con errore di configurazione prima di prelevare righe: le consegne restano `pending` e il flusso utente non viene coinvolto.
+`RESEND_API_URL` è opzionale e usa come default `https://api.resend.com/emails`. Se provider, API key o mittente non sono configurati, il worker risponde con errore di configurazione prima di prelevare righe. Le consegne restano `pending` e il flusso utente non viene coinvolto.
 
 Il job Cron `escoapesca-process-email-outbox` richiama il worker ogni minuto. URL progetto e chiave pubblicabile sono conservati in Supabase Vault con i nomi `escoapesca_project_url` e `escoapesca_publishable_key`; non devono essere inseriti in migration o file sorgente. Il provider riceve l’ID del delivery come `Idempotency-Key`, mentre il database impone l’unicità di evento, destinatario e canale.
 
-Verifiche operative:
+Per controllare la coda e le esecuzioni programmate, usare le seguenti interrogazioni in sola lettura.
 
 ```sql
 select status, count(*) from public.email_outbox group by status order by status;

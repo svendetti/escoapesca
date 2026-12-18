@@ -1,5 +1,7 @@
 # Instagram — 16 luglio 2026
 
+> **Campagna archiviata.** Per nuove pubblicazioni usare i [testi aggiornati](../../../social-launch-kit/copy-lancio-beta-lazio.md) e la registrazione diretta. Verificare anche la call to action impressa nei materiali del 2026.
+
 ## Reel prioritario
 
 File: `02-reel-escoapesca-beta-lazio-1080x1920.mp4`  

@@ -1,5 +1,7 @@
 # EscoAPesca: stato reale e interventi verificabili
 
+> **Archivio.** Questa verifica descrive la versione disponibile alla data del documento. Per le funzioni attuali e le procedure di rilascio consultare lo [stato della Beta](README.md).
+
 Aggiornamento successivo: [collaudo locale del 14–15 novembre](FUNCTIONAL_QA_2026-11-15.md), con replay da database nuovo, contratti SQL, ciclo API sintetico, correzione della RPC gruppo e audit npm ridotto a tre moderate. Il collaudo visivo rimane bloccato dal browser.
 
 Data: 14 novembre 2026. Baseline Git: `ba1afcb`, app `0.1.9`.

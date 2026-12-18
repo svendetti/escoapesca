@@ -1,5 +1,7 @@
 # EscoAPesca — Piano operativo completo v1.2
 
+> **Piano storico.** Per le decisioni operative correnti consultare lo [stato della Beta](docs/README.md). Le versioni, i dati di utilizzo e le priorità sotto si riferiscono alla data del piano. Il nome originale del file è rimasto v1.0 anche dopo la revisione del testo alla v1.2.
+
 **Ultimo aggiornamento:** 28 agosto 2026  
 **Stato:** Beta P0 operativa end-to-end; acquisizione controllata e validazione delle prime uscite reali  
 **Ambito iniziale:** Regione Lazio  

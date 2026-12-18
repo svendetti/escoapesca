@@ -1,29 +1,31 @@
 # EscoAPesca — landing pubblica e Beta
 
-## Stato del repository
+**[Beta Lazio 0.1.11](docs/README.md)** · 18 dicembre 2026 · [Sito](https://www.escoapesca.it/) · [App](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
 
-Il [collaudo locale di dicembre](docs/COLLAUDO_2026-12-15.md) copre la nuova pagina iniziale, i flussi principali e i controlli di sicurezza. Per il contesto storico e i limiti di rilascio vedi il [consolidamento di novembre](docs/RELEASE_STATUS_2026-11-15.md).
+EscoAPesca aiuta i pescatori maggiorenni del Lazio a trovare compagni, proporre uscite e decidere con chi condividere il punto di ritrovo. La Beta misura le uscite effettivamente svolte tra persone che prima non si conoscevano.
 
-Questo repository contiene la landing pubblica e l’applicazione web della Beta Lazio.
+In **Proponi** e **Modifica** si può scegliere la tecnica scorrendo le 13 schede fotografiche o usando il menu. In creazione le preferite vengono prima. Le copertine non hanno più la dicitura sovrapposta.
 
-- La landing statica resta pubblicata su `www.escoapesca.it` tramite GitHub Pages.
-- I materiali in `social-launch-kit` e `social-calendar` supportano l'acquisizione dei primi utenti.
-- `web-app/` contiene autenticazione, profilo pescatore, uscite con ricerca/richieste/conferma, dettagli privati, storico, feedback, notifiche, inviti e amministrazione. Non tutte queste funzioni sono collaudate dall'inizio alla fine.
-- L’app è collegata al progetto Supabase dedicato `EscoAPesca Beta` ed è pubblicata su `app.escoapesca.it`; la landing indirizza registrazione, accesso, ricerca e creazione verso l’app.
-- Le dipendenze locali in `.tools` servono esclusivamente alla generazione dei contenuti media e non fanno parte dello stack applicativo.
-- Il modello dati Supabase/PostgreSQL e l'ordine delle migrazioni sono documentati in `database/OPERATIONS.md`.
+## Orientamento
 
-La metrica primaria della Beta è il numero di uscite reali organizzate tra pescatori che non si conoscevano prima tramite EscoAPesca.
+| Per chi vuole | Documento |
+| --- | --- |
+| Conoscere le funzioni disponibili e i controlli eseguiti | [Stato della Beta e cronologia](docs/README.md) |
+| Avviare il client e capire le rotte | [Applicazione web](web-app/README.md) |
+| Riprodurre il collaudo con account sintetici | [Ambiente Docker](tools/functional-test/README.md) |
+| Configurare il database, le autorizzazioni e i processi schedulati | [Operazioni Supabase](database/OPERATIONS.md) |
+| Pubblicare sito e app | [Procedura di rilascio](DEPLOYMENT.md) |
+| Preparare una campagna | [Testi e materiali social](social-launch-kit/copy-lancio-beta-lazio.md) |
 
-Stato verificato, problemi, interventi e priorità: [rapporto tecnico del 14 novembre 2026](docs/PROJECT_REVIEW_2026-11-14.md). La documentazione storica di deploy non costituisce una verifica corrente di produzione. Per avviare l'app consultare [web-app/README.md](web-app/README.md).
+Il repository pubblico ospita la landing nella radice e il client in `web-app/`. Il backend usa il progetto dedicato Supabase EscoAPesca Beta. Gli strumenti locali in `.tools` servono alla preparazione dei contenuti multimediali.
 
 ## Interfaccia e prestazioni
 
-La pagina iniziale è statica e funziona senza JavaScript. Le due azioni principali portano direttamente alla ricerca o alla creazione di un’uscita. I collegamenti conservano i parametri UTM del sito. La spiegazione dello spot protetto usa elementi nativi apribili anche da tastiera.
+La pagina iniziale è statica e funziona senza JavaScript. Le due azioni principali portano direttamente alla ricerca o alla creazione di un’uscita. I collegamenti verso l’app includono parametri UTM fissi che distinguono i pulsanti della landing. La spiegazione dello spot protetto usa elementi nativi apribili anche da tastiera.
 
 Il sito e l’app usano il logo EscoAPesca, la palette Notturna e i caratteri variabili Outfit e Work Sans distribuiti localmente con le relative licenze. Le immagini WebP sono illustrative. Il tipo di acqua proviene dai dati strutturati dell’uscita. Le illustrazioni non identificano il luogo esatto.
 
-GitHub Pages pubblica il sito statico da `main`. Il rilascio dell’app è indipendente e richiede i passaggi descritti nel [collaudo del 16 dicembre](docs/COLLAUDO_2026-12-16.md), compreso l’aggiornamento del database e del worker push.
+GitHub Pages pubblica il sito statico da `main`. L’app segue un [rilascio separato](DEPLOYMENT.md). Per la 0.1.11 sono cambiati solo client e immagini.
 
 Il simbolo, la scritta e la favicon si modificano in `assets/logo-mark.svg`, `assets/wordmark.svg` e `assets/favicon.svg`. Dopo aver installato le dipendenze in `web-app`, eseguire `node web-app/scripts/build-icons.mjs` dalla radice per rigenerare il marchio orizzontale, le icone e le varianti per l’app. Controllare le modifiche in `assets/` e `web-app/public/` prima del commit.
 
@@ -31,34 +33,29 @@ Il simbolo, la scritta e la favicon si modificano in `assets/logo-mark.svg`, `as
 
 Aprire `index.html` in un browser moderno. Per un test più fedele, servirlo tramite un server HTTP locale.
 
-Esempio:
+Dalla radice del repository eseguire il comando seguente.
 
 ```powershell
-python -m http.server 8765
+python -m http.server 8765 --bind 127.0.0.1
 ```
 
 Poi aprire `http://127.0.0.1:8765/`.
 
 ## Pubblicazione e contatti
 
-- Sito principale: `https://www.escoapesca.it/`
-- URL GitHub Pages di origine: `https://svendetti.github.io/escoapesca/`
-- Applicazione Beta: `https://app.escoapesca.it/`
-- Registrazione: `https://app.escoapesca.it/registrati`
-- Email beta e privacy: `social@escoapesca.it`
-- Titolare del trattamento: Simone Vendetti
+Per assistenza e privacy scrivere a [social@escoapesca.it](mailto:social@escoapesca.it). Il titolare del trattamento è Simone Vendetti. Il [sito](https://www.escoapesca.it/) è servito da [GitHub Pages](https://svendetti.github.io/escoapesca/) sul dominio personalizzato.
 
-L’informativa dell’app è disponibile in `privacy-beta.html` e viene collegata dalla landing e dal flusso di registrazione. `privacy.html` resta disponibile come informativa storica per le candidature raccolte tramite il precedente modulo Tally.
+L’informativa dell’app è disponibile in [privacy-beta.html](privacy-beta.html) e viene collegata dalla landing e dal flusso di registrazione. [privacy.html](privacy.html) resta disponibile come informativa storica per le candidature raccolte tramite il precedente modulo Tally.
 
 ## Flusso di acquisizione
 
-La landing non raccoglie dati personali e indirizza l’utente verso l’app. La registrazione, la conferma email e il completamento del profilo avvengono su `app.escoapesca.it`. Il precedente modulo Tally non fa più parte del flusso pubblico principale.
+La landing indirizza l’utente verso l’app senza un modulo di candidatura. La registrazione, la conferma email e il completamento del profilo avvengono su `app.escoapesca.it`. Il precedente modulo Tally non fa più parte del flusso pubblico principale.
 
-Prima di avviare campagne a pagamento bisogna ancora:
+Prima di avviare campagne a pagamento, completare i seguenti controlli.
 
-1. verificare con un professionista il testo privacy rispetto all'uso effettivo dei dati;
-2. configurare eventuali analytics e conversioni con le scelte privacy appropriate;
-3. uniformare i contatti e gli handle social definitivi;
-4. eseguire test periodici del percorso landing → registrazione → profilo → uscita.
+1. Verificare con un professionista il testo privacy rispetto all'uso effettivo dei dati.
+2. Configurare eventuali analytics e conversioni con le scelte privacy appropriate.
+3. Uniformare i contatti e gli handle social definitivi.
+4. Eseguire test periodici del percorso landing → registrazione → profilo → uscita.
 
-Consultare anche `DEPLOYMENT.md` per cache, compressione e header di produzione.
+Per cache, compressione e intestazioni HTTP consultare la [guida di pubblicazione](DEPLOYMENT.md).

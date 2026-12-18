@@ -1,5 +1,7 @@
 # Collaudo assistito e dettaglio compatto — 16 novembre 2026
 
+> **Archivio.** Questa verifica descrive la versione disponibile alla data del documento. Per le funzioni attuali e le procedure di rilascio consultare lo [stato della Beta](README.md).
+
 ## Correzione collegamenti e permanenza nell'app
 
 L'utente ha segnalato da mobile la scomparsa del menu aprendo i dettagli da

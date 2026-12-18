@@ -1,0 +1,58 @@
+# EscoAPesca · Stato della Beta Lazio
+
+**Versione pubblicata il 18 dicembre 2026 — 0.1.11** · [Codice distribuito `dac6c4b`](https://github.com/svendetti/escoapesca/commit/dac6c4bcdf6e5c98f9b2349a5d2f41084a7d8769) · Sites 60
+
+[Sito pubblico](https://www.escoapesca.it/) · [Applicazione](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
+
+La versione dell’app e il numero di pubblicazione Sites seguono progressioni diverse. Un commit che aggiorna solo la documentazione può essere più recente della build in esecuzione. Per verificare la versione dell’app confrontare l’etichetta nel menu con il commit distribuito.
+
+## Cosa può fare un pescatore
+
+| Dove | Comportamento |
+| --- | --- |
+| [Home](https://app.escoapesca.it/attivita) | Mostra il prossimo impegno, le azioni richieste e le uscite della community selezionate in base al profilo. |
+| [Proponi](https://app.escoapesca.it/crea-uscita) | Scorrere le foto o usare il menu per scegliere tra 13 voci, compresa «Altro». Le preferite vengono prima. Anche la modifica dispone del selettore fotografico. |
+| [Esplora](https://app.escoapesca.it/trova-uscita) | Mostra le uscite future compatibili con i filtri, comprese le proprie e quelle confermate, se visibili, con iscrizioni aperte e posti liberi. In primo piano compaiono temporaneamente i gruppi cresciuti dall’ultimo aggiornamento. |
+| [Uscite](https://app.escoapesca.it/mie-uscite) | L’organizzatore decide sulle richieste, conferma l’uscita, cambia la capienza e gestisce le iscrizioni. Le uscite nascoste dal proprio storico si possono ripristinare. |
+| [Avvisi](https://app.escoapesca.it/notifiche) | Lettura, eliminazione singola o delle notifiche lette nella lista caricata. Il badge dell’app installata dipende dal supporto del sistema e dai permessi. |
+| [Profilo](https://app.escoapesca.it/profilo) | Preferenze, tecniche, disponibilità e distanza indicativa. Le distanze sono stime tra località e non richiedono la posizione del dispositivo. |
+
+### Quando confermare e chi vede il ritrovo
+
+1. Accettare almeno una persona. Confermare quando si è deciso che l’uscita si farà. Le richieste pendenti restano da valutare.
+2. Scegliere separatamente se chiudere le iscrizioni. Per accogliere altri pescatori usare **Il tuo gruppo → Modifica posti** o **Riapri iscrizioni**. La capienza va da 2 a 20 persone, organizzatore compreso.
+3. Chi viene accettato dopo la conferma entra nel gruppo confermato. Nelle uscite protette i dettagli riservati restano separati dalla scheda pubblica. Nelle uscite libere il ritrovo inserito nel campo pubblico è visibile tramite il link.
+4. Dopo l’uscita il partecipante può scegliere se contribuire con le stelle alla media dell’organizzatore. I commenti e i voti non condivisi restano privati.
+
+Le uscite sono create dai pescatori. Il progetto «Occasioni di pesca» resta sospeso e non genera proposte o notifiche automatiche.
+
+## Amministrazione e dati
+
+Il [Control Center](https://app.escoapesca.it/admin) è riservato agli amministratori. I sei indicatori aprono gli elenchi relativi a registrazioni, attività settimanale, uscite pubblicate e completate, richieste e segnalazioni. Il grafico copre otto settimane. Contano le azioni registrate, tra cui richieste, gestione delle uscite, messaggi e feedback. Le sole visite non bastano.
+
+Il monitoraggio mostra la sessione, la risposta del database e gli esiti delle code di invio. Non misura il recapito finale sul dispositivo o nella casella email.
+
+## Rilasci e prove
+
+| Rilascio | Modifiche e verifiche |
+| --- | --- |
+| [0.1.11 · 18 dicembre](https://github.com/svendetti/escoapesca/commit/dac6c4bcdf6e5c98f9b2349a5d2f41084a7d8769) | Nove nuove miniature WebP, selezione fotografica estesa al catalogo e rimozione della didascalia dalle copertine. Nessuna nuova migrazione o funzione Edge. 163 test Vitest e 2 test Node del client superati. [CI applicativa](https://github.com/svendetti/escoapesca/actions/runs/50246898485) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50246896579) riusciti. |
+| [0.1.10 · 17 dicembre](https://github.com/svendetti/escoapesca/commit/a2854730d68316b86e5f9ac7a6e4bbec7084d5c9) | Iscrizioni indipendenti dalla conferma, posti modificabili, Esplora, stelle condivise, storico, avvisi e Control Center. Durante quel rilascio sono passati 25 contratti SQL e 125 controlli API in Docker. |
+| [0.1.9 · 17 dicembre](https://github.com/svendetti/escoapesca/commit/bae44ec) | Tema Notturna uniforme, badge dell’app installata e prima revisione della gestione utenti. |
+
+Il selettore della 0.1.11 è stato provato nel browser con larghezze simulate di 320, 390, 414, 768 e 1280 px. Il controllo ha coperto scorrimento, tastiera, menu, scheda selezionata e immagini. Al rilascio sono stati confrontati i file pubblicati dei moduli principali, il CSS e le 13 miniature con la build. Resta utile il collaudo su telefoni fisici, in particolare per installazione e notifiche.
+
+## Guide da usare oggi
+
+- [Client, rotte e test](../web-app/README.md) · [Collaudo isolato in Docker](../tools/functional-test/README.md)
+- [Database, migrazioni e autorizzazioni](../database/OPERATIONS.md) · [Pubblicazione e verifiche](../DEPLOYMENT.md)
+- [Materiali per le campagne](../social-launch-kit/copy-lancio-beta-lazio.md) · [Privacy della Beta](https://www.escoapesca.it/privacy-beta.html) · [Termini](https://www.escoapesca.it/termini.html)
+
+## Archivio
+
+I risultati sotto si riferiscono alla data di ogni documento. Usare le guide correnti per configurare e pubblicare.
+
+- Piani operativi del [28 agosto](../EscoAPesca_Piano_Operativo_Completo_v1.0.md) e dell’[8 settembre](../EscoAPesca_Piano_Operativo_Completo_v1.3.md). La numerazione dei piani è indipendente dalla versione dell’app.
+- [Decisione architetturale iniziale](architecture/0001-beta-data-and-security.md), [allestimento Supabase](operations/supabase-beta-environment.md) e [verbale di sicurezza](../database/SECURITY_GATE_P0_11.md).
+- Novembre 2026 · [Revisione del 14](PROJECT_REVIEW_2026-11-14.md), [collaudo del 15](FUNCTIONAL_QA_2026-11-15.md), [consolidamento](RELEASE_STATUS_2026-11-15.md) e [collaudo del 16](FUNCTIONAL_QA_2026-11-16.md).
+- Dicembre 2026 · [Home e flussi del 15](COLLAUDO_2026-12-15.md) e [community, chat e meteo del 16](COLLAUDO_2026-12-16.md).

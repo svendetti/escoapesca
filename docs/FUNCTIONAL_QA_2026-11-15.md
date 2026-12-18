@@ -1,5 +1,7 @@
 # Collaudo funzionale EscoAPesca — 14–15 novembre 2026
 
+> **Archivio.** Questa verifica descrive la versione disponibile alla data del documento. Per le funzioni attuali e le procedure di rilascio consultare lo [stato della Beta](README.md).
+
 Punto di partenza: [PROJECT_REVIEW_2026-11-14.md](PROJECT_REVIEW_2026-11-14.md).
 Il 15 novembre sono state consolidate le evidenze senza ripetere i controlli già passati. È stata ripetuta solo la verifica del gruppo dopo aver scoperto un falso positivo e corretto la relativa RPC.
 

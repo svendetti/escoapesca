@@ -1,10 +1,12 @@
 # ADR 0001 — Modello dati e confini di sicurezza della Beta
 
+> **Decisione storica.** La Beta ora include anche chat di gruppo, notifiche Web Push e voti condivisi facoltativi. Per l’architettura in uso vedere [app](../../web-app/README.md), [database](../../database/OPERATIONS.md) e [stato della Beta](../README.md).
+
 - Stato: accettata per la Beta v0.1
 - Data: 13 agosto 2026
 - Ambito: solo STEP 2, nessuna interfaccia o autenticazione implementata
 
-Nota di contesto, 14 novembre 2026: questa ADR descrive la decisione iniziale. L'implementazione successiva usa Supabase Auth, `app_users.id = auth.users.id`, `auth.uid()`, RLS e RPC; i riferimenti sotto a `app.current_user_id` e alla scelta futura del provider sono storici. Consultare [OPERATIONS](../../database/OPERATIONS.md) e il [rapporto corrente](../PROJECT_REVIEW_2026-11-14.md).
+Nota di contesto, 14 novembre 2026: questa ADR descrive la decisione iniziale. L'implementazione successiva usa Supabase Auth, `app_users.id = auth.users.id`, `auth.uid()`, RLS e RPC; i riferimenti sotto a `app.current_user_id` e alla scelta futura del provider sono storici. Consultare [OPERATIONS](../../database/OPERATIONS.md) e il [rapporto del 14 novembre](../PROJECT_REVIEW_2026-11-14.md).
 
 ## Contesto
 
