@@ -20,6 +20,7 @@ Per la versione distribuita, i commit e le prove vedere lo [stato della Beta](do
 ### Verifiche sulla pubblicazione
 
 - [x] [Landing](index.html) con pulsanti per accesso, registrazione, esplorazione e creazione. I parametri UTM sono definiti sui collegamenti di uscita. Non dedurre da questo l’attribuzione delle registrazioni.
+- [x] Verificare su desktop e mobile le sei schede di «Ti riconosci?», le frecce laterali nei browser compatibili, lo scorrimento touch e le immagini AVIF con alternative WebP. La homepage mostra «Beta aperta nel Lazio». La conferma dei 18 anni si trova in registrazione.
 - [x] Immagine [Open Graph JPEG 1200 × 630](assets/escoapesca-share-v1.jpg) referenziata dalla landing. Al cambio di immagine usare un URL versionato. Verificare a parte l’anteprima di una singola uscita generata dalla [pagina server](web-app/app/u/%5BtripId%5D/page.tsx).
 - [x] Font e icone locali. Confrontare CSS e JavaScript pubblicati con la build. Per il selettore della 0.1.11 controllare le 13 miniature, comprese le nove nuove immagini WebP.
 - [ ] Ripetere le prove su telefoni fisici per installazione, notifiche push, badge e riapertura di una PWA già installata.

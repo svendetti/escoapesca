@@ -23,7 +23,9 @@ Il repository pubblico ospita la landing nella radice e il client in `web-app/`.
 
 La pagina iniziale è statica e funziona senza JavaScript. Le due azioni principali portano direttamente alla ricerca o alla creazione di un’uscita. I collegamenti verso l’app includono parametri UTM fissi che distinguono i pulsanti della landing. La spiegazione dello spot protetto usa elementi nativi apribili anche da tastiera.
 
-Il sito e l’app usano il logo EscoAPesca, la palette Notturna e i caratteri variabili Outfit e Work Sans distribuiti localmente con le relative licenze. Le immagini WebP sono illustrative. Il tipo di acqua proviene dai dati strutturati dell’uscita. Le illustrazioni non identificano il luogo esatto.
+La sezione **Ti riconosci?** presenta sei situazioni. Su smartphone si scorre in orizzontale. Su schermi più grandi i browser senza frecce di scorrimento native mostrano tutte le schede in griglia. L’anteprima di Esplora è un’immagine con dati di esempio. La pagina non interroga il database.
+
+Sito e app condividono il logo EscoAPesca e la palette Notturna. La homepage carica solo Outfit. Le pagine legali e l’app usano anche Work Sans. I caratteri sono distribuiti localmente con le relative licenze. La homepage offre immagini AVIF con alternative WebP e un taglio verticale per la foto di apertura su telefono. Le immagini sono illustrative. Il tipo di acqua proviene dai dati strutturati dell’uscita. Le illustrazioni non identificano il luogo esatto.
 
 GitHub Pages pubblica il sito statico da `main`. L’app segue un [rilascio separato](DEPLOYMENT.md). Per la 0.1.11 sono cambiati solo client e immagini.
 

@@ -4,7 +4,9 @@
 
 [Sito pubblico](https://www.escoapesca.it/) · [Applicazione](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
 
-La versione dell’app e il numero di pubblicazione Sites seguono progressioni diverse. Un commit che aggiorna solo la documentazione può essere più recente della build in esecuzione. Per verificare la versione dell’app confrontare l’etichetta nel menu con il commit distribuito.
+La versione dell’app e il numero di pubblicazione Sites seguono progressioni diverse. Il sito pubblico su GitHub Pages e la documentazione possono avere commit più recenti della build dell’app. Per verificare la versione dell’app confrontare l’etichetta nel menu con il commit distribuito.
+
+La [homepage](../index.html) presenta la Beta aperta nel Lazio, sei situazioni scorrevoli in «Ti riconosci?» e una schermata di Esplora con dati di esempio. La registrazione richiede la conferma dei 18 anni come indicato nei [Termini](../termini.html).
 
 ## Cosa può fare un pescatore
 

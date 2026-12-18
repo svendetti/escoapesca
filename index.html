@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#06121c">
   <meta name="color-scheme" content="dark">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
-  <meta name="description" content="Trova pescatori compatibili nel Lazio, organizza uscite libere o protette e condividi lo spot soltanto con i partecipanti confermati.">
+  <meta name="description" content="Hai una mattina libera e cerchi compagnia? Trova pescatori nel Lazio, scegli la data e la tecnica o proponi un’uscita con lo spot protetto.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 
   <title>EscoAPesca &mdash; Trova compagni di pesca nel Lazio</title>
@@ -21,7 +21,7 @@
   <meta property="og:locale" content="it_IT">
   <meta property="og:site_name" content="EscoAPesca">
   <meta property="og:title" content="EscoAPesca &mdash; Trova compagni di pesca nel Lazio">
-  <meta property="og:description" content="Organizza uscite con pescatori compatibili e proteggi la posizione dei tuoi spot.">
+  <meta property="og:description" content="Quante volte hai rinunciato a una pescata perché non sapevi con chi andare? Trova compagni di pesca vicino a te o proponi la tua uscita.">
   <meta property="og:url" content="https://www.escoapesca.it/">
   <meta property="og:image" content="https://www.escoapesca.it/assets/escoapesca-share-v1.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -31,10 +31,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://www.escoapesca.it/assets/escoapesca-share-v1.jpg">
   <meta name="twitter:title" content="EscoAPesca &mdash; Trova compagni di pesca nel Lazio">
-  <meta name="twitter:description" content="Organizza uscite con pescatori compatibili e proteggi la posizione dei tuoi spot.">
+  <meta name="twitter:description" content="Quante volte hai rinunciato a una pescata perché non sapevi con chi andare? Trova compagni di pesca vicino a te o proponi la tua uscita.">
 
   <link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/landing.css">
+  <link rel="stylesheet" href="assets/landing.css?v=3">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -72,36 +72,120 @@
   </header>
   <main id="main-content">
     <section class="hero" aria-labelledby="titolo">
-      <img src="assets/alba.webp" srcset="assets/alba-mobile.webp 800w, assets/alba.webp 1600w" sizes="100vw"
-           width="1600" height="900" alt="" fetchpriority="high">
+      <picture>
+        <source media="(max-width: 540px)" type="image/avif" srcset="assets/alba-verticale.avif">
+        <source type="image/avif" srcset="assets/alba.avif">
+        <source media="(max-width: 540px)" srcset="assets/alba-mobile.webp">
+        <img src="assets/alba.webp" width="1600" height="900" alt="" fetchpriority="high">
+      </picture>
       <div class="wrap">
         <div class="kicker">Beta aperta nel Lazio</div>
         <h1 id="titolo">A pesca,<br><em>insieme.</em></h1>
-        <p>Trova compagni di pesca vicino a te. Scegli la zona, la data e la tecnica oppure organizza tu la prossima uscita.</p>
+        <p><strong>Hai una mattina libera, ma i tuoi amici non possono?</strong>
+          Trova compagni di pesca vicino a te. Scegli tu il giorno, la zona e la tecnica.</p>
         <div class="actions">
           <a class="btn" href="https://app.escoapesca.it/trova-uscita?utm_source=escoapesca.it&amp;utm_medium=referral&amp;utm_campaign=beta_lazio&amp;utm_content=hero_trova"><img src="assets/search.svg" width="21" height="21" alt="">Trova un’uscita</a>
           <a class="btn secondary" href="https://app.escoapesca.it/crea-uscita?utm_source=escoapesca.it&amp;utm_medium=referral&amp;utm_campaign=beta_lazio&amp;utm_content=hero_crea"><img src="assets/plus.svg" width="21" height="21" alt="">Proponi un’uscita</a>
         </div>
       </div>
     </section>
-    <section id="come-funziona" class="wrap steps" aria-labelledby="come">
-      <div class="kicker">Come funziona</div>
-      <h2 id="come">Dalla ricerca all’incontro</h2>
-      <ol>
-        <li><h3>Crea il profilo</h3><p>Conferma la tua email e indica dove peschi, le tecniche che usi e quando sei disponibile.</p></li>
-        <li id="uscite"><h3>Scegli l’uscita</h3><p>Controlla orari, livello e posti liberi. Invia la richiesta al gruppo o pubblica una tua proposta.</p></li>
-        <li><h3>Aspetta la conferma</h3><p>Quando l’organizzatore conferma il gruppo, apri la scheda dell’uscita per leggere i dettagli del ritrovo.</p></li>
-      </ol>
+    <section class="wrap stories" aria-labelledby="storie">
+      <h2 id="storie">Ti <em>riconosci?</em></h2>
+      <div class="story-track">
+        <ul class="situations" aria-labelledby="storie" tabindex="0">
+          <li>
+            <picture>
+              <source type="image/avif" srcset="assets/storie/compagnia.avif">
+              <img src="assets/storie/compagnia.webp" width="420" height="387" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <h3>Andrei a pesca, ma con chi?</h3>
+            <p>Cerca un’uscita vicino a te e chiedi di unirti al gruppo.</p>
+          </li>
+          <li>
+            <picture>
+              <source type="image/avif" srcset="assets/storie/ritorno.avif">
+              <img src="assets/storie/ritorno.webp" width="420" height="387" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <h3>È una vita che non pesco.</h3>
+            <p>Le canne sono ancora in garage. Basta una mattina per ricominciare.</p>
+          </li>
+          <li>
+            <picture>
+              <source type="image/avif" srcset="assets/storie/domenica.avif">
+              <img src="assets/storie/domenica.webp" width="420" height="387" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <h3>Finalmente una domenica libera.</h3>
+            <p>Tra lavoro e famiglia il tempo è poco. Guarda chi esce proprio quel giorno.</p>
+          </li>
+          <li>
+            <picture>
+              <source type="image/avif" srcset="assets/storie/iniziare.avif">
+              <img src="assets/storie/iniziare.webp" width="420" height="387" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <h3>Da dove comincio?</h3>
+            <p>Usa il filtro «Per principianti» per trovare le uscite adatte a chi inizia.</p>
+          </li>
+          <li>
+            <picture>
+              <source type="image/avif" srcset="assets/storie/amici.avif">
+              <img src="assets/storie/amici.webp" width="420" height="387" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <h3>Vorrei conoscere altri pescatori.</h3>
+            <p>Dallo spinning al surfcasting, cerca chi condivide la tua passione.</p>
+          </li>
+          <li>
+            <picture>
+              <source type="image/avif" srcset="assets/storie/spot.avif">
+              <img src="assets/storie/spot.webp" width="420" height="387" alt="" loading="lazy" decoding="async" fetchpriority="low">
+            </picture>
+            <h3>Il mio spot è sacro.</h3>
+            <p>Con un’uscita protetta puoi riservare il punto preciso al gruppo confermato.</p>
+          </li>
+        </ul>
+      </div>
     </section>
+
+    <section id="come-funziona" class="wrap steps" aria-labelledby="come">
+      <div>
+        <div class="kicker">Come funziona</div>
+        <h2 id="come">Dalla ricerca al ritrovo</h2>
+        <ol>
+          <li>
+            <h3>Crea il tuo profilo</h3>
+            <p>Conferma la tua email e indica dove peschi, le tecniche che preferisci e quando sei disponibile.</p>
+          </li>
+          <li id="uscite">
+            <h3>Scegli o proponi un’uscita</h3>
+            <p>Controlla orari, posti liberi e, se disponibili, le previsioni meteo. Chiedi di partecipare o pubblica la tua proposta.</p>
+          </li>
+          <li>
+            <h3>Accordatevi in chat</h3>
+            <p>Con la conferma del gruppo si aprono la chat e i dettagli del ritrovo. Chi organizza può tenere aperte le iscrizioni.</p>
+          </li>
+        </ol>
+        <a class="explore" href="https://app.escoapesca.it/trova-uscita?utm_source=escoapesca.it&amp;utm_medium=referral&amp;utm_campaign=beta_lazio&amp;utm_content=come_trova">Esplora le uscite <span aria-hidden="true">→</span></a>
+      </div>
+      <figure>
+        <picture>
+          <source type="image/avif" srcset="assets/anteprima-esplora.avif">
+          <img src="assets/anteprima-esplora.webp" width="552" height="912" alt="In Esplora la scheda mostra tecnica, zona, orari, livello e posti liberi." loading="lazy" decoding="async" fetchpriority="low">
+        </picture>
+        <figcaption>Anteprima dell’app · Dati di esempio</figcaption>
+      </figure>
+    </section>
+
     <section id="privacy-spot" class="wrap spot" aria-labelledby="spot-title">
-      <img src="assets/mare.webp" alt="" loading="lazy" width="960" height="540">
+      <picture>
+        <source type="image/avif" srcset="assets/mare.avif">
+        <img src="assets/mare.webp" alt="" loading="lazy" decoding="async" fetchpriority="low" width="960" height="540">
+      </picture>
       <div>
         <div class="kicker">Spot protetto</div>
-        <h2 id="spot-title">Chi vede il punto preciso?</h2>
-        <p>Nella ricerca compare solo la zona. Se organizzi un’uscita protetta, inserisci il punto di ritrovo nei dettagli privati e tienilo fuori dal titolo e dalla descrizione.</p>
+        <h2 id="spot-title">Il tuo spot resta tuo.</h2>
+        <p>Con un’uscita protetta, in Esplora si vede solo la zona. Scrivi il ritrovo nei dettagli privati e lascialo fuori dal titolo e dalla descrizione.</p>
         <details>
-          <summary>Vedi un esempio</summary>
-          <p><strong>Prima della conferma</strong><br>Zona di pesca sul litorale romano.</p>
+          <summary>Chi vede il punto preciso?</summary>
+          <p><strong>Nella scheda pubblica</strong><br>Zona di pesca sul litorale romano.</p>
           <p><strong>Solo per il gruppo confermato</strong><br>Ritrovo alle 6 al parcheggio del molo, vicino alla fontana.</p>
         </details>
         <details>
@@ -111,7 +195,10 @@
       </div>
     </section>
     <section id="beta" class="wrap join" aria-labelledby="join-title">
-      <div><h2 id="join-title">Vieni a pesca con noi</h2><p>La Beta nel Lazio è aperta ai maggiorenni.</p></div>
+      <div>
+        <h2 id="join-title">E se domenica andassimo <em>a pesca?</em></h2>
+        <p>Magari, a pochi chilometri da te, qualcuno sta pensando la stessa cosa.</p>
+      </div>
       <a class="btn" href="https://app.escoapesca.it/registrati?utm_source=escoapesca.it&amp;utm_medium=referral&amp;utm_campaign=beta_lazio&amp;utm_content=beta_registrati">Crea il tuo account</a>
     </section>
   </main>
