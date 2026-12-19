@@ -8,6 +8,16 @@ Per la versione distribuita, i commit e le prove vedere lo [stato della Beta](do
 | [App](https://app.escoapesca.it/) | OpenAI Sites con vinext e Cloudflare. Pubblicare il pacchetto della build verificata, con worker e asset dello stesso commit. | Verificare versione e commit, schermata di accesso, risorse con hash e una scheda pubblica valida. |
 | Database e funzioni | Progetto Supabase dedicato. Confrontare lo storico remoto con le [migrazioni](database/migrations) e valutare solo le differenze necessarie. | Seguire [OPERATIONS](database/OPERATIONS.md) e i contratti in Docker. Verificare dipendenze, privilegi e code interessate. |
 
+### Preparazione 0.1.12 · Account e moderazione
+
+Per questa versione applicare prima [la migrazione](database/migrations/20261218170000_account_and_content_safety.sql) e verificare i permessi delle RPC. Pubblicare sul sito statico [la pagina di cancellazione](elimina-account.html), Privacy e Termini, poi aggiornare il client. Controllare che la pagina pubblica funzioni senza login e che il collegamento email apra il destinatario previsto. Verificare che la funzione Edge `admin-delete-user` sia disponibile. Il client non deve mai usare una chiave di servizio.
+
+- Controllare le richieste nel Control Center e le email ricevute a social@escoapesca.it. Le due code sono separate. Non viene inviata un’email automatica per le richieste dall’app.
+- Per le richieste via email verificare la titolarità con il canale registrato prima di intervenire. Per quelle dall’app controllare data e identificativo, aggiornare la lista e usare **Disabilita per cancellazione**. Il server ricontrolla la richiesta e rifiuta quelle ritirate. La disabilitazione impedisce il ritiro dall’app.
+- Prima dell’eliminazione definitiva verificare le uscite organizzate e le eventuali richieste di ritiro ricevute per email. Confermare dalla scheda corretta. Evitare dati personali nella motivazione. Verificare l’esito e la scomparsa della richiesta. In caso di errore controllare foto, Auth e database prima di riprovare. Gli amministratori e gli account con storico amministrativo richiedono una valutazione separata.
+- La segnalazione di un messaggio permette di vedere solo quel testo finché disponibile. Controllare tempestivamente le segnalazioni. Rimuovere il messaggio chiude la relativa segnalazione. Per un’uscita, oscurare se necessario e chiudere separatamente la segnalazione. La motivazione dell’oscuramento è visibile all’organizzatore.
+- Prima del rilascio verificare in particolare i tempi di conservazione di log, backup, registro amministrativo e richieste via email con i fornitori e il titolare. Verificare il recapito dei messaggi di assistenza e la gestione delle segnalazioni riguardanti minori.
+
 ### Prima di un rilascio del client
 
 1. Controllare il diff e tenere separati i materiali locali. Allineare la versione in `web-app/package.json` e la voce radice in `web-app/package-lock.json`. La CI [Verify application](.github/workflows/verify.yml) verifica il progetto su Linux e gli asset statici su Windows.

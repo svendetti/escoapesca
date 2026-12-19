@@ -1,5 +1,6 @@
 import { AdminOverview } from "../components/AdminOverview";
 import { SafetyList } from "../components/Community";
+import { DeletionQueue } from "../components/AccountDeletion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Notice } from "../components/Notice";
@@ -40,9 +41,9 @@ const actionLabels: Record<string, string> = {
 
 type PendingAction =
   | { kind: "user"; user: AdminUser; nextStatus: "active" | "disabled" }
-  | { kind: "delete-user"; user: AdminUser }
+  | { kind: "delete-user"; user: Pick<AdminUser, "id" | "displayName"> }
   | { kind: "cancel-trip"; trip: AdminTrip }
-  | { kind: "trip-visibility"; trip: AdminTrip; hidden: boolean };
+  | { kind: "trip-visibility"; trip: Pick<AdminTrip, "id" | "title">; hidden: boolean };
 
 function formatDate(value: string | null) {
   return value ? dateFormatter.format(new Date(value)) : "—";
@@ -276,6 +277,10 @@ export function AdminPage() {
       </header>
       {error && !pendingAction && !resetOpen && <Notice kind="error">{error}</Notice>}
       {success && <Notice kind="success">{success}</Notice>}
+      <DeletionQueue revision={dashboard} onRefresh={() => void reload()} onDelete={member => {
+        startAction({ kind: "delete-user", user: member });
+        setReason("Cancellazione richiesta dal titolare");
+      }} />
 
       <div className="admin-overview" role="group" aria-label="Riepilogo e sezioni">
         {cards.map(([key, label, value, note, filter]) => (
@@ -303,7 +308,8 @@ export function AdminPage() {
         <p className="admin-limit">Filtri applicati agli ultimi {dashboardLimit} elementi disponibili.</p>}
       {panel === "reports" && <>
         <h2 className="admin-tools" id="admin-results-title">Segnalazioni</h2>
-        <SafetyList admin memberLink={memberLink} revision={dashboard} onResolved={() => void reload()} />
+        <SafetyList admin memberLink={memberLink} revision={dashboard} onResolved={() => void reload()}
+          onHide={trip => startAction({ kind: "trip-visibility", trip, hidden: true })} />
       </>}
       {panel === "users" && <>
         <div className="admin-tools">

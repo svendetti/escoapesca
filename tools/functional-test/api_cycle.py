@@ -117,6 +117,21 @@ check("organizer profile", community("profile",pt,tid,org)["level"]=="intermedia
 check("anonymous denied",denied_action("alerts",None))
 check("reports restricted",denied_action("reports",pt))
 check("report",community("report",pt,tid,org,"Segnalazione di prova"))
+report_trip = {"p_action":"trip", "p_trip":tid, "p_reason":"Uscita di prova"}
+check("trip report separate from user", rpc("content_safety",pt,report_trip))
+check("duplicate report suppressed", rpc("content_safety",pt,report_trip) is False)
+check("own trip report denied", call("/rest/v1/rpc/content_safety",ot,report_trip)[0]==403)
+check("report listing private", call("/rest/v1/rpc/content_safety",pt,{"p_action":"list"})[0]==403)
+check("anonymous deletion denied", call("/rest/v1/rpc/account_deletion",None,{"p_action":"request"})[0] in (401,403))
+def deletion(token, action, request=None):
+    return rpc("account_deletion",token,{"p_action":action,"p_request":request})
+first = deletion(pt,"request")
+check("request persists once", first==deletion(pt,"status")==deletion(pt,"request"))
+check("only owner can withdraw", deletion(ot,"withdraw",first["id"]) is None and deletion(pt,"status")==first)
+check("pending queue admin only",call("/rest/v1/rpc/account_deletion",pt,{"p_action":"pending"})[0]==403)
+check("withdrawal confirmed", deletion(pt,"withdraw",first["id"]) is None)
+second = deletion(pt,"request")
+check("stale withdrawal harmless", deletion(pt,"withdraw",first["id"])==second and first!=second)
 check("blocked",community("block",pt,tid,org) and community("blocks",pt)[0]["id"]==org)
 check("blocked discovery",all(t["id"]!=tid for t in rpc("search_fishing_trips",pt,{})))
 check("blocked contact",call("/rest/v1/rpc/request_trip_participation",pt,{"p_trip_id":tid})[0]==403)
@@ -137,11 +152,29 @@ check("chat denied before confirmation",denied_action("chat",pt,tid))
 rpc("confirm_fishing_trip", ot, {"p_trip_id": tid})
 check("group chat",community("send",ot,tid,text="Ciao")[0]["mine"] and community("chat",pt,tid)[0]["body"]=="Ciao")
 check("outside chat denied",denied_action("chat",probe_token,tid))
+message_id = community("chat",pt,tid)[0]["id"]
+report_msg = {**report_trip,"p_action":"message","p_message":message_id}
+for actor in (ot,probe_token):
+    check("own or inaccessible message denied",call("/rest/v1/rpc/content_safety",actor,report_msg)[0]==403)
+check("message report",rpc("content_safety",pt,report_msg))
 check("empty message denied",denied_action("send",pt,tid,"  "))
 check("long message denied",denied_action("send",pt,tid,"a"*501))
 community("block",pt,tid,org)
 check("chat respects block",community("chat",pt,tid)==[])
+check("blocked message inaccessible",call("/rest/v1/rpc/content_safety",pt,report_msg)[0]==403)
 community("unblock",pt,target=org)
+local_sql(f"insert into public.user_roles(user_id,role) values('{probe}','admin')")
+try:
+    tickets = [r for r in rpc("content_safety",probe_token,{"p_action":"list"}) if r["trip_id"]==tid]
+    check("distinct moderation targets",sorted(r["kind"] for r in tickets)==["message","trip","user"])
+    msg = next(r for r in tickets if r["kind"]=="message")
+    check("only reported message available",msg["body"]=="Ciao" and all(not r["body"] for r in tickets if r!=msg))
+    remove = {"p_action":"remove","p_report":msg["id"]}
+    check("removal admin only",call("/rest/v1/rpc/content_safety",pt,remove)[0]==403)
+    remaining = rpc("content_safety",probe_token,remove)
+    check("removed from chat and queue",community("chat",pt,tid)==[] and msg not in remaining)
+finally:
+    local_sql(f"delete from public.user_roles where user_id='{probe}' and role='admin'")
 for i in range(10):
     community("send",pt,tid,text=str(i))
 check("chat rate",denied_action("send",pt,tid,"11"))
@@ -260,6 +293,8 @@ check("admin dashboard denied to member",call("/rest/v1/rpc/get_admin_dashboard"
 local_sql(f"insert into public.user_roles(user_id,role) values('{org}','admin')")
 try:
     dash = rpc("get_admin_dashboard",ot,{"p_limit":200})
+    check("pending deletion listed",any(r["id"]==second["id"] and r["userId"]==part for r in deletion(ot,"pending")))
+    check("withdrawn request cannot disable",call("/rest/v1/rpc/account_deletion",ot,{"p_action":"disable","p_request":first["id"]})[0]==403)
     control = dash["control"]
     check("eight weeks and real users",len(control["weekly"])==8 and control["weekly"][-1]["registered"]==dash["metrics"]["registered_users"])
     check("weekly activities and member drill-down",org in control["active_ids"] and control["weekly"][-1]["active"]>=3)
@@ -272,9 +307,27 @@ check("logout participant", status == 204)
 status, data = call("/auth/v1/token?grant_type=password", body={"email": f"qa-participant-{stamp}@example.invalid", "password": "Synthetic-QA-Only-2030!"})
 check("login after account switch", status == 200 and data["user"]["id"] == part)
 pt = data["access_token"]
-local_sql(f"UPDATE public.app_users SET status='disabled',disabled_at=now() WHERE id='{part}'")
+local_sql(f"insert into public.user_roles(user_id,role) values('{org}','admin')")
+try:
+    check("disable for deletion",deletion(ot,"disable",second["id"]))
+    check("disabled cannot withdraw",call("/rest/v1/rpc/account_deletion",pt,{"p_action":"withdraw","p_request":second["id"]})[0]==403)
+finally:
+    local_sql(f"delete from public.user_roles where user_id='{org}' and role='admin'")
 check("disabled private access revoked", call(private_path, pt)[1] == [])
 status, data = call("/rest/v1/rpc/list_trip_group_members", pt, {"p_trip_id": tid})
 check("disabled group access revoked", status == 403 and data.get("code") == "42501", {"status": status, "code": data.get("code") if isinstance(data, dict) else None})
 
 check("disabled community denied",denied_action("alerts",pt))
+
+# Exercise the service-only database cleanup, then restore the synthetic fixtures.
+cleanup = local_sql(f"""BEGIN;
+  INSERT INTO public.user_roles(user_id,role) VALUES('{org}','admin');
+  SELECT * FROM public.admin_delete_disabled_user('{org}','{part}','Prova locale','ELIMINA UTENTE');
+  SELECT NOT EXISTS (SELECT FROM auth.users WHERE id='{part}')
+    AND NOT EXISTS (SELECT FROM public.app_users WHERE id='{part}')
+    AND NOT EXISTS (SELECT FROM community.deletion_requests WHERE user_id='{part}')
+    AND NOT EXISTS (SELECT FROM community.messages WHERE author_id='{part}')
+    AND NOT EXISTS (SELECT FROM community.reports WHERE owner_id='{part}')
+    AND NOT EXISTS (SELECT FROM public.trip_participants WHERE user_id='{part}');
+  ROLLBACK;""")
+check("account deletion clears personal data and queue", cleanup.splitlines()[-2]=="t")

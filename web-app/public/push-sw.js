@@ -1,6 +1,28 @@
 self.addEventListener("install", (event) => event.waitUntil(self.skipWaiting()));
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
+// Network only. Never cache pages, account data, chat or private meeting points.
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.mode !== "navigate" || request.method !== "GET"
+      || new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith(fetch(request).catch(() => new Response(`<!doctype html>
+    <html lang="it"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connessione assente · EscoAPesca</title>
+    <style>
+      body{margin:0;background:#06121c;color:white;font:1rem/1.5 system-ui;display:grid;min-height:100dvh;place-items:center}
+      main{max-width:23rem;padding:1.5rem}strong{color:#67e7d6}h1{font-size:1.65rem;line-height:1.2}
+      p{color:#c3d4dd}a{display:inline-block;background:#67e7d6;color:#06121c;padding:.8rem 1.5rem;border-radius:2rem;text-decoration:none;font-weight:700}
+    </style></head>
+    <body><main><strong>EscoAPesca</strong><h1>Connessione non disponibile</h1>
+    <p>Per aprire questa pagina serve una connessione a Internet. Controlla il segnale e riprova.</p>
+    <a href="">Riprova</a></main></body></html>`, {
+    status: 503,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+  })));
+});
+
 self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = {}; }

@@ -56,6 +56,8 @@ BEGIN
 
   IF target_constraint NOT ILIKE '%user_deleted%'
     OR target_constraint NOT ILIKE '%trip_moderated_cancelled%'
+    OR target_constraint NOT ILIKE '%trip_hidden%'
+    OR target_constraint NOT ILIKE '%trip_restored%'
   THEN
     RAISE EXCEPTION 'Il registro non preserva le azioni dopo la rimozione del target';
   END IF;

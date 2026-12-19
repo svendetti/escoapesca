@@ -1,4 +1,5 @@
 import { SafetyList } from "../components/Community";
+import { AccountDeletion } from "../components/AccountDeletion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -282,6 +283,7 @@ export function ProfilePage() {
         </div>
       </form>
       <SafetyList />
+      {userId && <AccountDeletion key={userId} />}
     </section>
   );
 }

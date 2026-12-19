@@ -1,5 +1,5 @@
 import { Forecast } from "../components/Forecast";
-import { FisherActions, GroupChat } from "../components/Community";
+import { ContentReport, FisherActions, GroupChat } from "../components/Community";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Notice } from "../components/Notice";
@@ -199,6 +199,9 @@ export function TripDetailPage() {
             <FisherActions key={organizer.userId} trip={trip.id} target={organizer.userId} name={organizer.displayName} /></div>
         </section>
       )}
+
+      {!isOrganizer && !trip.hiddenByAdminAt && trip.status !== "draft" &&
+        <ContentReport key={trip.id} trip={trip.id} />}
 
       {canLeaveFeedback && (
         <section className="trip-detail-card">

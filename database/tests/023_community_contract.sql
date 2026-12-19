@@ -12,7 +12,7 @@ BEGIN
       RAISE EXCEPTION 'Missing access boundary for %',relation;
     END IF;
   END LOOP;
-  IF total<>4 THEN RAISE EXCEPTION 'Incomplete community schema'; END IF;
+  IF total<>5 THEN RAISE EXCEPTION 'Incomplete community schema'; END IF;
   IF has_function_privilege('anon','public.community_action(text,uuid,uuid,text)','EXECUTE')
     OR has_function_privilege('authenticated','community.blocked(uuid,uuid)','EXECUTE')
     OR NOT has_function_privilege('authenticated','public.community_action(text,uuid,uuid,text)','EXECUTE') THEN

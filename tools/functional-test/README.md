@@ -21,6 +21,8 @@ al processo cron. Gli output finiscono in `docs/functional-test-2026-11-14/`. Il
 `api_cycle.py` salva gli esiti in `tools/functional-test/api-cycle.local.json` oppure nel percorso indicato da `ESCO_QA_OUTPUT`. Include controlli per preferenze, avvisi, chat, segnalazioni, blocchi, iscrizioni dopo la conferma, posti, storico, stelle condivise e amministrazione. Non invia email o push reali. Il controllo password usa una connessione esterna come descritto sotto.
 
 Lo script registra organizzatore, partecipante e un terzo account di prova. Usa account `@example.invalid` e API loopback. Il container Deno espone la funzione sulla sola rete Docker del gateway locale e verifica i prefissi delle impronte di password sintetiche tramite Pwned Passwords. Richiede accesso a Internet. Per aggiornarlo, ferma solo il container di prova con `docker stop esco-password-qa` e riesegui lo script PowerShell.
+
+Il ciclo controlla anche l’isolamento delle richieste di cancellazione, il ritiro, il rifiuto delle richieste obsolete, la disabilitazione, le segnalazioni per contenuto e la rimozione dei messaggi. La prova finale della cancellazione usa la funzione SQL in una transazione con rollback. La funzione Edge e la rimozione del file foto vanno collaudate separatamente.
 La configurazione richiede conferma email: lo script legge il solo digest dal database locale e lo verifica tramite Auth. Questo verifica il backend di conferma, non il click sul link o il template nel browser. Mailpit cattura localmente le email.
 Per il feedback sposta l'orario delle sole uscite sintetiche tramite il
 container dedicato. Non misura l'attesa reale dello scheduler. Il cambio account

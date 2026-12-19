@@ -34,6 +34,21 @@ export function AppLayout() {
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setOffline(!navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      void navigator.serviceWorker.register("/push-sw.js", { scope: "/" }).catch(() => {});
+    }
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
 
   useEffect(() => {
     const previous = window.history.scrollRestoration;
@@ -192,6 +207,7 @@ export function AppLayout() {
       )}
 
       <main id="app-main" tabIndex={-1}>
+        {offline && <div role="status"><Notice kind="error">Sei offline. Prima di salvare o inviare, attendi il ritorno della connessione.</Notice></div>}
         {signOutError && <Notice kind="error">{signOutError}</Notice>}
         <RouteBoundary key={pathname}>
           <Suspense fallback={<div className="page-status" role="status">Caricamento…</div>}>
@@ -202,7 +218,7 @@ export function AppLayout() {
       <footer>
         <span>{APP_RELEASE_LABEL}</span>
         <span>Località da <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
-        <span><a href="https://www.escoapesca.it/privacy-beta.html">Privacy</a> · <a href="https://www.escoapesca.it/termini.html">Termini</a></span>
+        <span><a href="https://www.escoapesca.it/privacy-beta.html">Privacy</a> · <a href="https://www.escoapesca.it/termini.html">Termini</a> · <a href="https://www.escoapesca.it/elimina-account.html">Elimina account</a></span>
       </footer>
       {showNavigation && <MobileNavigation unreadCount={unreadNotifications} />}
     </div>

@@ -29,10 +29,11 @@ BEGIN
         AND has_function_privilege('anon',p.oid,'EXECUTE')=(p.proname='get_public_fishing_trip')
     ) THEN RAISE EXCEPTION 'Invalid wrapper %',api; END IF;
   END LOOP;
-  IF checked <> 27 THEN RAISE EXCEPTION 'Unexpected number of RPCs %',checked; END IF;
+  IF checked <> 29 THEN RAISE EXCEPTION 'Unexpected number of RPCs %',checked; END IF;
 
   FOREACH relation IN ARRAY ARRAY[
     'community.alerts','community.blocks','community.messages','community.reports',
+    'community.deletion_requests',
     'public.push_outbox','public.push_subscriptions','public.trip_history_preferences','public.trip_invitations'
   ]::regclass[] LOOP
     IF NOT EXISTS (SELECT FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid

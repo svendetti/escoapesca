@@ -5,6 +5,8 @@ DECLARE
   secured_function record;
   client_function_count integer;
   expected_client_functions regprocedure[] := ARRAY[
+    'rpc_internal.account_deletion(text,uuid)',
+    'rpc_internal.content_safety(text,uuid,bigint,text,uuid)',
     'rpc_internal.admin_cancel_fishing_trip(uuid,text)',
     'rpc_internal.admin_reset_operational_data(text)',
     'rpc_internal.admin_set_fishing_trip_visibility(uuid,boolean,text)',

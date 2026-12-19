@@ -2,6 +2,52 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { community } from "../lib/community";
+import { requireSupabase } from "../lib/supabase";
+
+export function ContentReport({ trip, message }: { trip: string; message?: number }) {
+  const [reason, setReason] = useState("");
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  async function submit() {
+    if (busy || reason.trim().length < 5) return;
+    setBusy(true);
+    setStatus("");
+    try {
+      const { data, error } = await requireSupabase().rpc("content_safety", {
+        p_action: message == null ? "trip" : "message", p_trip: trip,
+        p_message: message ?? null, p_reason: reason.trim(),
+      });
+      if (error) {
+        if (error.code === "22023") {
+          setStatus("Puoi inviare fino a 5 segnalazioni in 24 ore. Per urgenze scrivi a social@escoapesca.it.");
+          return;
+        }
+        throw error;
+      }
+      setReason("");
+      setSent(true);
+      setStatus(data ? "Segnalazione inviata alla moderazione." : "Segnalazione già in esame.");
+    } catch {
+      setStatus("Invio non riuscito. Riprova o scrivi a social@escoapesca.it.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <details className="fisher-tools">
+    <summary>{message == null ? "Segnala uscita" : "Segnala messaggio"}</summary>
+    {!sent && <>
+      <label>Motivo della segnalazione (almeno 5 caratteri)
+        <textarea value={reason} disabled={busy} rows={2} maxLength={500}
+          onChange={event => setReason(event.target.value)} />
+      </label>
+      <p>{message != null && "I moderatori vedranno questo messaggio. "}Evita dati privati e coordinate.</p>
+      <button type="button" className="button button-secondary" disabled={busy || reason.trim().length < 5}
+        onClick={() => void submit()}>{busy ? "Invio…" : "Invia segnalazione"}</button>
+    </>}
+    <small role="status">{status}</small>
+  </details>;
+}
 
 type Stats = {
   level: "beginner" | "intermediate" | "expert" | null;
@@ -78,7 +124,7 @@ export function FisherActions({ trip, target, name }: { trip: string; target: st
         </>
       )}
       <details>
-        <summary>Segnala un problema</summary>
+        <summary>Segnala pescatore</summary>
         <label>
           Cosa è successo? Evita dati privati.
           <textarea rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
@@ -104,26 +150,42 @@ type Entry = {
   target_id?: string;
   trip_id?: string;
   created_at?: string;
+  kind?: "message" | "trip" | "user";
+  title?: string;
+  body?: string | null;
+  hidden?: boolean;
 };
-export function SafetyList({ admin = false, memberLink, revision, onResolved }: {
+export function SafetyList({ admin = false, memberLink, revision, onResolved, onHide }: {
   admin?: boolean;
   memberLink?: (id: string, name: string) => ReactNode;
   revision?: object;
   onResolved?: () => void;
+  onHide?: (trip: {id: string; title: string}) => void;
 }) {
   const [items, setItems] = useState<Entry[]>([]);
   const [status, setStatus] = useState("");
   const failure = "Servizio non disponibile. Riapri per riprovare.";
   const request = useRef(0);
-  const refresh = useCallback(async (id?: string) => {
+  const refresh = useCallback(async (id?: string, remove = false) => {
     const current = ++request.current;
     setStatus("Caricamento…");
     try {
-      if (id && !admin) await community("unblock", undefined, id);
-      const result = await community<Entry[]>(admin ? (id ? "resolve" : "reports") : "blocks", undefined, id);
+      let result: Entry[];
+      if (admin) {
+        if (id && !remove) await community("resolve", undefined, id);
+        const { data, error } = await requireSupabase().rpc("content_safety", {
+          p_action: remove ? "remove" : "list", p_report: remove ? id : null,
+        });
+        if (error) throw error;
+        result = data;
+      } else {
+        if (id) await community("unblock", undefined, id);
+        result = await community<Entry[]>("blocks");
+      }
       if (current !== request.current) return;
       setItems(result);
       setStatus("");
+      return true;
     } catch {
       if (current === request.current) setStatus(failure);
     }
@@ -148,17 +210,27 @@ export function SafetyList({ admin = false, memberLink, revision, onResolved }: 
           {admin && (
             <>
               <small>
-                {new Date(item.created_at!).toLocaleDateString("it-IT")}
+                {item.kind === "message" ? "Messaggio" : item.kind === "trip" ? "Uscita" : "Pescatore"}
+                {" · "}{new Date(item.created_at!).toLocaleDateString("it-IT")} · {item.title}
               </small>
+              {item.kind === "message" && <blockquote>{item.body ?? "Messaggio rimosso o scaduto."}</blockquote>}
               <p>{item.reason}</p>
               <Link to={"/uscite/" + item.trip_id}>Apri uscita</Link>
+              {item.kind === "trip" && !item.hidden && onHide && <button type="button"
+                className="button button-danger" disabled={!!status}
+                onClick={() => onHide({ id: item.trip_id!, title: item.title! })}>Oscura uscita</button>}
+              {item.kind === "message" && item.body && <button type="button"
+                className="button button-danger" disabled={!!status} onClick={() => {
+                  if (window.confirm("Rimuovere il messaggio per tutto il gruppo e chiudere la segnalazione?"))
+                    void refresh(item.id, true).then(ok => { if (ok) onResolved?.(); });
+                }}>Rimuovi messaggio</button>}
             </>
           )}
           <button
             disabled={!!status}
             className="button button-secondary"
             type="button"
-            onClick={() => void refresh(item.id).then(() => { if (admin) onResolved?.(); })}
+            onClick={() => void refresh(item.id).then(ok => { if (admin && ok) onResolved?.(); })}
           >
             {admin ? "Chiudi segnalazione" : "Sblocca"}
           </button>
@@ -317,6 +389,7 @@ export function GroupChat({ trip, end }: { trip: string; end: string }) {
                   })}
                 </small>
                 <div>{m.body}</div>
+                {!m.mine && <ContentReport trip={trip} message={m.id} />}
               </div>
             ))}
           </div>

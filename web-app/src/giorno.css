@@ -426,6 +426,8 @@
   height: 22px;
 }
 .safety-row {
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   justify-items: start;
   gap: 8px;
@@ -440,6 +442,8 @@
   margin-bottom: 12px;
 }
 .lake-log > div {
+  overflow-wrap: anywhere;
+  min-width: 0;
   max-width: 85%;
   justify-self: start;
   background: var(--night-background);
@@ -451,6 +455,27 @@
   justify-self: end;
   background: var(--foam);
   border: 1px solid var(--ocean);
+}
+.lake-log > div:has(details[open]) {
+  width: 100%;
+  max-width: 100%;
+}
+.lake-log .fisher-tools summary { font-size: .82rem; }
+.safety-row blockquote {
+  margin: 0;
+  padding: .5rem .85rem;
+  border-left: 3px solid var(--ocean);
+  white-space: pre-wrap;
+}
+.account-deletion > a, .account-deletion > small:not(:empty) {
+  display: block;
+  margin-top: 1rem;
+  font-size: .92rem;
+}
+.deletion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
 }
 .lake-send {
   display: flex;
