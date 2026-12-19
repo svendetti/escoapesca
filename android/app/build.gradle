@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+def web = rootProject.file('../web-app')
+def version = new groovy.json.JsonSlurper().parse(new File(web, 'package.json')).version
+def icons = tasks.register('prepareIcons', Sync) {
+    from(new File(web, 'public')) {
+        include 'icon-512.png', 'icon-maskable-512.png', 'notification-badge.png'
+        rename 'icon-512.png', 'ic_launcher.png'
+        rename 'icon-maskable-512.png', 'ic_foreground.png'
+        rename 'notification-badge.png', 'ic_notification.png'
+    }
+    into layout.buildDirectory.dir('generated/res/brand/drawable-nodpi')
+}
+
+android {
+    namespace 'it.escoapesca.app.beta'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'it.escoapesca.app.beta'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName version + '-beta.1'
+    }
+    sourceSets.main.res.srcDir layout.buildDirectory.dir('generated/res/brand')
+    buildTypes.release {
+        minifyEnabled false
+        debuggable false
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn icons }
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

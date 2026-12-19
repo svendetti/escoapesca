@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">EscoAPesca</string>
+    <color name="night">#06121C</color>
+    <string name="asset_statements" translatable="false">[{
+        \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+        \"target\": {\"namespace\":\"web\", \"site\":\"https://app.escoapesca.it\"}
+    }]</string>
+</resources>
