@@ -1,12 +1,12 @@
 # EscoAPesca · Stato della Beta Lazio
 
-**Versione pubblicata il 19 dicembre 2026 — 0.1.12** · [Codice distribuito `e0a10a7`](https://github.com/svendetti/escoapesca/commit/e0a10a723085b78734d90a7cb9cccc6f09bc6c3a) · Sites 61
+**Versione pubblicata il 19 dicembre 2026 — 0.1.13** · [Codice distribuito `2ca270e`](https://github.com/svendetti/escoapesca/commit/2ca270eaee1a473cd1c02b03def412438bfda592) · Sites 63
 
 [Sito pubblico](https://www.escoapesca.it/) · [Applicazione](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
 
-La versione dell’app e il numero di pubblicazione Sites seguono progressioni diverse. Il sito pubblico su GitHub Pages e la documentazione possono avere commit più recenti della build dell’app. Per verificare la versione dell’app confrontare l’etichetta nel menu con il commit distribuito.
+La versione dell’app e il numero di pubblicazione Sites seguono progressioni diverse. Il sito pubblico su GitHub Pages e la documentazione possono avere commit più recenti della build dell’app. Nel footer dell’app compare la versione del prodotto. L’attributo `data-build` contiene l’identificativo breve del commit distribuito.
 
-La [homepage](../index.html) presenta la Beta aperta nel Lazio, sei situazioni scorrevoli in «Ti riconosci?» e una schermata di Esplora con dati di esempio. La registrazione richiede la conferma dei 18 anni come indicato nei [Termini](../termini.html).
+La [homepage](../index.html) presenta la Beta aperta nel Lazio, sei situazioni scorrevoli in «Ti riconosci?» e una schermata di Esplora con dati di esempio. La registrazione richiede la conferma dei 18 anni, la presa visione dell’[informativa](../privacy-beta.html) e l’accettazione dei [Termini](../termini.html). Il sito e l’app collegano anche [Cookie e memoria locale](../privacy-beta.html#cookie) ed [Elimina account](../elimina-account.html).
 
 ## Cosa può fare un pescatore
 
@@ -40,6 +40,7 @@ Il monitoraggio mostra la sessione, la risposta del database e gli esiti delle c
 
 | Rilascio | Modifiche e verifiche |
 | --- | --- |
+| [0.1.13 · 19 dicembre](https://github.com/svendetti/escoapesca/commit/2ca270eaee1a473cd1c02b03def412438bfda592) | Revisione dei documenti, dei collegamenti e della registrazione. Avviso prima del passaggio a Google Maps. Catalogo aggiornato con `legal_document_versions` senza modificare lo storico. Provati il contratto SQL 026 e la riapplicazione in Docker con rollback. Superati 166 test Vitest, 2 test Node del client e 13 test dei servizi email e push. Verificati 36 file distribuiti dell’app e 7 risorse del sito. Controllate home, accesso e registrazione senza creare nuovi utenti reali. [CI](https://github.com/svendetti/escoapesca/actions/runs/50515532629) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50515531538) riusciti. |
 | [0.1.12 · 19 dicembre](https://github.com/svendetti/escoapesca/commit/e0a10a723085b78734d90a7cb9cccc6f09bc6c3a) | Cancellazione account, moderazione dei contenuti e recupero senza rete. Migrazione `account_and_content_safety`. Superati 25 contratti SQL, 148 verifiche API in Docker, 166 test Vitest, 2 test Node del client e 13 test dei servizi email e push. Verificati 33 file distribuiti. [CI](https://github.com/svendetti/escoapesca/actions/runs/50483497127) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50483496002) riusciti. |
 | [0.1.11 · 18 dicembre](https://github.com/svendetti/escoapesca/commit/dac6c4bcdf6e5c98f9b2349a5d2f41084a7d8769) | Nove nuove miniature WebP, selezione fotografica estesa al catalogo e rimozione della didascalia dalle copertine. Nessuna nuova migrazione o funzione Edge. 163 test Vitest e 2 test Node del client superati. [CI applicativa](https://github.com/svendetti/escoapesca/actions/runs/50246898485) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50246896579) riusciti. |
 | [0.1.10 · 17 dicembre](https://github.com/svendetti/escoapesca/commit/a2854730d68316b86e5f9ac7a6e4bbec7084d5c9) | Iscrizioni indipendenti dalla conferma, posti modificabili, Esplora, stelle condivise, storico, avvisi e Control Center. Durante quel rilascio sono passati 25 contratti SQL e 125 controlli API in Docker. |

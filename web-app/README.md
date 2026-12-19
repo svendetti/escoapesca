@@ -2,7 +2,7 @@
 
 La Beta Lazio comprende una SPA React Router e una pagina pubblica server `/u/:tripId`, ospitate tramite vinext/Cloudflare Sites. Il sito pubblico nella root resta indipendente.
 
-Le funzioni disponibili e il commit distribuito sono descritti nello [stato della Beta](../docs/README.md). La versione mostrata nel menu proviene da `package.json` e dal commit incluso nella build tramite `vite.config.ts`.
+Le funzioni disponibili e il commit distribuito sono descritti nello [stato della Beta](../docs/README.md). La versione mostrata nel footer proviene da `package.json`. L’attributo `data-build` riporta il commit incluso tramite `vite.config.ts`.
 
 ## Tecniche e copertine
 

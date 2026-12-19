@@ -1,5 +1,7 @@
 # Operazioni database · Beta Lazio
 
+La [versione 0.1.13](../docs/README.md) attiva le revisioni di Privacy e Termini del 19 dicembre 2026. La migrazione locale `20261219133000_legal_document_versions.sql` corrisponde alla remota `20261219171127`. Le nuove iscrizioni registrano la presa visione dell’informativa e l’accettazione dei Termini. Lo storico non viene riassegnato. Il seed lascia invariate le revisioni presenti. Per le prove isolate usare il contratto 026.
+
 Lo schema usa PostgreSQL 17 su Supabase, Auth per l’identità e Storage per le foto profilo private. La [versione 0.1.12](../docs/README.md) usa la migrazione `account_and_content_safety` per la coda di cancellazione e le segnalazioni. Il file locale `20261218170000` corrisponde alla migrazione remota `20261219114633`.
 
 ## Requisiti
@@ -55,7 +57,7 @@ Il seed è rieseguibile perché usa `ON CONFLICT`. Eseguire i contratti con fixt
 
 La SPA usa la publishable key, che può essere esposta nel browser. Il JWT della sessione identifica l’utente; le policy leggono `auth.uid()` e limitano ogni operazione ai record posseduti. I metadata forniti in registrazione inizializzano dati modificabili del profilo e registrano il consenso, ma non concedono ruoli o privilegi.
 
-Il trigger `auth_user_created` crea in un’unica transazione `app_users`, `fisher_profiles` e le due accettazioni legali. Prima di aprire le registrazioni devono quindi esistere una Privacy Policy e dei Termini attivi nel seed.
+Il trigger `auth_user_created` crea in un’unica transazione `app_users`, `fisher_profiles` e la presa visione della privacy e l’accettazione dei Termini. Prima di aprire le registrazioni devono quindi esistere una Privacy Policy e dei Termini attivi nel seed.
 
 Verificare il Site URL e i redirect consentiti in Supabase Auth per ciascun ambiente.
 
