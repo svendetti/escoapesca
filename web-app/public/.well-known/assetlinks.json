@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "it.escoapesca.app.beta",
+      "sha256_cert_fingerprints": [
+        "AA:46:F0:15:30:E9:59:55:51:1F:8B:B4:8B:41:75:4C:C6:74:E5:61:1A:F8:20:ED:9B:D5:04:C9:8D:D6:5C:7C"
+      ]
+    }
+  }
+]
