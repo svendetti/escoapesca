@@ -202,7 +202,7 @@ export function AppLayout() {
 
       {!configured && (
         <div className="config-warning" role="alert">
-          Configurazione Supabase assente. Copia <code>.env.example</code> in <code>.env.local</code>.
+          Il servizio è temporaneamente indisponibile. Riprova tra poco.
         </div>
       )}
 
@@ -216,9 +216,9 @@ export function AppLayout() {
         </RouteBoundary>
       </main>
       <footer>
-        <span>{APP_RELEASE_LABEL}</span>
+        <span data-build={__APP_COMMIT__}>{APP_RELEASE_LABEL}</span>
         <span>Località da <a href="https://www.geonames.org/">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
-        <span><a href="https://www.escoapesca.it/privacy-beta.html">Privacy</a> · <a href="https://www.escoapesca.it/termini.html">Termini</a> · <a href="https://www.escoapesca.it/elimina-account.html">Elimina account</a></span>
+        <span><a href="https://www.escoapesca.it/privacy-beta.html">Privacy</a> · <a href="https://www.escoapesca.it/privacy-beta.html#cookie">Cookie</a> · <a href="https://www.escoapesca.it/termini.html">Termini</a> · <a href="https://www.escoapesca.it/elimina-account.html">Elimina account</a></span>
       </footer>
       {showNavigation && <MobileNavigation unreadCount={unreadNotifications} />}
     </div>

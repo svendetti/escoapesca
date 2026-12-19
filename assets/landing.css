@@ -111,7 +111,7 @@ footer span { margin-right:auto; }
 }
 @media(max-width:800px) {
   header { height:70px; }
-  nav a:not(.login) { display:none; }
+  header nav a:not(.login) { display:none; }
   .brand { width:min(205px, 56vw); }
   .login { padding:0 16px; }
   .hero { display:block; min-height:0; margin-top:-70px; padding:clamp(184px,36svh,340px) 0 32px; }
@@ -191,10 +191,21 @@ footer span { margin-right:auto; }
 .legal h1 { font-size:clamp(2rem,6vw,3.8rem); line-height:1.04; margin-top:.4em; }
 .legal h2 { font-size:clamp(1.35rem,3vw,1.75rem); margin:1.6em 0 .45em; }
 .legal main a { color:var(--aqua); text-decoration:underline; text-underline-offset:.18em; }
-.legal ul { color:var(--muted); padding-left:1.25rem; }
+.legal ul, .legal ol { color:var(--muted); padding-left:1.25rem; }
 .legal li + li { margin-top:.55em; }
 .legal .meta { font-size:.94rem; }
-.legal .review { padding:1rem; border-left:3px solid #ffab26; background:#10212d; color:#f7fbff; }
+.legal .legal-links { display:flex; flex-wrap:wrap; gap:0 1.25rem; padding:.75rem 0; border-block:1px solid var(--line); }
+.legal .legal-links a { display:inline-flex; align-items:center; min-height:44px; }
+.legal h2[id] { scroll-margin-top:1.5rem; }
+.legal main strong { color:var(--ink,#f6faff); }
+@media print {
+  body.legal, .legal main { background:white; padding:0; }
+  .legal header, .legal footer, .legal .legal-links, .legal .skip { display:none; }
+  .legal main, .legal main * { color:#10212d; font-size:11pt; line-height:1.4; }
+  .legal main h1 { font-size:22pt; }
+  .legal main h2 { font-size:14pt; break-after:avoid; }
+  .legal main p, .legal li { orphans:3; widows:3; }
+}
 .legal footer { border-top:1px solid var(--line); }
 @media(max-width:380px) {
   .legal .brand { width:49vw; }

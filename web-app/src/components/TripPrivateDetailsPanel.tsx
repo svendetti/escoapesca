@@ -112,11 +112,12 @@ export function TripPrivateDetailsPanel({ trip, isOrganizer, participationStatus
               <div className="private-coordinates">
                 <span>Coordinate precise</span>
                 <strong>{details.exactLat}, {details.exactLon}</strong>
+                <small>Se apri la mappa, Google riceverà queste coordinate precise.</small>
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${details.exactLat},${details.exactLon}`)}`}
                   rel="noreferrer"
                   target="_blank"
-                >Apri nella mappa</a>
+                >Apri in Google Maps</a>
               </div>
             )}
             {details.privateNotes && (

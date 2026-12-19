@@ -29,7 +29,7 @@ export function getSupabase() {
 
 export function requireSupabase() {
   if (!supabase) {
-    throw new Error("Supabase non configurato: copia .env.example in .env.local.");
+    throw new Error("Il servizio è temporaneamente indisponibile. Riprova tra poco.");
   }
   return supabase;
 }

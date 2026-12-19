@@ -195,7 +195,7 @@ export default async function PublicTripPage({ params }: PageProps) {
 
       <footer className="public-trip-footer">
         <span>EscoAPesca · Beta Lazio</span>
-        <span><a href="https://www.escoapesca.it/privacy-beta.html">Privacy</a> · <a href="https://www.escoapesca.it/termini.html">Termini</a></span>
+        <span><a href="https://www.escoapesca.it/privacy-beta.html">Privacy</a> · <a href="https://www.escoapesca.it/privacy-beta.html#cookie">Cookie</a> · <a href="https://www.escoapesca.it/termini.html">Termini</a> · <a href="https://www.escoapesca.it/elimina-account.html">Elimina account</a></span>
       </footer>
     </main>
   );

@@ -67,7 +67,8 @@ export function AccountDeletion() {
       </> : !busy && notice ? <button type="button" className="link-button"
         onClick={() => void update("status")}>Riprova</button> : null}
       <small role="status">{busy ? "Attendi…" : notice}</small>
-      <a href="https://www.escoapesca.it/elimina-account.html">Dati eliminati e richiesta via email</a>
+      <p>Riceverai risposta entro un mese dalla richiesta. Se occorre una proroga, ti informeremo entro lo stesso termine.</p>
+      <a href="https://www.escoapesca.it/elimina-account.html">Dati eliminati, tempi e richiesta via email</a>
     </details>
   );
 }

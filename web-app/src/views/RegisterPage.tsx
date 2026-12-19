@@ -166,7 +166,7 @@ export function RegisterPage() {
           <FormError id="adultConfirmed-error" message={errors.adultConfirmed} />
           <label className="check-row">
             <input aria-describedby="privacyAccepted-error" checked={values.privacyAccepted} name="privacyAccepted" required aria-invalid={Boolean(errors.privacyAccepted)} type="checkbox" onChange={updateCheckbox} />
-            <span>Ho letto e accetto la <a href="https://www.escoapesca.it/privacy-beta.html" target="_blank" rel="noreferrer">Privacy Policy</a>.</span>
+            <span>Ho letto l’<a href="https://www.escoapesca.it/privacy-beta.html" target="_blank" rel="noreferrer">informativa sulla privacy</a>.</span>
           </label>
           <FormError id="privacyAccepted-error" message={errors.privacyAccepted} />
           <label className="check-row">

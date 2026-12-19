@@ -29,8 +29,8 @@ describe("validateRegistration", () => {
     expect(errors.municipalityName).toBeDefined();
     expect(errors.ageBand).toBeDefined();
     expect(errors.adultConfirmed).toBeDefined();
-    expect(errors.privacyAccepted).toBeDefined();
-    expect(errors.termsAccepted).toBeDefined();
+    expect(errors.privacyAccepted).toBe("Conferma di aver letto l’informativa sulla privacy.");
+    expect(errors.termsAccepted).toBe("Devi accettare i Termini.");
   });
 });
 

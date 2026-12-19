@@ -8,6 +8,15 @@ Per la versione distribuita, i commit e le prove vedere lo [stato della Beta](do
 | [App](https://app.escoapesca.it/) | OpenAI Sites con vinext e Cloudflare. Pubblicare il pacchetto della build verificata, con worker e asset dello stesso commit. | Verificare versione e commit, schermata di accesso, risorse con hash e una scheda pubblica valida. |
 | Database e funzioni | Progetto Supabase dedicato. Confrontare lo storico remoto con le [migrazioni](database/migrations) e valutare solo le differenze necessarie. | Seguire [OPERATIONS](database/OPERATIONS.md) e i contratti in Docker. Verificare dipendenze, privilegi e code interessate. |
 
+### Rilascio 0.1.13 · Documenti e registrazione
+
+Il titolare ha confermato il rilascio dei testi del 19 dicembre 2026. La conferma non costituisce una certificazione legale. Se cambia la revisione allineare HTML, sitemap, migrazione e contratto SQL. Conservare una copia immutabile dei documenti per versione e associare il commit verificato alla data effettiva di attivazione.
+
+1. Verificare fornitori, tempi di conservazione, gestione delle segnalazioni e comunicazioni agli iscritti già presenti. Distinguere la presa visione della privacy dall’accettazione dei Termini. Il campo storico `privacy_accepted` resta per compatibilità del protocollo.
+2. Coordinare una finestra di rilascio per evitare iscrizioni a cavallo delle versioni. Pubblicare prima le pagine e verificarne i contenuti. Dopo i controlli attivare [la revisione](database/migrations/20261219133000_legal_document_versions.sql) e il client corrispondente. Controllare anche le schede di registrazione aperte prima dell'aggiornamento. Il trigger legge la revisione attiva al momento della registrazione e non verifica il testo visualizzato nel browser.
+3. La migrazione conserva tutte le associazioni preesistenti. Non accredita mai una nuova accettazione a chi ha già un account. Valutare l'eventuale necessità di una nuova accettazione prima di applicare modifiche sostanziali. Verificare su Docker [il contratto 026](database/tests/026_legal_document_versions_contract.sql). Per eventuali ripristini mantenere le registrazioni delle revisioni già accettate.
+4. Verificare i collegamenti da registrazione, pagina condivisa, profilo, footer e pagina di cancellazione. Il codice della build è nell'attributo `data-build` del footer. La versione pubblica visibile non espone l'hash Git.
+
 ### Preparazione 0.1.12 · Account e moderazione
 
 Per questa versione applicare prima [la migrazione](database/migrations/20261218170000_account_and_content_safety.sql) e verificare i permessi delle RPC. Pubblicare sul sito statico [la pagina di cancellazione](elimina-account.html), Privacy e Termini, poi aggiornare il client. Controllare che la pagina pubblica funzioni senza login e che il collegamento email apra il destinatario previsto. Verificare che la funzione Edge `admin-delete-user` sia disponibile. Il client non deve mai usare una chiave di servizio.

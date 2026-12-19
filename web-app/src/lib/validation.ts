@@ -18,7 +18,7 @@ export function validateRegistration(values: RegistrationValues) {
   if (!values.municipalityName.trim()) errors.municipalityName = "Inserisci il comune o la zona.";
   if (!values.ageBand) errors.ageBand = "Seleziona la fascia di età.";
   if (!values.adultConfirmed) errors.adultConfirmed = "La Beta è riservata ai maggiorenni.";
-  if (!values.privacyAccepted) errors.privacyAccepted = "Devi accettare la Privacy Policy.";
+  if (!values.privacyAccepted) errors.privacyAccepted = "Conferma di aver letto l’informativa sulla privacy.";
   if (!values.termsAccepted) errors.termsAccepted = "Devi accettare i Termini.";
 
   return errors;

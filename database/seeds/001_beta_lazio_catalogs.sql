@@ -1,14 +1,14 @@
 BEGIN;
 
+-- Bootstrap older installations only. Never reactivate a superseded revision.
 INSERT INTO legal_documents (document_type, version, content_url, published_at)
-VALUES
-  ('privacy', 'beta-0.1-2026-08-13', 'https://www.escoapesca.it/privacy-beta.html', '2026-08-13T00:00:00Z'),
-  ('terms', 'beta-0.1-2026-08-13', 'https://www.escoapesca.it/termini.html', '2026-08-13T00:00:00Z')
-ON CONFLICT (document_type, version) DO UPDATE
-SET
-  content_url = EXCLUDED.content_url,
-  published_at = EXCLUDED.published_at,
-  retired_at = NULL;
+SELECT doc.kind, 'beta-0.1-2026-08-13', doc.url, '2026-08-13T00:00:00Z'::timestamptz
+FROM (VALUES
+  ('privacy', 'https://www.escoapesca.it/privacy-beta.html'),
+  ('terms', 'https://www.escoapesca.it/termini.html')
+) AS doc(kind, url)
+WHERE NOT EXISTS (SELECT FROM legal_documents WHERE document_type = doc.kind)
+ON CONFLICT (document_type, version) DO NOTHING;
 
 INSERT INTO provinces (code, name, region_code, region_name, active)
 VALUES

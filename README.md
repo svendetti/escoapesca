@@ -1,6 +1,6 @@
 # EscoAPesca — landing pubblica e Beta
 
-**[Beta Lazio 0.1.12](docs/README.md)** · 19 dicembre 2026 · [Sito](https://www.escoapesca.it/) · [App](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
+**[Beta Lazio 0.1.13](docs/README.md)** · 19 dicembre 2026 · [Sito](https://www.escoapesca.it/) · [App](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
 
 EscoAPesca aiuta i pescatori maggiorenni del Lazio a trovare compagni, proporre uscite e decidere con chi condividere il punto di ritrovo. La Beta misura le uscite effettivamente svolte tra persone che prima non si conoscevano.
 
@@ -27,7 +27,7 @@ La sezione **Ti riconosci?** presenta sei situazioni. Su smartphone si scorre in
 
 Sito e app condividono il logo EscoAPesca e la palette Notturna. La homepage carica solo Outfit. Le pagine legali e l’app usano anche Work Sans. I caratteri sono distribuiti localmente con le relative licenze. La homepage offre immagini AVIF con alternative WebP e un taglio verticale per la foto di apertura su telefono. Le immagini sono illustrative. Il tipo di acqua proviene dai dati strutturati dell’uscita. Le illustrazioni non identificano il luogo esatto.
 
-GitHub Pages pubblica il sito statico da `main`. L’app segue un [rilascio separato](DEPLOYMENT.md). La 0.1.12 introduce la [richiesta di cancellazione](elimina-account.html), le segnalazioni di uscite e messaggi e una schermata di recupero se manca la connessione.
+GitHub Pages pubblica il sito statico da `main`. L’app segue un [rilascio separato](DEPLOYMENT.md). La 0.1.13 aggiorna [informativa e cookie](privacy-beta.html), [Termini](termini.html) e [cancellazione account](elimina-account.html). La registrazione distingue la lettura dell’informativa dall’accettazione dei Termini.
 
 Il simbolo, la scritta e la favicon si modificano in `assets/logo-mark.svg`, `assets/wordmark.svg` e `assets/favicon.svg`. Dopo aver installato le dipendenze in `web-app`, eseguire `node web-app/scripts/build-icons.mjs` dalla radice per rigenerare il marchio orizzontale, le icone e le varianti per l’app. Controllare le modifiche in `assets/` e `web-app/public/` prima del commit.
 
