@@ -1,6 +1,6 @@
 # Operazioni database · Beta Lazio
 
-Lo schema usa PostgreSQL 17 su Supabase, Auth per l’identità e Storage per le foto profilo private. La [versione corrente](../docs/README.md) usa lo schema introdotto con la 0.1.10. La 0.1.11 aggiorna il client senza modificare il catalogo o il database.
+Lo schema usa PostgreSQL 17 su Supabase, Auth per l’identità e Storage per le foto profilo private. La [versione 0.1.12](../docs/README.md) usa la migrazione `account_and_content_safety` per la coda di cancellazione e le segnalazioni. Il file locale `20261218170000` corrisponde alla migrazione remota `20261219114633`.
 
 ## Requisiti
 
@@ -27,7 +27,7 @@ Non inserire mai la `service_role` nella SPA. `app_users.id` coincide con `auth.
 
 ## Ordine di applicazione
 
-Bootstrap **solo di un ambiente Supabase nuovo e isolato**, dalla root del repository. Occorrono anche gli schemi/ruoli Supabase Auth/Storage e le estensioni usate dalle migrazioni (Vault, pg_cron, pg_net): PostgreSQL vuoto da solo non basta. `DATABASE_URL` deve riferirsi al database di collaudo, mai alla Beta attiva. Al 18 dicembre 2026 il repository contiene 54 migrazioni e 25 contratti SQL. Per l’ambiente Docker seguire la [procedura isolata](../tools/functional-test/README.md).
+Bootstrap **solo di un ambiente Supabase nuovo e isolato**, dalla root del repository. Occorrono anche gli schemi/ruoli Supabase Auth/Storage e le estensioni usate dalle migrazioni (Vault, pg_cron, pg_net): PostgreSQL vuoto da solo non basta. `DATABASE_URL` deve riferirsi al database di collaudo, mai alla Beta attiva. Al 19 dicembre 2026 il repository contiene 55 migrazioni e 25 contratti SQL. Per l’ambiente Docker seguire la [procedura isolata](../tools/functional-test/README.md).
 
 ```powershell
 if (!$env:DATABASE_URL) { throw 'Configura DATABASE_URL per il database isolato' }
@@ -45,7 +45,7 @@ Get-ChildItem -LiteralPath database/tests -Filter '*.sql' |
   }
 ```
 
-L’ordine lessicografico va da `001` a `033`, poi da `20260829104956` a [20261217135845_flexible_trip_registration.sql](migrations/20261217135845_flexible_trip_registration.sql). La sequenza serve per un nuovo ambiente isolato. Per un aggiornamento già avviato confrontare le migrazioni per contenuto e nome, perché la storia remota usa timestamp anche per i primi file. Non ripetere il bootstrap sulla Beta attiva.
+L’ordine lessicografico va da `001` a `033`, poi da `20260829104956` a [20261218170000_account_and_content_safety.sql](migrations/20261218170000_account_and_content_safety.sql). La sequenza serve per un nuovo ambiente isolato. Per un aggiornamento già avviato confrontare le migrazioni per contenuto e nome, perché la storia remota usa timestamp anche per i primi file. Non ripetere il bootstrap sulla Beta attiva.
 
 Le ultime sei migrazioni introducono in ordine gli strumenti della community, l’isolamento delle RPC, la ricollocazione di `pg_net`, i due passaggi del controllo password e la gestione separata delle iscrizioni. In un ambiente che serve utenti reali, coordinare la transizione Auth con il worker e il client come descritto sopra.
 

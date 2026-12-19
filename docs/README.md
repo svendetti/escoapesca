@@ -1,6 +1,6 @@
 # EscoAPesca · Stato della Beta Lazio
 
-**Versione pubblicata il 18 dicembre 2026 — 0.1.11** · [Codice distribuito `dac6c4b`](https://github.com/svendetti/escoapesca/commit/dac6c4bcdf6e5c98f9b2349a5d2f41084a7d8769) · Sites 60
+**Versione pubblicata il 19 dicembre 2026 — 0.1.12** · [Codice distribuito `e0a10a7`](https://github.com/svendetti/escoapesca/commit/e0a10a723085b78734d90a7cb9cccc6f09bc6c3a) · Sites 61
 
 [Sito pubblico](https://www.escoapesca.it/) · [Applicazione](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
 
@@ -30,6 +30,8 @@ Le uscite sono create dai pescatori. Il progetto «Occasioni di pesca» resta so
 
 ## Amministrazione e dati
 
+In **Profilo → Elimina account** si può inviare la richiesta e ritirarla finché l’account resta attivo. Chi non ha accesso può [scrivere all’assistenza](https://www.escoapesca.it/elimina-account.html). Il Control Center raccoglie le richieste inviate dall’app. La disabilitazione precede la cancellazione definitiva. Si possono segnalare anche singole uscite e messaggi. Gli amministratori possono oscurare le uscite e rimuovere i messaggi segnalati.
+
 Il [Control Center](https://app.escoapesca.it/admin) è riservato agli amministratori. I sei indicatori aprono gli elenchi relativi a registrazioni, attività settimanale, uscite pubblicate e completate, richieste e segnalazioni. Il grafico copre otto settimane. Contano le azioni registrate, tra cui richieste, gestione delle uscite, messaggi e feedback. Le sole visite non bastano.
 
 Il monitoraggio mostra la sessione, la risposta del database e gli esiti delle code di invio. Non misura il recapito finale sul dispositivo o nella casella email.
@@ -38,6 +40,7 @@ Il monitoraggio mostra la sessione, la risposta del database e gli esiti delle c
 
 | Rilascio | Modifiche e verifiche |
 | --- | --- |
+| [0.1.12 · 19 dicembre](https://github.com/svendetti/escoapesca/commit/e0a10a723085b78734d90a7cb9cccc6f09bc6c3a) | Cancellazione account, moderazione dei contenuti e recupero senza rete. Migrazione `account_and_content_safety`. Superati 25 contratti SQL, 148 verifiche API in Docker, 166 test Vitest, 2 test Node del client e 13 test dei servizi email e push. Verificati 33 file distribuiti. [CI](https://github.com/svendetti/escoapesca/actions/runs/50483497127) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50483496002) riusciti. |
 | [0.1.11 · 18 dicembre](https://github.com/svendetti/escoapesca/commit/dac6c4bcdf6e5c98f9b2349a5d2f41084a7d8769) | Nove nuove miniature WebP, selezione fotografica estesa al catalogo e rimozione della didascalia dalle copertine. Nessuna nuova migrazione o funzione Edge. 163 test Vitest e 2 test Node del client superati. [CI applicativa](https://github.com/svendetti/escoapesca/actions/runs/50246898485) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50246896579) riusciti. |
 | [0.1.10 · 17 dicembre](https://github.com/svendetti/escoapesca/commit/a2854730d68316b86e5f9ac7a6e4bbec7084d5c9) | Iscrizioni indipendenti dalla conferma, posti modificabili, Esplora, stelle condivise, storico, avvisi e Control Center. Durante quel rilascio sono passati 25 contratti SQL e 125 controlli API in Docker. |
 | [0.1.9 · 17 dicembre](https://github.com/svendetti/escoapesca/commit/bae44ec) | Tema Notturna uniforme, badge dell’app installata e prima revisione della gestione utenti. |
