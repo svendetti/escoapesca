@@ -4,6 +4,8 @@ Il pacchetto `it.escoapesca.app.beta` apre https://app.escoapesca.it/ in una Tru
 
 ## Generare un aggiornamento
 
+Dalla versione Android `0.1.12-beta.2`, EscoAPesca chiede al browser di usare il tema scuro nella propria finestra. Su Huawei AGS2-W09 con Android 8 e Chrome 138, la barra di stato resta visibile e usa lo sfondo scuro del browser. Il colore effettivo su tablet può differire da `#06121C`. Per verificare un aggiornamento chiudere la vecchia finestra di EscoAPesca dalle app recenti e riaprire l’app.
+
 Servono Java 17, Android SDK 36 e Build Tools 36.1.0 su Windows. La prima compilazione scarica Gradle 8.13 e le dipendenze Android. Usare il profilo Windows che ha creato la chiave di prova. Dalla radice del progetto eseguire il comando seguente.
 
 ```powershell

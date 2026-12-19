@@ -9,10 +9,8 @@ $key = Join-Path $folder 'beta.p12'
 $secret = Join-Path $folder 'beta.dpapi'
 $certificate = Join-Path $folder 'beta.cer'
 $aliasName = 'escoapesca-beta'
-$version = (Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '..\web-app\package.json') | ConvertFrom-Json).version
 $unsigned = Join-Path $PSScriptRoot 'app\build\outputs\apk\release\app-release-unsigned.apk'
 $outDir = Join-Path $PSScriptRoot 'build\apk'
-$apk = Join-Path $outDir "EscoAPesca-$version-beta.apk"
 
 if (!(Test-Path -LiteralPath $signer)) { throw "Android Build Tools 36.1.0 richiesti" }
 if (!$SignOnly -and !$CertificateOnly) {
@@ -21,6 +19,15 @@ if (!$SignOnly -and !$CertificateOnly) {
         & .\gradlew.bat --no-daemon :app:assembleRelease
         if ($LASTEXITCODE) { throw 'Build Android fallita' }
     } finally { Pop-Location }
+}
+if (!$CertificateOnly) {
+    $metadataPath = Join-Path (Split-Path -Parent $unsigned) 'output-metadata.json'
+    $metadata = Get-Content -Raw -LiteralPath $metadataPath | ConvertFrom-Json
+    $version = $metadata.elements[0].versionName
+    if ($metadata.applicationId -ne 'it.escoapesca.app.beta' -or $version -notmatch '^\d+\.\d+\.\d+-beta\.\d+$') {
+        throw 'Pacchetto o versione Android inattesi'
+    }
+    $apk = Join-Path $outDir "EscoAPesca-$version.apk"
 }
 if ($CreateTestKey) {
     if ((Test-Path -LiteralPath $key) -or (Test-Path -LiteralPath $secret)) {
