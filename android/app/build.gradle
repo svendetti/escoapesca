@@ -4,11 +4,14 @@ plugins {
 
 def web = rootProject.file('../web-app')
 def version = new groovy.json.JsonSlurper().parse(new File(web, 'package.json')).version
+// The Play candidate and the locally signed tablet beta must never share outputs.
+def forPlay = providers.gradleProperty('escoPlay').orNull == 'true'
+if (forPlay) {
+    layout.buildDirectory.set(rootProject.layout.buildDirectory.dir('play'))
+}
 def icons = tasks.register('prepareIcons', Sync) {
     from(new File(web, 'public')) {
-        include 'icon-512.png', 'icon-maskable-512.png', 'notification-badge.png'
-        rename 'icon-512.png', 'ic_launcher.png'
-        rename 'icon-maskable-512.png', 'ic_foreground.png'
+        include 'notification-badge.png'
         rename 'notification-badge.png', 'ic_notification.png'
     }
     into layout.buildDirectory.dir('generated/res/brand/drawable-nodpi')
@@ -18,11 +21,11 @@ android {
     namespace 'it.escoapesca.app.beta'
     compileSdk 36
     defaultConfig {
-        applicationId 'it.escoapesca.app.beta'
+        applicationId forPlay ? 'it.escoapesca.app' : 'it.escoapesca.app.beta'
         minSdk 24
         targetSdk 36
-        versionCode 2
-        versionName version + '-beta.2'
+        versionCode forPlay ? 1 : 4
+        versionName forPlay ? version : version + '-beta.4'
     }
     sourceSets.main.res.srcDir layout.buildDirectory.dir('generated/res/brand')
     buildTypes.release {
