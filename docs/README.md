@@ -1,6 +1,6 @@
 # EscoAPesca · Stato della Beta Lazio
 
-**Versione pubblicata il 19 dicembre 2026 — 0.1.13** · [Codice distribuito `2ca270e`](https://github.com/svendetti/escoapesca/commit/2ca270eaee1a473cd1c02b03def412438bfda592) · Sites 63
+**Versione pubblicata il 21 dicembre 2026 — 0.1.14** · [Codice distribuito `59cfe87`](https://github.com/svendetti/escoapesca/commit/59cfe8751135acf02bedc082bc46c9bd42fdb41d) · Sites 64
 
 [Sito pubblico](https://www.escoapesca.it/) · [Applicazione](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
 
@@ -13,8 +13,8 @@ La [homepage](../index.html) presenta la Beta aperta nel Lazio, sei situazioni s
 | Dove | Comportamento |
 | --- | --- |
 | [Home](https://app.escoapesca.it/attivita) | Mostra il prossimo impegno, le azioni richieste e le uscite della community selezionate in base al profilo. |
-| [Proponi](https://app.escoapesca.it/crea-uscita) | Scorrere le foto o usare il menu per scegliere tra 13 voci, compresa «Altro». Le preferite vengono prima. Anche la modifica dispone del selettore fotografico. |
-| [Esplora](https://app.escoapesca.it/trova-uscita) | Mostra le uscite future compatibili con i filtri, comprese le proprie e quelle confermate, se visibili, con iscrizioni aperte e posti liberi. In primo piano compaiono temporaneamente i gruppi cresciuti dall’ultimo aggiornamento. |
+| [Proponi](https://app.escoapesca.it/crea-uscita) | Si possono selezionare più tecniche tra 33 voci, compresa «Altro». Le categorie filtrano le foto. La prima tecnica determina il titolo automatico. Le preferite vengono prima. Anche la modifica dispone del selettore fotografico. |
+| [Esplora](https://app.escoapesca.it/trova-uscita) | La ricerca considera ogni tecnica dell’uscita. Mostra le uscite future compatibili con i filtri, comprese le proprie e quelle confermate, se visibili, con iscrizioni aperte e posti liberi. In primo piano compaiono temporaneamente i gruppi cresciuti dall’ultimo aggiornamento. |
 | [Uscite](https://app.escoapesca.it/mie-uscite) | L’organizzatore decide sulle richieste, conferma l’uscita, cambia la capienza e gestisce le iscrizioni. Le uscite nascoste dal proprio storico si possono ripristinare. |
 | [Avvisi](https://app.escoapesca.it/notifiche) | Lettura, eliminazione singola o delle notifiche lette nella lista caricata. Il badge dell’app installata dipende dal supporto del sistema e dai permessi. |
 | [Profilo](https://app.escoapesca.it/profilo) | Preferenze, tecniche, disponibilità e distanza indicativa. Le distanze sono stime tra località e non richiedono la posizione del dispositivo. |
@@ -24,7 +24,7 @@ La [homepage](../index.html) presenta la Beta aperta nel Lazio, sei situazioni s
 1. Accettare almeno una persona. Confermare quando si è deciso che l’uscita si farà. Le richieste pendenti restano da valutare.
 2. Scegliere separatamente se chiudere le iscrizioni. Per accogliere altri pescatori usare **Il tuo gruppo → Modifica posti** o **Riapri iscrizioni**. La capienza va da 2 a 20 persone, organizzatore compreso.
 3. Chi viene accettato dopo la conferma entra nel gruppo confermato. Nelle uscite protette i dettagli riservati restano separati dalla scheda pubblica. Nelle uscite libere il ritrovo inserito nel campo pubblico è visibile tramite il link.
-4. Dopo l’uscita il partecipante può scegliere se contribuire con le stelle alla media dell’organizzatore. I commenti e i voti non condivisi restano privati.
+4. Se l’uscita non si è svolta, basta rispondere «No» e inviare. In caso contrario si assegna un voto da 1 a 5 stelle. Il partecipante sceglie se includerlo nella media dell’organizzatore. I commenti e i voti non condivisi restano privati.
 
 Le uscite sono create dai pescatori. Il progetto «Occasioni di pesca» resta sospeso e non genera proposte o notifiche automatiche.
 
@@ -40,6 +40,7 @@ Il monitoraggio mostra la sessione, la risposta del database e gli esiti delle c
 
 | Rilascio | Modifiche e verifiche |
 | --- | --- |
+| [0.1.14 · 21 dicembre](https://github.com/svendetti/escoapesca/commit/59cfe8751135acf02bedc082bc46c9bd42fdb41d) | Tecniche multiple, 33 immagini, categorie, ricerca e avvisi. Feedback senza voto per uscite non svolte. Servizi email v6 e push v5. Superati 171 test Vitest, 2 test Node del client, 13 test email e push e 149 controlli API in Docker. Verificate 69 risorse dell’app, 7 del sito e una scheda pubblica. [CI](https://github.com/svendetti/escoapesca/actions/runs/50873247319) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50873245827) riusciti. |
 | [0.1.13 · 19 dicembre](https://github.com/svendetti/escoapesca/commit/2ca270eaee1a473cd1c02b03def412438bfda592) | Revisione dei documenti, dei collegamenti e della registrazione. Avviso prima del passaggio a Google Maps. Catalogo aggiornato con `legal_document_versions` senza modificare lo storico. Provati il contratto SQL 026 e la riapplicazione in Docker con rollback. Superati 166 test Vitest, 2 test Node del client e 13 test dei servizi email e push. Verificati 36 file distribuiti dell’app e 7 risorse del sito. Controllate home, accesso e registrazione senza creare nuovi utenti reali. [CI](https://github.com/svendetti/escoapesca/actions/runs/50515532629) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50515531538) riusciti. |
 | [0.1.12 · 19 dicembre](https://github.com/svendetti/escoapesca/commit/e0a10a723085b78734d90a7cb9cccc6f09bc6c3a) | Cancellazione account, moderazione dei contenuti e recupero senza rete. Migrazione `account_and_content_safety`. Superati 25 contratti SQL, 148 verifiche API in Docker, 166 test Vitest, 2 test Node del client e 13 test dei servizi email e push. Verificati 33 file distribuiti. [CI](https://github.com/svendetti/escoapesca/actions/runs/50483497127) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50483496002) riusciti. |
 | [0.1.11 · 18 dicembre](https://github.com/svendetti/escoapesca/commit/dac6c4bcdf6e5c98f9b2349a5d2f41084a7d8769) | Nove nuove miniature WebP, selezione fotografica estesa al catalogo e rimozione della didascalia dalle copertine. Nessuna nuova migrazione o funzione Edge. 163 test Vitest e 2 test Node del client superati. [CI applicativa](https://github.com/svendetti/escoapesca/actions/runs/50246898485) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50246896579) riusciti. |

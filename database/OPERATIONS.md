@@ -1,5 +1,7 @@
 # Operazioni database · Beta Lazio
 
+La [versione 0.1.14](../docs/README.md) aggiunge 20 voci al catalogo e rende il voto obbligatorio solo per le uscite svolte. La migrazione locale `20261220120000_feedback_and_techniques.sql` corrisponde alla remota `20261221135647`. La migrazione `20261220121000_multiple_trip_techniques.sql` corrisponde alla remota `20261221135650`. La tecnica principale resta in `technique_id`. Le ulteriori scelte sono in `extra_technique_ids`. Le funzioni `process-email-outbox` v6 e `process-push-outbox` v5 conservano la verifica JWT.
+
 La [versione 0.1.13](../docs/README.md) attiva le revisioni di Privacy e Termini del 19 dicembre 2026. La migrazione locale `20261219133000_legal_document_versions.sql` corrisponde alla remota `20261219171127`. Le nuove iscrizioni registrano la presa visione dell’informativa e l’accettazione dei Termini. Lo storico non viene riassegnato. Il seed lascia invariate le revisioni presenti. Per le prove isolate usare il contratto 026.
 
 Lo schema usa PostgreSQL 17 su Supabase, Auth per l’identità e Storage per le foto profilo private. La [versione 0.1.12](../docs/README.md) usa la migrazione `account_and_content_safety` per la coda di cancellazione e le segnalazioni. Il file locale `20261218170000` corrisponde alla migrazione remota `20261219114633`.
