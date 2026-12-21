@@ -1,6 +1,6 @@
 # EscoAPesca · Stato della Beta Lazio
 
-**Versione pubblicata il 21 dicembre 2026 — 0.1.14** · [Codice distribuito `59cfe87`](https://github.com/svendetti/escoapesca/commit/59cfe8751135acf02bedc082bc46c9bd42fdb41d) · Sites 64
+**Versione pubblicata il 21 dicembre 2026 — 0.1.15** · [Codice distribuito `89e471d`](https://github.com/svendetti/escoapesca/commit/89e471d681812ccf7832da5441f2096e504d2d31) · Sites 65
 
 [Sito pubblico](https://www.escoapesca.it/) · [Applicazione](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
 
@@ -40,6 +40,7 @@ Il monitoraggio mostra la sessione, la risposta del database e gli esiti delle c
 
 | Rilascio | Modifiche e verifiche |
 | --- | --- |
+| [0.1.15 · 21 dicembre](https://github.com/svendetti/escoapesca/commit/89e471d681812ccf7832da5441f2096e504d2d31) | Modulo di creazione e modifica semplificato, tecniche in evidenza, riepilogo compatto, comando «Deseleziona tutte», scelta diretta tra mare e acqua dolce. Superati 172 test Vitest e 2 controlli Node. Provato il selettore a cinque larghezze e verificata la conservazione del titolo personalizzato, della data e della zona. Verificate 69 risorse dell’app e 7 del sito. Nessuna modifica al backend. |
 | [0.1.14 · 21 dicembre](https://github.com/svendetti/escoapesca/commit/59cfe8751135acf02bedc082bc46c9bd42fdb41d) | Tecniche multiple, 33 immagini, categorie, ricerca e avvisi. Feedback senza voto per uscite non svolte. Servizi email v6 e push v5. Superati 171 test Vitest, 2 test Node del client, 13 test email e push e 149 controlli API in Docker. Verificate 69 risorse dell’app, 7 del sito e una scheda pubblica. [CI](https://github.com/svendetti/escoapesca/actions/runs/50873247319) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50873245827) riusciti. |
 | [0.1.13 · 19 dicembre](https://github.com/svendetti/escoapesca/commit/2ca270eaee1a473cd1c02b03def412438bfda592) | Revisione dei documenti, dei collegamenti e della registrazione. Avviso prima del passaggio a Google Maps. Catalogo aggiornato con `legal_document_versions` senza modificare lo storico. Provati il contratto SQL 026 e la riapplicazione in Docker con rollback. Superati 166 test Vitest, 2 test Node del client e 13 test dei servizi email e push. Verificati 36 file distribuiti dell’app e 7 risorse del sito. Controllate home, accesso e registrazione senza creare nuovi utenti reali. [CI](https://github.com/svendetti/escoapesca/actions/runs/50515532629) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50515531538) riusciti. |
 | [0.1.12 · 19 dicembre](https://github.com/svendetti/escoapesca/commit/e0a10a723085b78734d90a7cb9cccc6f09bc6c3a) | Cancellazione account, moderazione dei contenuti e recupero senza rete. Migrazione `account_and_content_safety`. Superati 25 contratti SQL, 148 verifiche API in Docker, 166 test Vitest, 2 test Node del client e 13 test dei servizi email e push. Verificati 33 file distribuiti. [CI](https://github.com/svendetti/escoapesca/actions/runs/50483497127) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50483496002) riusciti. |
