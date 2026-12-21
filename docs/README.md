@@ -13,7 +13,7 @@ La [homepage](../index.html) presenta la Beta aperta nel Lazio, sei situazioni s
 | Dove | Comportamento |
 | --- | --- |
 | [Home](https://app.escoapesca.it/attivita) | Mostra il prossimo impegno, le azioni richieste e le uscite della community selezionate in base al profilo. |
-| [Proponi](https://app.escoapesca.it/crea-uscita) | Si possono selezionare più tecniche tra 33 voci, compresa «Altro». Le categorie filtrano le foto. La prima tecnica determina il titolo automatico. Le preferite vengono prima. Anche la modifica dispone del selettore fotografico. |
+| [Proponi](https://app.escoapesca.it/crea-uscita) | Si possono selezionare più tecniche tra 33 voci, compresa «Altro». Il menu «Scegli dall’elenco» presenta le categorie. Il carosello mostra prima sei tecniche in evidenza, poi le altre preferite. Con almeno due scelte compare «Deseleziona tutte». La prima tecnica determina il titolo automatico. Anche la modifica dispone del selettore fotografico. |
 | [Esplora](https://app.escoapesca.it/trova-uscita) | La ricerca considera ogni tecnica dell’uscita. Mostra le uscite future compatibili con i filtri, comprese le proprie e quelle confermate, se visibili, con iscrizioni aperte e posti liberi. In primo piano compaiono temporaneamente i gruppi cresciuti dall’ultimo aggiornamento. |
 | [Uscite](https://app.escoapesca.it/mie-uscite) | L’organizzatore decide sulle richieste, conferma l’uscita, cambia la capienza e gestisce le iscrizioni. Le uscite nascoste dal proprio storico si possono ripristinare. |
 | [Avvisi](https://app.escoapesca.it/notifiche) | Lettura, eliminazione singola o delle notifiche lette nella lista caricata. Il badge dell’app installata dipende dal supporto del sistema e dai permessi. |

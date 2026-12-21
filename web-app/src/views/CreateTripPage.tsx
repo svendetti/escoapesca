@@ -280,6 +280,7 @@ export function CreateTripPage() {
         errors={errors}
         saving={saving}
         favorites={favorites}
+        startAtFirst={values === defaults}
         submitLabel="Vedi anteprima"
         savingLabel="Pubblicazione…"
         onChange={changeValues}

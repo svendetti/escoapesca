@@ -1,9 +1,9 @@
 import { localDay } from "../lib/locality";
-import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useId, useRef, type ChangeEvent, type FormEvent } from "react";
 import { CoastalZoneCombobox } from "./CoastalZoneCombobox";
 import { FormError } from "./FormError";
 import { Notice } from "./Notice";
-import { techniqueGroups } from "../lib/techniqueGroups";
+import { shortTechniqueLabel } from "../lib/techniqueGroups";
 import { TechniqueOptions } from "./TechniqueOptions";
 import { TechniquePicker } from "./TechniquePicker";
 import { LAZIO_PROVINCES } from "../types/domain";
@@ -17,6 +17,7 @@ import { automaticTripTitle, zoneFieldLabel, selectedTechniques, toggleTechnique
 
 type TripFormProps = {
   favorites?: number[];
+  startAtFirst?: boolean;
   values: TripValues;
   techniques: CatalogItem[];
   errors: FieldErrors<TripValues>;
@@ -40,6 +41,7 @@ function followingDate(value: string) {
 
 export function TripForm({
   favorites,
+  startAtFirst,
   values,
   techniques,
   errors,
@@ -118,61 +120,60 @@ export function TripForm({
 
   const provinceOptions = values.waterType === "sea" ? LAZIO_COASTAL_PROVINCES : LAZIO_PROVINCES;
   const ids = selectedTechniques(values);
-  const [photoGroup, setPhotoGroup] = useState("Tutte");
-  const groups = techniqueGroups(techniques);
-  const visible = groups.find(group => group.label === photoGroup)?.items ?? techniques;
+  const allSelected = ids.length > 0 && ids.length === techniques.length;
   const toggle = (id: number) => change(toggleTechnique(values, id));
+  function clearTechniques() {
+    change({ ...values, techniqueId: "", extraTechniqueIds: [] });
+    formRef.current?.querySelector<HTMLButtonElement>(".picture-choices button")?.focus();
+  }
   const proposedTitle = values.title || titleFor(values);
 
   return (
     <form ref={formRef} className="profile-form trip-create-form" onSubmit={(event) => { pendingInvalidFocus.current = true; onSubmit(event); }} noValidate>
       <fieldset>
         <legend>Che uscita proponi</legend>
-        <p>Puoi scegliere più tecniche. La prima compare nel titolo automatico.</p>
-        {groups.length > 1 && (
-          <div className="technique-filters" role="group" aria-label="Filtra le immagini per categoria">
-            {["Tutte", ...groups.map(group => group.label)].map(label => (
-              <button type="button" key={label} aria-pressed={photoGroup === label}
-                onClick={() => setPhotoGroup(label)}>{label}</button>
+        <p className="technique-hint">Scegli una o più tecniche. La prima compare nel titolo automatico.</p>
+        <div className="technique-choice">
+          <TechniquePicker startAtFirst={startAtFirst} techniques={techniques} favorites={favorites} selected={values.techniqueId}
+            extras={values.extraTechniqueIds} onSelect={toggle} />
+          {ids.length > 0 && (
+            <div className="technique-selections" role="group" aria-label="Tecniche selezionate">
+              {ids.map(id => {
+                const item = techniques.find(technique => technique.id === id);
+                const label = item ? shortTechniqueLabel(item) : "Tecnica non disponibile";
+                return (
+                  <button type="button" key={id} aria-label={`Rimuovi ${label}`} onClick={() => toggle(id)}>
+                    {label} <span aria-hidden="true">×</span>
+                  </button>
+                );
+              })}
+              {ids.length > 1 && (
+                <button type="button" className="clear-techniques" onClick={clearTechniques}>
+                  Deseleziona tutte
+                </button>
+              )}
+            </div>
+          )}
+          <select name="techniqueId" aria-label="Scegli dall’elenco" {...fieldErrorProps("techniqueId")}
+            value="" disabled={allSelected}
+            onChange={event => { if (event.target.value) toggle(Number(event.target.value)); }}>
+            <option value="">{allSelected ? "Tutte selezionate" : "Scegli dall’elenco"}</option>
+            <TechniqueOptions techniques={techniques.filter(item => !ids.includes(item.id))} />
+          </select>
+          <FormError id={errorId("techniqueId")} message={errors.techniqueId} />
+        </div>
+        <div className="choice-group" role="radiogroup" aria-labelledby={`${formId}-water`}>
+          <span className="group-label" id={`${formId}-water`}>Tipo di acqua</span>
+          <div className="trip-water-options">
+            {["sea", "freshwater"].map(type => (
+              <label className="choice-chip" key={type}>
+                <input type="radio" name="waterType" {...fieldErrorProps("waterType")}
+                  value={type} checked={values.waterType === type} onChange={updateText} />
+                <span>{type === "sea" ? "Mare" : "Acqua dolce"}</span>
+              </label>
             ))}
           </div>
-        )}
-        <TechniquePicker key={photoGroup} techniques={visible} favorites={favorites} selected={values.techniqueId}
-          extras={values.extraTechniqueIds} onSelect={toggle} />
-        {ids.length > 0 && (
-          <div className="technique-selections" role="group" aria-label="Tecniche selezionate">
-            {ids.map(id => {
-              const label = techniques.find(item => item.id === id)?.label;
-              return <button type="button" key={id}
-                aria-label={`Rimuovi ${label}`} onClick={() => toggle(id)}>{label} ×</button>;
-            })}
-          </div>
-        )}
-        <div className="form-grid">
-          <label>
-            {ids.length ? "Aggiungi tecnica" : "Tecnica"}
-            <select name="techniqueId" {...fieldErrorProps("techniqueId")} value=""
-              disabled={ids.length === techniques.length && ids.length > 0}
-              onChange={event => {
-                if (!event.target.value) return;
-                const id = Number(event.target.value);
-                if (!visible.some(item => item.id === id)) setPhotoGroup("Tutte");
-                toggle(id);
-              }}>
-              <option value="">{ids.length === techniques.length && ids.length ? "Tutte selezionate" : "Seleziona"}</option>
-              <TechniqueOptions techniques={techniques.filter(item => !ids.includes(item.id))} />
-            </select>
-            <FormError id={errorId("techniqueId")} message={errors.techniqueId} />
-          </label>
-          <label>
-            Tipo di acqua
-            <select name="waterType" {...fieldErrorProps("waterType")} value={values.waterType} onChange={updateText}>
-              <option value="">Seleziona</option>
-              <option value="sea">Mare</option>
-              <option value="freshwater">Acqua dolce</option>
-            </select>
-            <FormError id={errorId("waterType")} message={errors.waterType} />
-          </label>
+          <FormError id={errorId("waterType")} message={errors.waterType} />
         </div>
         <div className="choice-group">
           <span className="group-label">Visibilità della località</span>

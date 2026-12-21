@@ -1,10 +1,10 @@
 # EscoAPesca — landing pubblica e Beta
 
-**[Beta Lazio 0.1.14](docs/README.md)** · 21 dicembre 2026 · [Sito](https://www.escoapesca.it/) · [App](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
+**[Beta Lazio 0.1.15](docs/README.md)** · 21 dicembre 2026 · [Sito](https://www.escoapesca.it/) · [App](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
 
 EscoAPesca aiuta i pescatori maggiorenni del Lazio a trovare compagni, proporre uscite e decidere con chi condividere il punto di ritrovo. La Beta misura le uscite effettivamente svolte tra persone che prima non si conoscevano.
 
-In **Proponi** e **Modifica** si possono scegliere più tecniche tra 33 voci, compresa «Altro». Le foto si filtrano per categoria e il menu raggruppa le tecniche. In creazione le preferite vengono prima. Le copertine non hanno più la dicitura sovrapposta.
+In **Proponi** e **Modifica** si possono scegliere più tecniche tra 33 voci, compresa «Altro». Le foto iniziano con sei tecniche in evidenza, seguite in creazione dalle altre preferite. Il menu raggruppa le tecniche per categoria. Le copertine non hanno più la dicitura sovrapposta.
 
 ## Orientamento
 
@@ -27,7 +27,7 @@ La sezione **Ti riconosci?** presenta sei situazioni. Su smartphone si scorre in
 
 Sito e app condividono il logo EscoAPesca e la palette Notturna. La homepage carica solo Outfit. Le pagine legali e l’app usano anche Work Sans. I caratteri sono distribuiti localmente con le relative licenze. La homepage offre immagini AVIF con alternative WebP e un taglio verticale per la foto di apertura su telefono. Le immagini sono illustrative. Il tipo di acqua proviene dai dati strutturati dell’uscita. Le illustrazioni non identificano il luogo esatto.
 
-GitHub Pages pubblica il sito statico da `main`. L’app segue un [rilascio separato](DEPLOYMENT.md). La 0.1.14 estende la ricerca e gli avvisi alle tecniche aggiuntive. Se l’uscita non si è svolta, il feedback si invia senza stelle. La registrazione distingue la lettura dell’informativa dall’accettazione dei Termini.
+GitHub Pages pubblica il sito statico da `main`. L’app segue un [rilascio separato](DEPLOYMENT.md). La 0.1.15 affianca Mare e Acqua dolce e permette di rimuovere tutte le tecniche con un solo tocco. Se l’uscita non si è svolta, il feedback si invia senza stelle. La registrazione distingue la lettura dell’informativa dall’accettazione dei Termini.
 
 Il simbolo, la scritta e la favicon si modificano in `assets/logo-mark.svg`, `assets/wordmark.svg` e `assets/favicon.svg`. Dopo aver installato le dipendenze in `web-app`, eseguire `node web-app/scripts/build-icons.mjs` dalla radice per rigenerare il marchio orizzontale, le icone e le varianti per l’app. Controllare le modifiche in `assets/` e `web-app/public/` prima del commit.
 

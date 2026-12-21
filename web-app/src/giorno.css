@@ -218,32 +218,74 @@
   background: none;
   border: 0;
 }
-.technique-filters,
+.trip-create-form .technique-hint {
+  margin: 0;
+  color: var(--night-muted);
+  font-size: .95rem;
+}
+.technique-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.technique-choice select {
+  color: var(--ocean);
+  text-align: center;
+  font-weight: 600;
+}
+.technique-picker + select { margin-top: 8px; }
 .technique-selections {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  column-gap: 8px;
 }
-.technique-filters button,
 .technique-selections button {
-  min-height: 40px;
+  min-height: 44px;
   max-width: 100%;
-  padding: 6px 11px;
-  border-radius: 20px;
-  border: 1px solid var(--night-border);
-  background: var(--night-background);
-  color: var(--night-text);
-  font: 500 .9rem Outfit, sans-serif;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ocean);
+  font: 500 .875rem Outfit, sans-serif;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
-.technique-filters button[aria-pressed="true"] {
-  background: var(--ocean);
-  color: var(--night-background);
+.technique-selections .clear-techniques {
+  margin-inline-start: auto;
+  color: var(--night-muted);
+  font-size: .8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.technique-selections button {
-  color: var(--ocean);
+.technique-selections button span {
+  font-size: 1.125rem;
+  vertical-align: middle;
+}
+.trip-water-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.trip-water-options .choice-chip span {
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 12px;
+  font: 600 1rem Outfit, sans-serif;
+  padding-inline: 4px;
+}
+.trip-water-options input:checked + span {
   border-color: var(--ocean);
+  color: var(--ocean);
+  background: var(--night-surface-raised);
+}
+.trip-water-options input:checked + span::before {
+  content: "✓";
+  margin-right: 5px;
+}
+.trip-water-options input:focus-visible + span,
+.technique-selections button:focus-visible {
+  outline: 2px solid var(--night-text);
+  outline-offset: 2px;
 }
 .profile-techniques > span {
   display: block;

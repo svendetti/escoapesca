@@ -25,3 +25,8 @@ export function techniqueGroups(techniques: CatalogItem[]) {
     label, items: items.sort((a, b) => a.label.localeCompare(b.label, "it")),
   })).filter(group => group.items.length > 0);
 }
+
+// Keep the full catalog name in the menu and use the short name on cards and chips.
+export function shortTechniqueLabel(item: CatalogItem) {
+  return item.slug === "sabiki" ? "Sabiki" : item.label;
+}

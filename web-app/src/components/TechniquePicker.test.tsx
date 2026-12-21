@@ -1,6 +1,8 @@
 import { existsSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
+import { EMPTY_TRIP } from "../types/domain";
+import { TripForm } from "./TripForm";
 import { TechniquePicker } from "./TechniquePicker";
 import { techniqueGroups } from "../lib/techniqueGroups";
 import { TechniqueOptions } from "./TechniqueOptions";
@@ -15,7 +17,7 @@ const techniques = [
   "drifting", "live-bait", "bombarda", "sabiki",
 ].map((slug, index) => ({ id: index + 1, slug, label: slug }));
 
-it("shows every technique with its own local thumbnail and keeps favorites first", () => {
+it("shows every technique with its own local thumbnail and prioritizes familiar techniques before favorites", () => {
   const html = renderToStaticMarkup(
     <TechniquePicker techniques={techniques} favorites={[8]} selected={12} onSelect={() => {}} />,
   );
@@ -23,7 +25,11 @@ it("shows every technique with its own local thumbnail and keeps favorites first
   expect(images).toHaveLength(techniques.length);
   expect(new Set(images).size).toBe(techniques.length);
   for (const image of images) expect(existsSync(`public${image}`)).toBe(true);
-  expect(html.indexOf(">fly-fishing<")).toBeLessThan(html.indexOf(">surfcasting<"));
+  const labels = Array.from(html.matchAll(/<span>([^<]+)<\/span>/g), match => match[1]);
+  expect(labels.slice(0, 7)).toEqual([
+    "surfcasting", "spinning", "bolognese", "bottom-fishing", "carpfishing", "feeder", "fly-fishing",
+  ]);
+  expect(labels.at(-1)).toBe("other");
   expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
   expect(html).toMatch(/aria-pressed="true"[^>]*><img [^>]*kayak-fishing/);
 });
@@ -63,4 +69,23 @@ it("mantiene tutte le 33 voci una sola volta nel menu e nei gruppi fotografici",
 it("mantiene visibili le nuove tecniche senza categoria", () => {
   const unknown = { id: 100, slug: "new", label: "Nuova" };
   expect(techniqueGroups([unknown])).toEqual([{ label: "Altro", items: [unknown] }]);
+});
+
+it("mantiene il menu raggruppato, il riepilogo breve e le due scelte di acqua", () => {
+  const catalog = techniques.map(item => item.slug === "sabiki"
+    ? { ...item, label: "Pesca dalla barca con il sabiki" } : item);
+  const sabiki = catalog.find(item => item.slug === "sabiki")!;
+  const html = renderToStaticMarkup(
+    <TripForm techniques={catalog} errors={{}} saving={false} submitLabel="Vedi anteprima"
+      savingLabel="Attendi" onChange={() => {}} onSubmit={event => event.preventDefault()}
+      values={{ ...EMPTY_TRIP, techniqueId: 1, extraTechniqueIds: [sabiki.id], waterType: "sea" }} />,
+  );
+  expect(html).not.toContain("technique-filters");
+  expect(html).toContain("Scegli dall’elenco");
+  expect(html).toContain("<optgroup");
+  expect(html).toContain('aria-label="Rimuovi Sabiki"');
+  expect(html).toContain("Deseleziona tutte");
+  expect(html.match(/name="waterType"/g)).toHaveLength(2);
+  expect(html).not.toMatch(/<select[^>]+name="waterType"/);
+  expect(html).toContain("Acqua dolce");
 });

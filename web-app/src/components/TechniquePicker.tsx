@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { shortTechniqueLabel } from "../lib/techniqueGroups";
 import type { CatalogItem, TripValues } from "../types/domain";
 
 const photos = new Map([
@@ -37,7 +38,11 @@ const photos = new Map([
   ["other", "acqua-generica-480"],
 ]);
 
+// Editorial order, independent of the catalog IDs and the order chosen for the trip.
+const featured = ["surfcasting", "spinning", "bolognese", "bottom-fishing", "carpfishing", "feeder"];
+
 type Props = {
+  startAtFirst?: boolean;
   techniques: CatalogItem[];
   favorites?: number[];
   extras?: number[];
@@ -45,11 +50,20 @@ type Props = {
   onSelect: (id: number) => void;
 };
 
-export function TechniquePicker({ techniques, favorites = [], extras = [], selected, onSelect }: Props) {
+export function TechniquePicker({ startAtFirst = false, techniques, favorites = [], extras = [], selected, onSelect }: Props) {
   const strip = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
-  const items = [...techniques].sort((a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)));
+  function priority(item: CatalogItem) {
+    const index = featured.indexOf(item.slug);
+    if (index >= 0) return index;
+    if (item.slug === "other") return featured.length + 2;
+    return favorites.includes(item.id) ? featured.length : featured.length + 1;
+  }
+  const items = [...techniques].sort((a, b) => priority(a) - priority(b));
   const current = items.findIndex(item => item.id === (extras.at(-1) ?? selected));
+
+  // A suggestion from the profile should not scroll a new trip past the first photos.
+  const lastRevealed = useRef(startAtFirst ? current : -1);
 
   useEffect(() => {
     const row = strip.current;
@@ -72,6 +86,8 @@ export function TechniquePicker({ techniques, favorites = [], extras = [], selec
   // Reveal a restored draft or a selection from the native menu without moving the page.
   useEffect(() => {
     const row = strip.current;
+    if (lastRevealed.current === current) return;
+    lastRevealed.current = current;
     const card = row?.children[current];
     if (!row || !card) return;
     const viewport = row.getBoundingClientRect();
@@ -80,7 +96,7 @@ export function TechniquePicker({ techniques, favorites = [], extras = [], selec
       const left = rect.left - viewport.left - (viewport.width - rect.width) / 2;
       row.scrollBy({ left, behavior: Math.abs(left) > viewport.width ? "instant" : "auto" });
     }
-  }, [current, selected]);
+  }, [current]);
 
   function page(direction: number) {
     const row = strip.current;
@@ -113,7 +129,7 @@ export function TechniquePicker({ techniques, favorites = [], extras = [], selec
             onClick={() => onSelect(item.id)}>
             <img src={`/images/notturna/${photos.get(item.slug) ?? "acqua-generica-480"}.webp`}
               alt="" width="360" height="240" loading="lazy" decoding="async" />
-            <span>{item.label}</span>
+            <span>{shortTechniqueLabel(item)}</span>
           </button>
         ))}
       </div>
