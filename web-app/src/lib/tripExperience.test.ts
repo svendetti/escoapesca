@@ -1,7 +1,17 @@
+import { EMPTY_TRIP } from "../types/domain";
 import { describe, expect, it } from "vitest";
-import { automaticTripTitle, formatTripSchedule, zoneFieldLabel } from "./tripExperience";
+import { selectedTechniques, toggleTechnique, automaticTripTitle, formatTripSchedule, zoneFieldLabel } from "./tripExperience";
 
 describe("trip experience", () => {
+  it("mantiene l’ordine e promuove la seconda tecnica se si toglie la prima", () => {
+    const trip = toggleTechnique(toggleTechnique(EMPTY_TRIP, 2), 8);
+    expect(selectedTechniques(trip)).toEqual([2, 8]);
+    const one = toggleTechnique(trip, 2);
+    expect(one.techniqueId).toBe(8);
+    expect(one.extraTechniqueIds).toEqual([]);
+    expect(toggleTechnique(one, 8).techniqueId).toBe("");
+  });
+
   it("compone un titolo breve dai dettagli già scelti", () => {
     expect(automaticTripTitle("Spinning", "Ostia")).toBe("Spinning — Ostia");
     expect(automaticTripTitle("", "Lago di Bracciano")).toBe("Uscita a Lago di Bracciano");

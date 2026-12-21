@@ -144,7 +144,7 @@ export function TripDetailPage() {
           <h1>{trip.title}</h1>
           <p>{formatTripSchedule(trip.startsAt, trip.endsAt, trip.endPrecision)}</p>
           <dl className="trip-data-list trip-hero-facts" aria-label="Informazioni sull’uscita">
-            <div><dt>Tecnica</dt><dd>{trip.techniqueName}</dd></div>
+            <div><dt>Tecniche</dt><dd>{trip.techniqueName}</dd></div>
             <div><dt>Acqua</dt><dd>{trip.waterType === "sea" ? "Mare" : "Acqua dolce"}</dd></div>
             <div><dt>Zona pubblica</dt><dd>{trip.publicZone} · {trip.provinceCode}</dd></div>
             <div><dt>Partecipanti totali</dt><dd>{trip.maxParticipants}, organizzatore incluso</dd></div>
@@ -206,7 +206,7 @@ export function TripDetailPage() {
       {canLeaveFeedback && (
         <section className="trip-detail-card">
           <h2>L’uscita è terminata</h2>
-          <p>Dicci se si è svolta davvero: bastano pochi secondi e il risultato resta privato.</p>
+          <p>Se l’uscita non si è svolta, puoi rispondere «No» senza dare stelle.</p>
           <Link className="button button-primary" to={`/uscite/${trip.id}/feedback`}>Lascia il feedback</Link>
         </section>
       )}

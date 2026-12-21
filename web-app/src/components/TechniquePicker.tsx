@@ -14,21 +14,42 @@ const photos = new Map([
   ["bolentino", "bolentino-360"],
   ["trolling", "trolling-360"],
   ["kayak-fishing", "kayak-fishing-360"],
+  ["pole-fishing", "pole-fishing-360"],
+  ["lake-trout", "lake-trout-360"],
+  ["stream-trout", "stream-trout-360"],
+  ["black-bass", "black-bass-360"],
+  ["boat-fishing", "boat-fishing-360"],
+  ["long-casting", "long-casting-360"],
+  ["big-game", "big-game-360"],
+  ["shore-fishing", "shore-fishing-360"],
+  ["english-fishing", "english-fishing-360"],
+  ["bottom-fishing", "bottom-fishing-360"],
+  ["fixed-pole", "fixed-pole-360"],
+  ["beach-ledgering", "beach-ledgering-360"],
+  ["rock-fishing", "rock-fishing-360"],
+  ["light-rock-fishing", "light-rock-fishing-360"],
+  ["shore-jigging", "shore-jigging-360"],
+  ["vertical-jigging", "vertical-jigging-360"],
+  ["drifting", "drifting-360"],
+  ["live-bait", "live-bait-360"],
+  ["bombarda", "bombarda-360"],
+  ["sabiki", "sabiki-360"],
   ["other", "acqua-generica-480"],
 ]);
 
 type Props = {
   techniques: CatalogItem[];
   favorites?: number[];
+  extras?: number[];
   selected: TripValues["techniqueId"];
   onSelect: (id: number) => void;
 };
 
-export function TechniquePicker({ techniques, favorites = [], selected, onSelect }: Props) {
+export function TechniquePicker({ techniques, favorites = [], extras = [], selected, onSelect }: Props) {
   const strip = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
   const items = [...techniques].sort((a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)));
-  const current = items.findIndex(item => item.id === selected);
+  const current = items.findIndex(item => item.id === (extras.at(-1) ?? selected));
 
   useEffect(() => {
     const row = strip.current;
@@ -70,12 +91,12 @@ export function TechniquePicker({ techniques, favorites = [], selected, onSelect
 
   if (!items.length) return null;
   return (
-    <div className="technique-picker" role="group" aria-label="Scegli la tecnica di pesca">
+    <div className="technique-picker" role="group" aria-label="Scegli una o più tecniche di pesca">
       <button type="button" className="technique-arrow prev" aria-label="Tecniche precedenti"
         disabled={edges.start} onClick={() => page(-1)} />
       <div className="picture-choices" ref={strip}>
         {items.map((item, index) => (
-          <button type="button" key={item.id} aria-pressed={selected === item.id}
+          <button type="button" key={item.id} aria-pressed={selected === item.id || extras.includes(item.id)}
             tabIndex={index === Math.max(0, current) ? 0 : -1}
             onKeyDown={event => {
               const next: Record<string, number> = {

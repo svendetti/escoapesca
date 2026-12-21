@@ -95,8 +95,8 @@ check("login after recovery",status == 200 and recovered["user"]["id"] == probe)
 probe_token = recovered["access_token"]
 now = dt.datetime.now(dt.timezone.utc)
 
-def trip():
-    status, data = call("/rest/v1/fishing_trips", ot, {"organizer_user_id": org, "title": "Uscita sintetica QA", "technique_id": 1, "water_type": "sea", "starts_at": (now + dt.timedelta(days=2)).isoformat(), "ends_at": (now + dt.timedelta(days=2, hours=4)).isoformat(), "province_code": "RM", "public_zone": "Zona test", "max_participants": 2, "recommended_level": "any", "description": "Solo collaudo isolato", "trip_type": "protected", "status": "open"})
+def trip(mixed=False):
+    status, data = call("/rest/v1/fishing_trips", ot, {"organizer_user_id": org, "title": "Uscita sintetica QA", "technique_id": 2 if mixed else 1, "extra_technique_ids": [1] if mixed else [], "water_type": "sea", "starts_at": (now + dt.timedelta(days=2)).isoformat(), "ends_at": (now + dt.timedelta(days=2, hours=4)).isoformat(), "province_code": "RM", "public_zone": "Zona test", "max_participants": 2, "recommended_level": "any", "description": "Solo collaudo isolato", "trip_type": "protected", "status": "open"})
     check("create trip", status == 201)
     return data[0]["id"]
 
@@ -110,7 +110,9 @@ prefs = community("preferences",pt,target=org)
 check("preferences scoped to viewer",prefs["displayName"]=="QA participant" and prefs["techniqueIds"]==[1] and "bio" not in prefs)
 check("alerts off by default", not community("alerts", pt))
 check("opt in", community("alerts", pt, text="on"))
-tid = trip()
+tid = trip(mixed=True)
+mixed_rows = [t for t in rpc("search_fishing_trips", pt, {"p_technique_id": 1}) if t["id"] == tid]
+check("secondary technique filter", len(mixed_rows) == 1 and mixed_rows[0]["technique_name"] == "Spinning, Surfcasting")
 check("one matching alert", local_sql(f"select count(*) from notifications where user_id='{part}' and notification_type='trip_match'") == "1")
 check("no unsolicited alert", local_sql(f"select count(*) from notifications where user_id='{probe}' and notification_type='trip_match'") == "0")
 check("organizer profile", community("profile",pt,tid,org)["level"]=="intermediate")

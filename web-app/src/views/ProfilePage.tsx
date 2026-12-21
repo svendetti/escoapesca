@@ -1,3 +1,4 @@
+import { techniqueGroups } from "../lib/techniqueGroups";
 import { SafetyList } from "../components/Community";
 import { AccountDeletion } from "../components/AccountDeletion";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -238,14 +239,19 @@ export function ProfilePage() {
           </div>
           <div className="choice-group">
             <span className="group-label">Tecniche praticate</span>
-            <div className="chip-grid">
-              {techniques.map((item) => (
-                <label className={`choice-chip ${values.techniqueIds.includes(item.id) ? "selected" : ""}`} key={item.id}>
-                  <input checked={values.techniqueIds.includes(item.id)} type="checkbox" onChange={() => toggleId("techniqueIds", item.id)} />
-                  <span>{item.label}</span>
-                </label>
-              ))}
-            </div>
+            {techniqueGroups(techniques).map(({ label, items }) => (
+              <div key={label} className="profile-techniques" role="group" aria-label={label}>
+                {(items.length > 1 || items[0].label !== label) && <span>{label}</span>}
+                <div className="chip-grid">
+                  {items.map((item) => (
+                    <label className={`choice-chip ${values.techniqueIds.includes(item.id) ? "selected" : ""}`} key={item.id}>
+                      <input checked={values.techniqueIds.includes(item.id)} type="checkbox" onChange={() => toggleId("techniqueIds", item.id)} />
+                      <span>{item.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
             <FormError message={errors.techniqueIds} />
           </div>
         </fieldset>

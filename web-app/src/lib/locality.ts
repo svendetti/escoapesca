@@ -1,7 +1,7 @@
 // GeoNames IT, CC BY 4.0. Lazio only, rounded to hundredths of a degree.
 import centres from "./lazioCentres.json";
 import { findCoastalZone } from "./lazioCoastalZones";
-import type { FishingTripDiscovery, ProfileValues } from "../types/domain";
+import type { CatalogItem, FishingTripDiscovery, ProfileValues } from "../types/domain";
 
 export type Preferences = Pick<
   ProfileValues,
@@ -46,11 +46,13 @@ export function distanceLabel(km?: number) {
   return km === undefined ? "" : km < 1 ? "Stessa zona" : "≈ " + Math.round(km) + " km";
 }
 
-export function rankedTrips(trips: FishingTripDiscovery[], profile?: Preferences, sort = true) {
+export function rankedTrips(trips: FishingTripDiscovery[], profile?: Preferences, sort = true, catalog: CatalogItem[] = []) {
+  const favorites = new Set(catalog.filter(item => profile?.techniqueIds.includes(item.id)).map(item => item.label));
   const origin = profile && centre(profile.provinceCode, profile.municipalityName);
   const rows = trips.map((trip) => {
     const km = distanceKm(origin, centre(trip.provinceCode, trip.publicZone));
-    const favorite = !!profile?.techniqueIds.includes(trip.techniqueId);
+    const favorite = !!profile?.techniqueIds.includes(trip.techniqueId) ||
+      (favorites.size > 0 && trip.techniqueName.split(", ").some(name => favorites.has(name)));
     const beginner = ["any", "beginner"].includes(trip.recommendedLevel);
     const score = !profile
       ? 0

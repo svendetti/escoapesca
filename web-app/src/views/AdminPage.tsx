@@ -465,11 +465,13 @@ export function AdminPage() {
           {dashboard.feedback.length === 0 && <p className="admin-empty">Nessun feedback raccolto.</p>}
           {dashboard.feedback.map((feedback) => (
             <article className="admin-card" key={feedback.id}>
-              <div className="admin-card-title"><div>{memberLink(feedback.authorUserId, feedback.authorName)}<small>{feedback.tripTitle}</small></div><span className="admin-rating">{feedback.rating}/5 ★</span></div>
+              <div className="admin-card-title"><div>{memberLink(feedback.authorUserId, feedback.authorName)}<small>{feedback.tripTitle}</small></div>{feedback.rating !== null && <span className="admin-rating">{feedback.rating}/5 ★</span>}</div>
               <dl>
                 <div><dt>Svolta</dt><dd>{yesNo(feedback.tripHappened)}</dd></div>
-                <div><dt>Nuovo pescatore</dt><dd>{yesNo(feedback.metNewFisher)}</dd></div>
-                <div><dt>Ripeterebbe</dt><dd>{yesNo(feedback.wouldRepeat)}</dd></div>
+                {feedback.tripHappened && <>
+                  <div><dt>Nuovo pescatore</dt><dd>{yesNo(feedback.metNewFisher)}</dd></div>
+                  <div><dt>Ripeterebbe</dt><dd>{yesNo(feedback.wouldRepeat)}</dd></div>
+                </>}
               </dl>
               {feedback.comment && <p className="admin-comment">{feedback.comment}</p>}
             </article>

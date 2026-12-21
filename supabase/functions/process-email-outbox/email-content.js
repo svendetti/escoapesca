@@ -32,13 +32,13 @@ const EVENT_COPY = {
     message: (title) => `I dettagli dell’incontro per “${title}” sono disponibili su EscoAPesca.`,
   },
   feedback_requested: {
-    subject: (title) => `Com’è andata “${title}”?`,
-    message: () => "Com’è andata l’uscita? Bastano pochi secondi.",
+    subject: (title) => `L’uscita “${title}” si è svolta?`,
+    message: (title) => `L’uscita “${title}” si è svolta?`,
     feedbackCta: true,
   },
   feedback_reminder: {
-    subject: (title) => `Un promemoria per “${title}”`,
-    message: () => "Com’è andata l’uscita? Il tuo feedback richiede solo pochi secondi.",
+    subject: (title) => `Promemoria · L’uscita “${title}” si è svolta?`,
+    message: (title) => `L’uscita “${title}” si è svolta?`,
     feedbackCta: true,
   },
 };
@@ -72,16 +72,23 @@ export function buildEmailContent(delivery, appBaseUrl = "https://app.escoapesca
     `/accedi?returnTo=${encodeURIComponent(destinationPath)}`,
     baseUrl,
   ).toString();
-  const ctaLabel = copy.feedbackCta ? "Lascia il feedback" : "Vedi l’uscita";
+  const ctaLabel = copy.feedbackCta ? "Rispondi nell’app" : "Vedi l’uscita";
   const subject = cleanInline(copy.subject(title), "Aggiornamento EscoAPesca").slice(0, 160);
-  const message = copy.message(title, actor);
+  const paragraphs = [copy.message(title, actor)];
+  if (copy.feedbackCta) {
+    paragraphs.push(
+      "Se sì, rispondi alle due domande e valuta l’organizzazione da 1 a 5 stelle.",
+      "Se no, seleziona «No» e invia senza stelle.",
+      "Il commento è facoltativo e resta privato.",
+    );
+  }
 
   return {
     subject,
-    text: `${message}\n\n${ctaLabel}: ${ctaUrl}`,
+    text: `${paragraphs.join("\n\n")}\n\n${ctaLabel}: ${ctaUrl}`,
     html: [
       '<div style="font-family:Arial,sans-serif;color:#0b2333;line-height:1.5">',
-      `<p>${escapeHtml(message)}</p>`,
+      ...paragraphs.map(message => `<p>${escapeHtml(message)}</p>`),
       `<p><a href="${escapeHtml(ctaUrl)}" style="background:#075668;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">${ctaLabel}</a></p>`,
       '<p style="font-size:12px;color:#526671">EscoAPesca · Beta Lazio</p>',
       "</div>",

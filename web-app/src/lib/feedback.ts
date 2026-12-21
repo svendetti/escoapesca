@@ -6,7 +6,7 @@ export type TripFeedback = {
   tripHappened: boolean;
   metNewFisher: boolean;
   wouldRepeat: boolean;
-  rating: number;
+  rating: number | null;
   comment: string | null;
   submittedAt: string;
 };
@@ -26,7 +26,7 @@ type TripFeedbackRow = {
   trip_happened: boolean;
   met_new_fisher: boolean;
   would_repeat: boolean;
-  rating: number;
+  rating: number | null;
   comment: string | null;
   submitted_at: string;
 };
@@ -38,7 +38,7 @@ function mapTripFeedback(row: TripFeedbackRow): TripFeedback {
     tripHappened: row.trip_happened,
     metNewFisher: row.met_new_fisher,
     wouldRepeat: row.would_repeat,
-    rating: row.rating,
+    rating: row.trip_happened ? row.rating : null,
     comment: row.comment,
     submittedAt: row.submitted_at,
   };
@@ -56,7 +56,7 @@ export function validateTripFeedback(values: TripFeedbackValues): string | null 
     }
   }
 
-  if (!Number.isInteger(values.rating) || values.rating < 1 || values.rating > 5) {
+  if (values.tripHappened && (!Number.isInteger(values.rating) || values.rating < 1 || values.rating > 5)) {
     return "Scegli una valutazione da 1 a 5 stelle.";
   }
 
@@ -87,7 +87,7 @@ export async function submitTripFeedback(
     p_trip_happened: tripHappened,
     p_met_new_fisher: tripHappened && values.metNewFisher === true,
     p_would_repeat: tripHappened && values.wouldRepeat === true,
-    p_rating: values.rating,
+    p_rating: tripHappened ? values.rating : null,
     p_comment: values.comment.trim() || null,
   });
 

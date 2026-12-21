@@ -15,9 +15,10 @@ it("isola le bozze per utente e origine, esclude il punto e cancella al logout",
     removeItem: data.delete.bind(data),
   });
   const key = draftKey("a", null);
-  const values = { ...EMPTY_TRIP, title: "Lago", publicMeetingPoint: "riservato", privateNotes: "riservato" };
+  const values = { ...EMPTY_TRIP, techniqueId: 2, extraTechniqueIds: [4, 7], title: "Lago", publicMeetingPoint: "riservato", privateNotes: "riservato" };
   expect(storeDraft(key, values)).toBe(true);
   expect(data.get(key)).not.toContain("riservato");
+  expect(readDraft(key)?.extraTechniqueIds).toEqual([4, 7]);
   expect(readDraft(key)?.title).toEqual("Lago");
   expect(readDraft(draftKey("a", "copy"))).toBeNull();
   expect(readDraft(draftKey("b", null))).toBeNull();

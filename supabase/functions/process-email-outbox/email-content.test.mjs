@@ -73,7 +73,13 @@ test("porta richiesta e reminder direttamente al feedback", () => {
       content.ctaUrl,
       "https://app.escoapesca.it/accedi?returnTo=%2Fuscite%2F27be0ea7-abce-4b4a-a445-b4a6043a0b1c%2Ffeedback",
     );
-    assert.match(content.text, /pochi secondi/i);
-    assert.match(content.html, /Lascia il feedback/);
+    assert.match(content.subject, /si è svolta/);
+    for (const body of [content.text, content.html]) {
+      assert.match(body, /da 1 a 5 stelle/);
+      assert.match(body, /senza stelle/);
+      assert.match(body, /facoltativo e resta privato/);
+      assert.match(body, /Rispondi nell’app/);
+    }
+    assert.match(content.html, /&lt;al porto&gt;/);
   }
 });

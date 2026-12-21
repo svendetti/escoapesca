@@ -1,6 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { readDraft, storeDraft, draftKey } from "../lib/tripDraft";
-import { automaticTripTitle, formatTripSchedule } from "../lib/tripExperience";
+import { automaticTripTitle, formatTripSchedule, selectedTechniques } from "../lib/tripExperience";
 import { findCoastalZone, isLazioCoastalProvince } from "../lib/lazioCoastalZones";
 import { TripCover } from "../components/TripCover";
 import { useEffect, useState } from "react";
@@ -202,7 +202,7 @@ export function CreateTripPage() {
         <article className="lake-panel preview-card">
           <TripCover technique={technique} water={values.waterType} priority />
           <p>
-            {technique} · {values.waterType === "sea" ? "Mare" : "Acqua dolce"} ·{" "}
+            {selectedTechniques(values).map(id => techniques.find(t => t.id === id)?.label).join(", ")} · {values.waterType === "sea" ? "Mare" : "Acqua dolce"} ·{" "}
             {values.tripType === "protected" ? "Spot protetto" : "Uscita libera"}
           </p>
           <h2>{values.title}</h2>

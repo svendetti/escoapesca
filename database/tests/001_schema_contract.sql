@@ -105,8 +105,8 @@ BEGIN
     RAISE EXCEPTION 'Il seed deve contenere le cinque province del Lazio';
   END IF;
 
-  IF (SELECT count(*) FROM fishing_techniques WHERE active) <> 13 THEN
-    RAISE EXCEPTION 'Il seed Beta deve contenere tredici tecniche attive';
+  IF (SELECT count(*) FROM fishing_techniques WHERE active) <> 33 THEN
+    RAISE EXCEPTION 'Il seed Beta deve contenere trentatré tecniche attive';
   END IF;
 
   IF (SELECT count(*) FROM availability_slots WHERE active) <> 5 THEN

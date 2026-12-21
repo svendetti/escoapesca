@@ -37,6 +37,10 @@ describe("zone e preferenze", () => {
     ] as FishingTripDiscovery[];
     expect(rankedTrips(trips, profile)[0]).toMatchObject({ favorite: true, beginner: true, trip: trips[1] });
     expect(rankedTrips(trips, profile, false)[0].trip).toBe(trips[0]);
+    const mixed = { ...trips[0], techniqueName: "Spinning, Surfcasting" };
+    expect(rankedTrips([mixed], profile, false, [
+      { id: 1, label: "Surfcasting", slug: "surfcasting" },
+    ])[0].favorite).toBe(true);
   });
 });
 

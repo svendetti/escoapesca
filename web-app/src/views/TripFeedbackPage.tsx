@@ -81,7 +81,7 @@ export function TripFeedbackPage() {
   }, [tripId, user]);
 
   function update<K extends keyof TripFeedbackValues>(key: K, value: TripFeedbackValues[K]) {
-    setValues((current) => ({ ...current, [key]: value, ...(key === "tripHappened" && !value ? { shareRating: false } : {}) }));
+    setValues((current) => ({ ...current, [key]: value }));
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -126,8 +126,11 @@ export function TripFeedbackPage() {
         <div className="eyebrow">Feedback ricevuto</div>
         <h1>Grazie per averci aiutato</h1>
         <Notice kind="success">Il feedback per “{trip.title}” è stato registrato.</Notice>
-        <p>Solo le stelle che scegli di condividere contribuiscono alla media dell’organizzatore. I commenti restano privati.</p>
-        <p><strong>Valutazione:</strong> {feedback.rating}/5</p>
+        {feedback.tripHappened && feedback.rating !== null ? (
+          <p><strong>Valutazione:</strong> {feedback.rating}/5. Solo le stelle che scegli di condividere contribuiscono alla media dell’organizzatore.</p>
+        ) : (
+          <p>Hai indicato che l’uscita non si è svolta. Nessun voto è stato registrato.</p>
+        )}
         <Link className="button button-primary" to="/mie-uscite">Torna alle mie uscite</Link>
       </section>
     );
@@ -166,12 +169,17 @@ export function TripFeedbackPage() {
           <YesNoChoice
             name="trip-happened"
             value={values.tripHappened}
-            onChange={(value) => setValues((current) => ({
-              ...current,
-              tripHappened: value,
-              metNewFisher: value ? null : false,
-              wouldRepeat: value ? null : false,
-            }))}
+            onChange={(value) => {
+              setError(null);
+              setValues(current => ({
+                ...current,
+                tripHappened: value,
+                metNewFisher: null,
+                wouldRepeat: null,
+                rating: 0,
+                shareRating: false,
+              }));
+            }}
           />
         </fieldset>
 
@@ -186,31 +194,35 @@ export function TripFeedbackPage() {
               <legend>Andresti nuovamente a pesca con questa persona o gruppo?</legend>
               <YesNoChoice name="would-repeat" value={values.wouldRepeat} onChange={(value) => update("wouldRepeat", value)} />
             </fieldset>
+
+            <fieldset>
+              <legend>Valutazione complessiva dell’organizzazione</legend>
+              <div className="chip-grid">
+                {[1, 2, 3, 4, 5].map((rating) => (
+                  <label className={`choice-chip ${values.rating === rating ? "selected" : ""}`} key={rating}>
+                    <input
+                      checked={values.rating === rating}
+                      name="rating"
+                      onChange={() => update("rating", rating)}
+                      type="radio"
+                    />
+                    <span>{rating} ★</span>
+                  </label>
+                ))}
+              </div>
+              {user?.id !== trip.organizerUserId && !trip.hiddenByAdminAt && (
+                <label className="rating-consent">
+                  <input type="checkbox" checked={!!values.shareRating} onChange={event => update("shareRating", event.target.checked)} />
+                  <span>Includi le mie stelle nella media dell’organizzatore visibile in Esplora. Il mio nome e il commento restano privati.</span>
+                </label>
+              )}
+            </fieldset>
           </>
         )}
 
-        <fieldset>
-          <legend>Valutazione complessiva dell’organizzazione</legend>
-          <div className="chip-grid">
-            {[1, 2, 3, 4, 5].map((rating) => (
-              <label className={`choice-chip ${values.rating === rating ? "selected" : ""}`} key={rating}>
-                <input
-                  checked={values.rating === rating}
-                  name="rating"
-                  onChange={() => update("rating", rating)}
-                  type="radio"
-                />
-                <span>{rating} ★</span>
-              </label>
-            ))}
-          </div>
-          {values.tripHappened && user?.id !== trip.organizerUserId && !trip.hiddenByAdminAt && (
-            <label className="rating-consent">
-              <input type="checkbox" checked={!!values.shareRating} onChange={event => update("shareRating", event.target.checked)} />
-              <span>Includi le mie stelle nella media dell’organizzatore visibile in Esplora. Il mio nome e il commento restano privati.</span>
-            </label>
-          )}
-        </fieldset>
+        {values.tripHappened === false && (
+          <Notice kind="info">Puoi inviare subito la risposta senza stelle. Se vuoi, lascia un commento privato.</Notice>
+        )}
 
         <fieldset>
           <legend>Commento <span className="optional">opzionale</span></legend>
@@ -219,7 +231,7 @@ export function TripFeedbackPage() {
             <textarea
               maxLength={1000}
               onChange={(event) => update("comment", event.target.value)}
-              placeholder="Cosa ha funzionato o cosa possiamo migliorare?"
+              placeholder={values.tripHappened === false ? "Perché non si è svolta l’uscita?" : "Cosa ha funzionato o cosa possiamo migliorare?"}
               rows={5}
               value={values.comment}
             />

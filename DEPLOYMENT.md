@@ -8,6 +8,12 @@ Per la versione distribuita, i commit e le prove vedere lo [stato della Beta](do
 | [App](https://app.escoapesca.it/) | OpenAI Sites con vinext e Cloudflare. Pubblicare il pacchetto della build verificata, con worker e asset dello stesso commit. | Verificare versione e commit, schermata di accesso, risorse con hash e una scheda pubblica valida. |
 | Database e funzioni | Progetto Supabase dedicato. Confrontare lo storico remoto con le [migrazioni](database/migrations) e valutare solo le differenze necessarie. | Seguire [OPERATIONS](database/OPERATIONS.md) e i contratti in Docker. Verificare dipendenze, privilegi e code interessate. |
 
+### Rilascio 0.1.14 · Tecniche e feedback
+
+Applicare in ordine [catalogo e feedback](database/migrations/20261220120000_feedback_and_techniques.sql) e [tecniche multiple](database/migrations/20261220121000_multiple_trip_techniques.sql) prima del client. La prima migrazione azzera solo i voti associati a uscite dichiarate non svolte, conservando risposte e commenti. Il campo `rating` diventa nullo in questi casi. La seconda lascia invariata la tecnica principale e aggiunge le altre alla ricerca, agli inviti e agli avvisi.
+
+Verificare il catalogo di 33 voci e il filtro per tecnica secondaria. Aggiornare i servizi `process-email-outbox` e `process-push-outbox` mantenendo la verifica JWT. Per il ripristino conservare lo schema compatibile con il client precedente e tutti i dati delle nuove uscite.
+
 ### Rilascio 0.1.13 · Documenti e registrazione
 
 Il titolare ha confermato il rilascio dei testi del 19 dicembre 2026. La conferma non costituisce una certificazione legale. Se cambia la revisione allineare HTML, sitemap, migrazione e contratto SQL. Conservare una copia immutabile dei documenti per versione e associare il commit verificato alla data effettiva di attivazione.

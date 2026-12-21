@@ -21,6 +21,16 @@ BEGIN
   )
   INTO submit_definition;
 
+  IF NOT EXISTS (
+    SELECT FROM pg_constraint WHERE conrelid = 'public.trip_feedback'::regclass
+      AND conname = 'feedback_rating_requires_trip' AND convalidated
+  ) OR EXISTS (
+    SELECT FROM pg_attribute WHERE attrelid = 'public.trip_feedback'::regclass
+      AND attname = 'rating' AND attnotnull
+  ) THEN
+    RAISE EXCEPTION 'Le stelle devono essere richieste solo per uscite svolte';
+  END IF;
+
   IF position('feedback.author_user_id = authenticated_user_id' IN list_definition) = 0 THEN
     RAISE EXCEPTION 'La lettura deve essere limitata ai feedback dell’utente autenticato';
   END IF;

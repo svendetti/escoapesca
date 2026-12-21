@@ -23,6 +23,11 @@ export function readDraft(key: string): TripValues | null {
     if (
       !row ||
       Object.entries(EMPTY_TRIP).some(([field, example]) => {
+        if (field === "extraTechniqueIds") {
+          const ids = row[field] ?? [];
+          return !Array.isArray(ids) || !ids.every(id => Number.isSafeInteger(id) && id > 0)
+            || new Set(ids).size !== ids.length || ids.includes(row.techniqueId) || (ids.length > 0 && !row.techniqueId);
+        }
         if (field === "techniqueId" || field === "maxParticipants")
           return row[field] !== "" && !Number.isInteger(row[field]);
         return typeof row[field] !== typeof example;

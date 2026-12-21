@@ -1,4 +1,14 @@
-import type { TripEndPrecision, TripWaterType } from "../types/domain";
+import type { TripEndPrecision, TripValues, TripWaterType } from "../types/domain";
+
+export function selectedTechniques(values: TripValues) {
+  return values.techniqueId ? [values.techniqueId, ...(values.extraTechniqueIds ?? [])] : [];
+}
+
+export function toggleTechnique(values: TripValues, id: number): TripValues {
+  const ids = selectedTechniques(values);
+  const [techniqueId, ...extraTechniqueIds] = ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id];
+  return { ...values, techniqueId: techniqueId ?? "", extraTechniqueIds };
+}
 
 export function automaticTripTitle(techniqueName: string, publicZone: string) {
   const technique = techniqueName.trim();

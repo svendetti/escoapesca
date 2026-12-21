@@ -319,6 +319,7 @@ const TRIP_SELECT = `
   title,
   title_is_custom,
   technique_id,
+  extra_technique_ids,
   water_type,
   starts_at,
   ends_at,
@@ -349,6 +350,7 @@ type TripRow = {
   title: string;
   title_is_custom: boolean;
   technique_id: number;
+  extra_technique_ids: number[];
   water_type: FishingTrip["waterType"];
   starts_at: string;
   ends_at: string;
@@ -372,7 +374,13 @@ type TripRow = {
   fishing_techniques: { name: string } | Array<{ name: string }> | null;
 };
 
-function mapTrip(row: TripRow): FishingTrip {
+async function mapTrips(rows: TripRow[]): Promise<FishingTrip[]> {
+  const catalog = rows.some(row => row.extra_technique_ids?.length) ? await loadFishingTechniques() : [];
+  const labels = new Map(catalog.map(item => [item.id, item.label]));
+  return rows.map(row => mapTrip(row, labels));
+}
+
+function mapTrip(row: TripRow, labels: Map<number, string>): FishingTrip {
   const technique = Array.isArray(row.fishing_techniques)
     ? row.fishing_techniques[0]
     : row.fishing_techniques;
@@ -384,7 +392,9 @@ function mapTrip(row: TripRow): FishingTrip {
     title: row.title,
     titleIsCustom: row.title_is_custom,
     techniqueId: row.technique_id,
-    techniqueName: technique?.name ?? "Tecnica non disponibile",
+    extraTechniqueIds: row.extra_technique_ids ?? [],
+    techniqueName: [technique?.name ?? "Tecnica non disponibile",
+      ...(row.extra_technique_ids ?? []).map(id => labels.get(id)).filter(Boolean)].join(", "),
     waterType: row.water_type,
     startsAt: row.starts_at,
     endsAt: row.ends_at,
@@ -416,6 +426,7 @@ function writableTrip(values: TripValues) {
     title: values.title.trim(),
     title_is_custom: values.titleIsCustom,
     technique_id: values.techniqueId,
+    extra_technique_ids: values.extraTechniqueIds ?? [],
     water_type: values.waterType,
     starts_at: times.startsAt.toISOString(),
     ends_at: times.endsAt.toISOString(),
@@ -453,7 +464,7 @@ export async function loadMyFishingTrips(userId: string): Promise<FishingTrip[]>
     .order("starts_at", { ascending: true });
 
   if (error) throw error;
-  return (data as unknown as TripRow[]).map(mapTrip);
+  return mapTrips(data as unknown as TripRow[]);
 }
 
 type HiddenTripRow = {
@@ -492,7 +503,7 @@ export async function loadFishingTrip(userId: string, tripId: string): Promise<F
 
   if (error) throw error;
   if (!data) throw new Error("Uscita non trovata o non accessibile.");
-  return mapTrip(data as unknown as TripRow);
+  return (await mapTrips([data as unknown as TripRow]))[0];
 }
 
 export async function loadFishingTripForViewer(tripId: string): Promise<FishingTrip> {
@@ -504,7 +515,7 @@ export async function loadFishingTripForViewer(tripId: string): Promise<FishingT
 
   if (error) throw error;
   if (!data) throw new Error("Uscita non trovata o non accessibile.");
-  return mapTrip(data as unknown as TripRow);
+  return (await mapTrips([data as unknown as TripRow]))[0];
 }
 
 type PrivateDetailsRow = {
@@ -604,7 +615,7 @@ export async function updateFishingTrip(
 
   if (error) throw error;
   if (!data) throw new Error("Questa uscita non è più modificabile.");
-  return mapTrip(data as unknown as TripRow);
+  return (await mapTrips([data as unknown as TripRow]))[0];
 }
 
 export async function cancelFishingTrip(
@@ -628,7 +639,7 @@ export async function cancelFishingTrip(
 
   if (error) throw error;
   if (!data) throw new Error("Questa uscita non è più annullabile.");
-  return mapTrip(data as unknown as TripRow);
+  return (await mapTrips([data as unknown as TripRow]))[0];
 }
 
 export type TripOrganizerSummary = {
@@ -714,6 +725,7 @@ export function tripToValues(trip: FishingTrip): TripValues {
     title: trip.title,
     titleIsCustom: trip.titleIsCustom,
     techniqueId: trip.techniqueId,
+    extraTechniqueIds: trip.extraTechniqueIds ?? [],
     waterType: trip.waterType,
     date: `${startsAt.getFullYear()}-${localPart(startsAt.getMonth() + 1)}-${localPart(startsAt.getDate())}`,
     startTime: `${localPart(startsAt.getHours())}:${localPart(startsAt.getMinutes())}`,

@@ -36,12 +36,12 @@ const EVENT_COPY = {
     body: `Sono cambiati i dettagli privati di “${trip}”.`,
   }),
   feedback_requested: () => ({
-    title: "Com’è andata l’uscita?",
-    body: "Bastano pochi secondi per lasciare il tuo feedback.",
+    title: "L’uscita si è svolta?",
+    body: "Se non si è svolta, scegli «No» e invia senza stelle.",
   }),
   feedback_reminder: () => ({
     title: "Promemoria feedback",
-    body: "Non hai ancora raccontato com’è andata.",
+    body: "Se non si è svolta, scegli «No» e invia senza stelle.",
   }),
   push_test: () => ({
     title: "Notifiche EscoAPesca attive",

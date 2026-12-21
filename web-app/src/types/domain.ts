@@ -52,6 +52,7 @@ export type TripValues = {
   title: string;
   titleIsCustom: boolean;
   techniqueId: number | "";
+  extraTechniqueIds?: number[];
   waterType: TripWaterType | "";
   date: string;
   startTime: string;
@@ -76,6 +77,7 @@ export type FishingTrip = {
   title: string;
   titleIsCustom: boolean;
   techniqueId: number;
+  extraTechniqueIds?: number[];
   techniqueName: string;
   waterType: TripWaterType;
   startsAt: string;
@@ -234,6 +236,7 @@ export const EMPTY_TRIP: TripValues = {
   title: "",
   titleIsCustom: false,
   techniqueId: "",
+  extraTechniqueIds: [],
   waterType: "",
   date: "",
   startTime: "07:00",

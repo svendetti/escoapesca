@@ -126,9 +126,9 @@ export function notificationCopy(notification: AppNotification) {
     case "trip_private_details_updated":
       return { title: "Dettagli incontro aggiornati", message: `Sono cambiati i dettagli privati di${trip}.`, target: notification.tripId ? `/uscite/${notification.tripId}` : null };
     case "feedback_requested":
-      return { title: "Com’è andata l’uscita?", message: "Bastano pochi secondi per lasciare il tuo feedback.", target: notification.tripId ? `/uscite/${notification.tripId}/feedback` : null };
+      return { title: "L’uscita si è svolta?", message: "Se non si è svolta, scegli «No» e invia senza stelle.", target: notification.tripId ? `/uscite/${notification.tripId}/feedback` : null };
     case "feedback_reminder":
-      return { title: "Promemoria feedback", message: "Non hai ancora raccontato com’è andata: bastano pochi secondi.", target: notification.tripId ? `/uscite/${notification.tripId}/feedback` : null };
+      return { title: "Promemoria feedback", message: "Se non si è svolta, scegli «No» e invia senza stelle.", target: notification.tripId ? `/uscite/${notification.tripId}/feedback` : null };
     case "push_test":
       return { title: "Notifiche sul telefono attive", message: "Il dispositivo può ricevere gli avvisi anche quando EscoAPesca è chiusa.", target: null };
     default:

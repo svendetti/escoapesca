@@ -99,7 +99,7 @@ function notificationAction(notification: AppNotification): HomeAction | null {
   switch (notification.type) {
     case "feedback_requested":
     case "feedback_reminder":
-      return { key: `notification-${notification.id}`, priority: 1, tripId: notification.tripId, title: "Lascia il feedback", description: "Com’è andata l’uscita? Bastano pochi secondi.", to: feedbackPath };
+      return { key: `notification-${notification.id}`, priority: 1, tripId: notification.tripId, title: "Lascia il feedback", description: "L’uscita si è svolta? Se non si è svolta, scegli «No» e invia senza stelle.", to: feedbackPath };
     case "trip_private_details_updated":
       return { key: `notification-${notification.id}`, priority: 5, tripId: notification.tripId, title: "Dettagli dell’incontro disponibili", description: "Apri l’uscita per controllare il punto d’incontro.", to: tripPath };
     default:
@@ -136,7 +136,7 @@ export function buildHomeDashboard({
         priority: 1,
         tripId: trip.id,
         title: "Lascia il feedback",
-        description: `Raccontaci com’è andata “${trip.title}”.`,
+        description: `L’uscita “${trip.title}” si è svolta?`,
         to: `/uscite/${trip.id}/feedback`,
       });
     }

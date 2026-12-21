@@ -54,7 +54,7 @@ export function TripPreviewPage() {
             <h1>{trip.title}</h1>
             <p>{formatTripSchedule(trip.startsAt, trip.endsAt, trip.endPrecision)}</p>
             <dl className="trip-data-list trip-hero-facts" aria-label="Informazioni pubbliche dell’uscita">
-              <div><dt>Tecnica</dt><dd>{trip.techniqueName}</dd></div>
+              <div><dt>Tecniche</dt><dd>{trip.techniqueName}</dd></div>
               <div><dt>Acqua</dt><dd>{trip.waterType === "sea" ? "Mare" : "Acqua dolce"}</dd></div>
               <div><dt>Zona</dt><dd>{trip.publicZone} · {trip.provinceCode}</dd></div>
               <div><dt>Livello</dt><dd>{LEVEL_LABELS[trip.recommendedLevel]}</dd></div>

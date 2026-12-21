@@ -1,3 +1,4 @@
+import { TechniqueOptions } from "../components/TechniqueOptions";
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { TripCover } from "../components/TripCover";
@@ -381,7 +382,7 @@ export function TripDiscoveryPage() {
     .filter(Boolean)
     .join(" · ");
   const radius = origin ? options.radius : 0;
-  const trips = sortDiscovery(rankedTrips(results, profile, options.sort === "smart").filter(
+  const trips = sortDiscovery(rankedTrips(results, profile, options.sort === "smart", techniques).filter(
     (row) =>
       (!radius || (row.km !== undefined && row.km <= radius)) &&
       (!options.favorites || !profile || row.favorite) &&
@@ -557,11 +558,7 @@ export function TripDiscoveryPage() {
             }
           >
             <option value="">Tutte le tecniche</option>
-            {techniques.map((technique) => (
-              <option key={technique.id} value={technique.id}>
-                {technique.label}
-              </option>
-            ))}
+            <TechniqueOptions techniques={techniques} />
           </select>
         </label>
         <label>

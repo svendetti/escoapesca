@@ -97,7 +97,7 @@ export type AdminFeedback = {
   tripHappened: boolean;
   metNewFisher: boolean;
   wouldRepeat: boolean;
-  rating: number;
+  rating: number | null;
   comment: string | null;
   submittedAt: string;
 };
@@ -266,7 +266,7 @@ export async function loadAdminDashboard(limit = 100): Promise<AdminDashboard> {
       id: String(row.id), tripId: String(row.trip_id), tripTitle: String(row.trip_title),
       authorUserId: String(row.author_user_id), authorName: String(row.author_name),
       tripHappened: Boolean(row.trip_happened), metNewFisher: Boolean(row.met_new_fisher),
-      wouldRepeat: Boolean(row.would_repeat), rating: numberValue(row.rating),
+      wouldRepeat: Boolean(row.would_repeat), rating: row.trip_happened ? nullableNumber(row.rating) : null,
       comment: row.comment ? String(row.comment) : null, submittedAt: String(row.submitted_at),
     })),
     actions: rows(source.actions).map((row) => ({

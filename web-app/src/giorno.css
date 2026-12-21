@@ -218,6 +218,39 @@
   background: none;
   border: 0;
 }
+.technique-filters,
+.technique-selections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.technique-filters button,
+.technique-selections button {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 6px 11px;
+  border-radius: 20px;
+  border: 1px solid var(--night-border);
+  background: var(--night-background);
+  color: var(--night-text);
+  font: 500 .9rem Outfit, sans-serif;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.technique-filters button[aria-pressed="true"] {
+  background: var(--ocean);
+  color: var(--night-background);
+}
+.technique-selections button {
+  color: var(--ocean);
+  border-color: var(--ocean);
+}
+.profile-techniques > span {
+  display: block;
+  margin: 12px 0 6px;
+  font-weight: 600;
+  color: var(--night-muted);
+}
 .technique-picker {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
