@@ -8,6 +8,10 @@ Per la versione distribuita, i commit e le prove vedere lo [stato della Beta](do
 | [App](https://app.escoapesca.it/) | OpenAI Sites con vinext e Cloudflare. Pubblicare il pacchetto della build verificata, con worker e asset dello stesso commit. | Verificare versione e commit, schermata di accesso, risorse con hash e una scheda pubblica valida. |
 | Database e funzioni | Progetto Supabase dedicato. Confrontare lo storico remoto con le [migrazioni](database/migrations) e valutare solo le differenze necessarie. | Seguire [OPERATIONS](database/OPERATIONS.md) e i contratti in Docker. Verificare dipendenze, privilegi e code interessate. |
 
+### Rilascio 0.1.18 · Esplora
+
+Verificare la terza revisione della Privacy prima della [migrazione](database/migrations/20261222124233_discovery_ideas_privacy.sql). Controllare le schede in Home ed Esplora, il cambio dei filtri e il meteo su richiesta.
+
 ### Rilascio 0.1.17 · Home
 
 Verificare la seconda revisione della Privacy sul sito prima della [migrazione](database/migrations/20261222113632_home_ideas_privacy.sql). Conservare lo storico e i Termini del 22 dicembre. Verificare che in Home le uscite reali precedano le idee e il meteo parta solo su richiesta.

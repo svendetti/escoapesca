@@ -1,5 +1,7 @@
 # Operazioni database · Beta Lazio
 
+La [versione 0.1.18](../docs/README.md) attiva la Privacy `2026-12-22-r3`. La migrazione locale `20261222124233_discovery_ideas_privacy.sql` corrisponde alla remota `20261222124608`. I Termini e le associazioni storiche restano invariati.
+
 La [versione 0.1.17](../docs/README.md) aggiorna solo la Privacy a `2026-12-22-r2` per le nuove iscrizioni. I Termini restano alla versione `2026-12-22`. La migrazione locale `20261222113632_home_ideas_privacy.sql` corrisponde alla remota `20261222113941`.
 
 La [versione 0.1.16](../docs/README.md) attiva Privacy e Termini del 22 dicembre 2026 per le nuove iscrizioni. La migrazione locale `20261222090000_trip_ideas_legal_documents.sql` corrisponde alla remota `20261222083629`. Resta invariato lo storico delle accettazioni. Le idee di pesca non aggiungono tabelle né servizi.

@@ -1,6 +1,6 @@
-# Occasioni per te · 0.1.16
+# Occasioni per te · 0.1.18
 
-In Esplora la ricerca inizia con **Trova un’idea di pesca**. Le uscite reali conservano ordine e conteggio. Le idee sono al massimo tre se la lista è vuota, altrimenti due. La ricerca può anche non trovare risultati.
+Le idee compaiono automaticamente nella Home quando mancano uscite da mostrare e in Esplora dopo le uscite reali. Il conteggio esclude le idee. Ogni lista mostra fino a cinque schede con fotografie illustrative. La ricerca può anche non trovare risultati.
 
 ## Dati e controllo dell’utente
 
@@ -26,10 +26,10 @@ Per i torrenti si sono consultati i [rilievi di ARPA Lazio](https://www.arpalazi
 
 ## Selezione
 
-1. Applica tipo d’acqua, tecnica, provincia, zona, data o weekend e il minore tra raggio del profilo e filtro rapido. Misura la distanza in linea d’aria dal centro abitato. Solo tecniche preferite e da riva.
-2. Considera fino a quattro località vicine con un solo risultato per bacino e priorità ad ambienti diversi se disponibili.
+1. Applica tipo d’acqua, tecnica, provincia, zona, data o weekend e il minore tra raggio del profilo e filtro rapido. Misura la distanza in linea d’aria dal centro abitato. Solo tecniche da riva. La tecnica e il tipo di acqua scelti in Esplora prevalgono sulle preferenze. «Le mie tecniche» limita i suggerimenti alle preferite.
+2. Considera fino a cinque località vicine con un solo tratto per bacino e priorità ad ambienti diversi se disponibili.
 3. Considera sette giorni di calendario a partire da oggi, in ora italiana, con almeno due ore di preavviso. Le fasce proposte sono modificabili. Mattina 08–11, pomeriggio 13–16 e sera 19–22 solo se richiesta e solo in mare. Un dispositivo con orario locale incompatibile non riceve la bozza.
-4. Tra le opzioni compatibili privilegia la vicinanza e varia le tecniche e gli orari. Un’idea resta indipendente dal meteo e dalla scadenza della sua cache.
+4. Tra le opzioni compatibili privilegia la vicinanza e varia le tecniche e gli orari. Esauriti i bacini distinti può suggerire altre date nella stessa zona. Un’idea resta indipendente dal meteo e dalla scadenza della sua cache.
 
 ## Meteo facoltativo
 
