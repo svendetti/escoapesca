@@ -230,7 +230,7 @@ function AuthenticatedHome({ userId }: { userId: string }) {
       )}
 
       {!error && data && (data.discoveries.length === 0 ? (
-        <TripIdeas home userId={userId} profile={data.profile} filters={EMPTY_TRIP_DISCOVERY_FILTERS} radius={0} count={0} />
+        <TripIdeas home userId={userId} profile={data.profile} filters={EMPTY_TRIP_DISCOVERY_FILTERS} radius={0} />
       ) : (
         <section className="home-section" aria-labelledby="discover-home-title">
           <div className="home-section-heading">

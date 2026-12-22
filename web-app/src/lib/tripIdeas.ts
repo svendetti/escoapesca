@@ -15,22 +15,22 @@ type Candidate = {
   techniques: CatalogItem[];
 };
 
-export function nearbyAreas(profile: Preferences, catalog: CatalogItem[], filters: TripDiscoveryFilters, radius: number) {
+export function nearbyAreas(profile: Preferences, catalog: CatalogItem[], filters: TripDiscoveryFilters, radius: number, maxAreas = 4) {
   const origin = centre(profile.provinceCode, profile.municipalityName);
   const limit = Math.min(Number(profile.travelRadiusKm), radius || Infinity);
-  const favorites = catalog.filter(t => profile.techniqueIds.includes(t.id) &&
-    (!filters.techniqueId || filters.techniqueId === t.id));
+  const selectedTechniques = catalog.filter(t => filters.techniqueId
+    ? filters.techniqueId === t.id : profile.techniqueIds.includes(t.id));
+  const water = filters.waterType || profile.waterType;
   const candidates: Candidate[] = [];
   const query = filters.zone.trim().toLowerCase();
   const inlandMatches = query ? new Set(searchFreshwaterZones(query, filters.provinceCode).map(z => z.value)) : null;
   for (const area of ideaAreas) {
-    if (profile.waterType !== "both" && profile.waterType !== area.water) continue;
-    if (filters.waterType && filters.waterType !== area.water) continue;
+    if (water !== "both" && water !== area.water) continue;
     if (filters.provinceCode && filters.provinceCode !== area.provinceCode) continue;
     if (inlandMatches && (area.water === "sea" ? !area.name.toLowerCase().includes(query) : !inlandMatches.has(area.name))) continue;
     const km = distanceKm(origin, area);
     if (km === undefined || !limit || km > limit) continue;
-    const techniques = favorites.filter(t => canSuggestTechnique(t.slug, area.environment));
+    const techniques = selectedTechniques.filter(t => canSuggestTechnique(t.slug, area.environment));
     if (techniques.length) candidates.push({ area, techniques, km, radius: limit });
   }
   // Keep the nearest stretch of each water body. Prefer distinct environments in the shortlist.
@@ -46,7 +46,7 @@ export function nearbyAreas(profile: Preferences, catalog: CatalogItem[], filter
     if (selected.some(s => s.area.environment === item.area.environment)) alternatives.push(item);
     else selected.push(item);
   }
-  return [...selected, ...alternatives].slice(0, 4);
+  return [...selected, ...alternatives].slice(0, maxAreas);
 }
 
 export function availableDays(now: number, slots: string[], filters: TripDiscoveryFilters) {
@@ -109,14 +109,20 @@ export function ideasForArea(candidate: Candidate, days: string[], slots: string
   return ideas;
 }
 
-export function bestIdeas(ideas: TripIdea[], limit: number) {
+export const IDEA_COUNT = 5;
+
+export function bestIdeas(ideas: TripIdea[], limit: number, allowOtherDates = false) {
   const result: TripIdea[] = [];
   // Prefer different techniques and times when two ideas score almost equally.
   const rank = (idea: TripIdea) => idea.score
     - (result.some(r => r.technique.id === idea.technique.id) ? 3 : 0)
     - (result.some(r => r.seed.startsAt === idea.seed.startsAt) ? 2 : 0);
   while (result.length < limit) {
-    const [next] = ideas.filter(i => !result.some(r => r.area.basin === i.area.basin))
+    const distinct = ideas.filter(i => !result.some(r => r.area.basin === i.area.basin));
+    // We can offer another day at the same location once every basin has been shown.
+    const pool = distinct.length || !allowOtherDates ? distinct : ideas.filter(i =>
+      !result.some(r => r.area.basin === i.area.basin && r.date === i.date));
+    const [next] = pool
       .sort((a, b) => rank(b) - rank(a) || a.seed.startsAt - b.seed.startsAt);
     if (!next) break;
     result.push(next);

@@ -611,47 +611,28 @@ export function TripDiscoveryPage() {
         <div className="page-status" role="status">
           Cerco le uscite nel Lazio…
         </div>
-      ) : !error && trips.length === 0 ? (
-        <div className="empty-state">
-          <UiIcon name="search" />
-          <h2>
-            {activeFilterCount ? "Nessuna uscita con questi filtri" : "Non ci sono ancora uscite disponibili"}
-          </h2>
-          <div className="empty-state-actions">
-            <Link className="button button-primary" to="/crea-uscita">
-              Proponi un’uscita
-            </Link>
-            {activeFilterCount > 0 && (
-              <button
-                className="button button-secondary"
-                type="button"
-                disabled={searching}
-                onClick={resetFilters}
-              >
-                Azzera tutti i filtri
-              </button>
-            )}
+      ) : !error && trips.length > 0 && (
+        <>
+          <h2 className="community-trips-title">Uscite dei pescatori</h2>
+          <div ref={grid} className={`discovery-grid${searching ? " is-searching" : ""}`} aria-live="polite">
+            {trips.map(({ trip, km }) => (
+              <DiscoveryCard
+                key={trip.id}
+                trip={trip}
+                km={km}
+                added={growth.get(trip.id) ?? 0}
+                currentUserId={user?.id ?? ""}
+                wide={trips.length === 1}
+                remember={remember}
+              />
+            ))}
           </div>
-        </div>
-      ) : (
-        <div ref={grid} className={`discovery-grid${searching ? " is-searching" : ""}`} aria-live="polite">
-          {trips.map(({ trip, km }) => (
-            <DiscoveryCard
-              key={trip.id}
-              trip={trip}
-              km={km}
-              added={growth.get(trip.id) ?? 0}
-              currentUserId={user?.id ?? ""}
-              wide={trips.length === 1}
-              remember={remember}
-            />
-          ))}
-        </div>
+        </>
       )}
       {!loading && !error && !searching && userId && (
-        <TripIdeas key={JSON.stringify([userId, applied, radius])}
+        <TripIdeas key={JSON.stringify([userId, applied, radius, options.favorites])}
           userId={userId} profile={profile} filters={applied} radius={radius}
-          catalog={techniques} count={trips.length} remember={remember} />
+          catalog={techniques} favoritesOnly={options.favorites} remember={remember} />
       )}
     </section>
   );

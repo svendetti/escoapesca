@@ -6,9 +6,6 @@
   background: linear-gradient(120deg, #123039 0%, var(--night-surface) 55%);
   overflow-wrap: anywhere;
 }
-.ideas-intro { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; }
-.ideas-intro > div { flex: 1 1 320px; }
-.ideas-intro > .button { width: auto; }
 .outing-ideas h2 { margin: .25rem 0; font-size: 1.5rem; }
 .outing-ideas p { margin: .45rem 0 0; color: var(--night-muted); font-size: .94rem; line-height: 1.45; }
 .outing-ideas .ideas-note { margin: 1rem 0; }
@@ -36,19 +33,24 @@
 .idea-info summary { cursor: pointer; padding: .8rem 0; }
 .idea-info .button { margin-top: auto; }
 .idea-info .link-button { min-height: 44px; color: var(--night-muted); font-size: .88rem; }
-@media (max-width: 600px) {
-  .ideas-intro > .button { width: 100%; }
-}
+.community-trips-title { margin: 1.25rem 0 .85rem; font-size: 1.55rem; }
 
 .home-ideas.outing-ideas { background: none; padding: 0; border: 0; }
+.home-ideas .ideas-list { grid-template-columns: minmax(0, 1fr); }
+.home-ideas .idea-card .trip-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: auto;
+}
 .home-ideas .idea-card { background: var(--night-surface); border: 1px solid var(--night-border); border-radius: 18px; }
 .home-ideas .idea-info .button { margin-top: 1rem; }
-.home-ideas .idea-tools .link-button { float: right; color: var(--night-accent); margin-top: .35rem; min-height: 48px; }
 .home-ideas .idea-info .trend-note { margin-top: .8rem; }
-.home-ideas .idea-tools .idea-forecast[open] .weather-grid { clear: both; }
 .home-ideas .idea-info details:last-child { margin-bottom: 0; }
 .home-ideas .ideas-note { font-size: .88rem; }
 @media (min-width: 760px) {
-  .home-ideas .idea-card { display: grid; grid-template-columns: 40% 1fr; }
-  .home-ideas .idea-card .trip-cover { height: 100%; }
+  .home-ideas .idea-card { display: grid; grid-template-columns: 40% minmax(0, 1fr); }
+  .home-ideas .idea-card .trip-cover { height: auto; align-self: stretch; }
 }

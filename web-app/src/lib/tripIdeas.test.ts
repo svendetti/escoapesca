@@ -1,3 +1,4 @@
+import { ideaCovers } from "./ideaCovers";
 import { describe, expect, it } from "vitest";
 import { EMPTY_TRIP_DISCOVERY_FILTERS as filters } from "../types/domain";
 
@@ -46,6 +47,18 @@ describe("Occasioni da riva", () => {
     expect(nearbyAreas(profile, catalog, { ...filters, waterType: "freshwater", techniqueId: 1 }, 0)).toEqual([]);
     expect(nearbyAreas(profile, catalog, { ...filters, zone: "ostia", provinceCode: "VT" }, 0)).toEqual([]);
     expect(nearbyAreas(profile, catalog, { ...filters, techniqueId: 3 }, 0)).toEqual([]);
+  });
+  it("in Esplora la scelta esplicita di acqua e tecnica prevale sul profilo", () => {
+    const angler: Preferences = { ...profile, techniqueIds: [2], waterType: "freshwater" };
+    const sea = nearbyAreas(angler, catalog, { ...filters, waterType: "sea", techniqueId: 1 }, 0);
+    expect(sea.length).toBeGreaterThan(0);
+    expect(sea.every(c => c.area.water === "sea" && c.techniques.every(t => t.id === 1))).toBe(true);
+    expect(nearbyAreas(angler, catalog, filters, 0).every(c => c.area.water === "freshwater")).toBe(true);
+  });
+  it("distingue le copertine di Tevere e Aniene anche con la stessa tecnica", () => {
+    const areas = nearbyAreas(profile, catalog, { ...filters, techniqueId: 2 }, 10);
+    const ideas = areas.flatMap(c => ideasForArea(c, [date], ["morning"], now));
+    expect(new Set(ideaCovers(ideas)).size).toBe(2);
   });
   it("apre una bozza protetta per ogni voce del catalogo di acqua dolce", () => {
     for (const z of LAZIO_FRESHWATER_ZONES) {
@@ -98,6 +111,16 @@ describe("Occasioni da riva", () => {
     expect(new Set(bestIdeas(all, 3).map(i => i.area.basin)).size).toBe(3);
     expect(bestIdeas(all, 2)).toHaveLength(2);
     expect(bestIdeas(all, 3)[0].km).toBe(Math.min(...all.map(i => i.km)));
+  });
+  it("in Home privilegia cinque bacini diversi e completa con altre date se necessario", () => {
+    const areas = nearbyAreas(profile, catalog, filters, 0, 5);
+    const days = availableDays(now, ["morning"], filters);
+    const ideas = areas.flatMap(c => ideasForArea(c, days, ["morning"], now));
+    expect(new Set(bestIdeas(ideas, 5, true).map(i => i.area.basin)).size).toBe(5);
+    const one = ideasForArea(ostia, days, ["morning", "afternoon"], now);
+    expect(new Set(bestIdeas(one, 5, true).map(i => i.date)).size).toBe(5);
+    expect(bestIdeas(one.filter(i => i.date === date), 5, true)).toHaveLength(1);
+    expect(bestIdeas(one, 3)).toHaveLength(1);
   });
   it("propone la sera solo in mare su richiesta", () => {
     const lake = nearbyAreas(profile, catalog, { ...filters, waterType: "freshwater" }, 0)[0];

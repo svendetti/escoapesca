@@ -4,9 +4,9 @@ import { Forecast } from "./Forecast";
 import { distanceLabel, type Preferences } from "../lib/locality";
 import { loadFishingTechniques } from "../lib/trips";
 import { loadAvailableTimes } from "../lib/profile";
-import { availableDays, bestIdeas, ideasForArea, nearbyAreas, type TripIdea } from "../lib/tripIdeas";
+import { availableDays, bestIdeas, IDEA_COUNT, ideasForArea, nearbyAreas, type TripIdea } from "../lib/tripIdeas";
 import type { CatalogItem, TripDiscoveryFilters } from "../types/domain";
-import { TripCover } from "./TripCover";
+import { ideaCovers } from "../lib/ideaCovers";
 import "./tripIdeas.css";
 
 type Props = {
@@ -16,21 +16,20 @@ type Props = {
   catalog?: CatalogItem[];
   filters: TripDiscoveryFilters;
   radius: number;
-  count: number;
+  favoritesOnly?: boolean;
   remember?: () => void;
 };
 
 const dateFormat = new Intl.DateTimeFormat("it-IT", {
   weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Rome",
 });
-export function TripIdeas({ userId, profile, catalog, filters, radius, count, remember, home = false }: Props) {
+export function TripIdeas({ userId, profile, catalog, filters, radius, favoritesOnly, remember, home = false }: Props) {
   const [results, setResults] = useState<TripIdea[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [hidden, setHidden] = useState<string[]>([]);
   const [retry, setRetry] = useState(false);
-  const [request, setRequest] = useState(home ? 1 : 0);
-  const [index, setIndex] = useState(0);
+  const [request, setRequest] = useState(0);
   const ready = Boolean(profile?.techniqueIds.length && profile.travelRadiusKm && profile.waterType);
   const search = () => setRequest(value => value + 1);
   useEffect(() => {
@@ -55,11 +54,10 @@ export function TripIdeas({ userId, profile, catalog, filters, radius, count, re
   }, [results]);
 
   useEffect(() => {
-    if (!request || !ready || !profile) return;
+    if (!ready || !profile) return;
     let active = true;
     void (async () => {
       setRetry(false);
-      setIndex(0);
       setResults([]);
       setHidden([]);
       setMessage("");
@@ -67,7 +65,11 @@ export function TripIdeas({ userId, profile, catalog, filters, radius, count, re
       try {
         const techniques = catalog ?? await loadFishingTechniques();
         if (!active) return;
-        const nearby = nearbyAreas(profile, techniques, filters, radius);
+        if (favoritesOnly && filters.techniqueId && !profile.techniqueIds.includes(filters.techniqueId)) {
+          setMessage("La tecnica selezionata non è tra le tue preferite. Disattiva «Le mie tecniche» per includerla.");
+          return;
+        }
+        const nearby = nearbyAreas(profile, techniques, filters, radius, IDEA_COUNT);
         if (!nearby.length) {
           setMessage(home ? "Nessuna zona da riva compatibile con le tue tecniche nel raggio scelto." : "Nessuna zona da riva compatibile. Controlla i filtri, le tecniche preferite e il raggio nel profilo.");
           return;
@@ -108,93 +110,68 @@ export function TripIdeas({ userId, profile, catalog, filters, radius, count, re
       }
     })();
     return () => { active = false; };
-  }, [request, ready, profile, catalog, filters, radius, userId]);
+  }, [request, ready, home, favoritesOnly, profile, catalog, filters, radius, userId]);
 
-  const visible = bestIdeas(results.filter(i => !hidden.includes(i.area.basin)), count === 0 ? 3 : 2);
-  const current = index % (visible.length || 1);
-  const cards = home ? visible.slice(current, current + 1) : visible;
+  const visible = bestIdeas(results.filter(i => !hidden.includes(i.area.basin)), IDEA_COUNT, true);
+  const photos = ideaCovers(visible);
   const note = <p className="ideas-note">Prima di partire consulta il regolamento della zona e le <a target="_blank" rel="noreferrer"
     href="https://www.regione.lazio.it/protezione-civile/bollettini-allertamenti">allerte del Lazio</a>.
     Le allerte non sono verificate automaticamente.</p>;
   return (
-    <section className={home ? "outing-ideas home-section home-ideas" : "outing-ideas"} aria-labelledby="ideas-heading">
-      {home ? (
-        <div className="home-section-heading">
-          <div>
-            <div className="eyebrow">Da riva · Prossimi 7 giorni</div>
-            <h2 id="ideas-heading">Occasioni per te</h2>
-          </div>
-          <Link to="/trova-uscita">Esplora</Link>
-        </div>
-      ) : <div className="ideas-intro">
+    <section className="outing-ideas home-section home-ideas" aria-labelledby="ideas-heading">
+      <div className="home-section-heading">
         <div>
           <div className="eyebrow">Da riva · Prossimi 7 giorni</div>
           <h2 id="ideas-heading">Occasioni per te</h2>
-          {!visible.length && <p>Hai voglia di andare a pesca? Cerca una zona vicina per una delle tue tecniche preferite.</p>}
         </div>
-        {ready ? <button className="button button-secondary" type="button" disabled={loading} onClick={search}>
-          {loading ? "Cerco idee…" : results.length ? "Aggiorna suggerimenti" : "Trova un’idea di pesca"}
-        </button> : <Link className="button button-secondary" to="/profilo">Completa il profilo</Link>}
-      </div>}
+        {home && <Link to="/trova-uscita">Esplora</Link>}
+      </div>
       <div role="status">
-        {home && !ready && <p>Scegli tecniche, tipo di acqua e raggio nel <Link to="/profilo">profilo</Link> per ricevere idee vicino a te.</p>}
-        {home && loading && <p>Cerco un’idea nella tua zona…</p>}
-        {home && retry && <button className="link-button" type="button" onClick={search}>Riprova</button>}
+        {!ready && <p>Scegli tecniche, tipo di acqua e raggio nel <Link to="/profilo">profilo</Link> per ricevere idee vicino a te.</p>}
+        {loading && <p>Cerco un’idea nella tua zona…</p>}
+        {retry && <button className="link-button" type="button" onClick={search}>Riprova</button>}
         {message && <p>{message} {!retry && <Link to="/profilo">Vedi preferenze</Link>}</p>}
-        {results.length > 0 && !visible.length && <p>Hai nascosto tutte le idee. Puoi rivederle ripetendo la ricerca.</p>}
+        {results.length > 0 && !visible.length && <p>Hai nascosto tutte le idee. <button className="link-button" type="button" onClick={() => setHidden([])}>Mostra di nuovo</button></p>}
       </div>
       {visible.length > 0 && <>
-        {!home && note}
         <div className="ideas-list">
-          {cards.map(({ area, seed, technique, km, startTime, endTime }) =>
+          {visible.map(({ area, seed, technique, km, startTime, endTime }, index) =>
             <article key={area.name + seed.startsAt} className="idea-card">
-              {technique.slug === "stream-trout" ? (
-                <div className="trip-cover">
-                  <img alt="" src="/images/notturna/stream-trout-360.webp" loading="lazy" decoding="async" />
-                </div>
-              ) : <TripCover technique={technique.label} water={area.water}
-                environment={technique.slug === "surfcasting" ? "beach" :
-                  technique.slug === "spinning" && area.environment === "lake" ? "lake" :
-                  technique.slug === "fly-fishing" && ["river", "stream"].includes(area.environment) ? "river" : undefined} />}
+              <div className="trip-cover">
+                <img alt="" src={photos[index]} loading="lazy" decoding="async" />
+              </div>
               <div className="idea-info">
-                <small aria-live="polite">{home && visible.length > 1 ? `Idea ${current + 1} di ${visible.length}` : "Idea"} · {area.water === "sea" ? "Mare" : "Acqua dolce"} · {distanceLabel(km)}</small>
+                <small>Idea · {area.water === "sea" ? "Mare" : "Acqua dolce"} · {distanceLabel(km)}</small>
                 <h3>{technique.label} · {area.name.replace(/(\S+) · \1$/, "$1")} ({area.provinceCode})</h3>
                 <strong>{dateFormat.format(seed.startsAt)} · {startTime}–{endTime}</strong>
-                {home && <Link className="button button-primary" to="/crea-uscita" state={{ idea: seed, owner: userId }}>
+                <Link onClick={remember} className="button button-primary" to="/crea-uscita" state={{ idea: seed, owner: userId }}>
                   Proponi questa uscita
-                </Link>}
+                </Link>
                 {(area.environment === "river" || area.environment === "stream") && (
                   <p className="trend-note">Verifica livello, portata e accesso alle sponde prima di partire.</p>
                 )}
-                <div className="idea-tools">
-                  {home && visible.length > 1 && <button type="button" className="link-button"
-                    onClick={() => setIndex((current + 1) % visible.length)}>Altra idea</button>}
-                  <Forecast compact trip={{
-                    provinceCode: area.provinceCode, publicZone: area.name, waterType: area.water,
-                    startsAt: new Date(seed.startsAt).toISOString(),
-                    endsAt: new Date(seed.startsAt + 3 * 3600000).toISOString(), status: "idea",
-                  }} />
-                </div>
+                <Forecast compact trip={{
+                  provinceCode: area.provinceCode, publicZone: area.name, waterType: area.water,
+                  startsAt: new Date(seed.startsAt).toISOString(),
+                  endsAt: new Date(seed.startsAt + 3 * 3600000).toISOString(), status: "idea",
+                }} />
                 <details>
                   <summary>Perché questa idea?</summary>
-                  <p>Una delle tue tecniche preferite, entro il raggio scelto e nelle tue disponibilità.
+                  <p>{filters.techniqueId ? "La tecnica che hai selezionato" : "Una delle tue tecniche preferite"}, entro il raggio scelto e nelle tue disponibilità.
                     Distanza indicativa in linea d’aria. Il meteo non influisce sulla scelta.</p>
                   {area.water === "freshwater" && <p>La zona è indicativa. Verifica le specie presenti e i periodi di pesca consentiti.</p>}
                 </details>
-                {!home && <>
-                  <Link className="button button-primary" to="/crea-uscita" state={{ idea: seed, owner: userId }} onClick={remember}>
-                    Proponi questa uscita
-                  </Link>
+                {!home && (
                   <button className="link-button" type="button" onClick={() => setHidden(old => [...old, area.basin])}>
                     Non mi interessa
                   </button>
-                </>}
+                )}
               </div>
             </article>)}
         </div>
       </>}
-      {home && visible.length > 0 && note}
-      {(!home || visible.length > 0) && <p className="ideas-source">Solo aprendo il meteo invii a <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> le
+      {visible.length > 0 && note}
+      {visible.length > 0 && <p className="ideas-source">Solo aprendo il meteo invii a <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> le
         coordinate indicative della zona scelta. Località da <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>.</p>}
     </section>
   );
