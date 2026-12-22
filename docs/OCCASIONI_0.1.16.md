@@ -1,6 +1,6 @@
-# Occasioni per te · 0.1.18
+# Occasioni per te · 0.1.19
 
-Le idee compaiono automaticamente nella Home quando mancano uscite da mostrare e in Esplora dopo le uscite reali. Il conteggio esclude le idee. Ogni lista mostra fino a cinque schede con fotografie illustrative. La ricerca può anche non trovare risultati.
+Le idee compaiono automaticamente nella Home quando mancano uscite da mostrare e in Esplora dopo le uscite reali. Il riepilogo di Esplora conta separatamente uscite e idee visibili. I valori a zero sono omessi. Il periodo segue il filtro attivo, con «Questo weekend» quando si seleziona Weekend. Ogni lista mostra fino a cinque schede con fotografie illustrative. La ricerca può anche non trovare risultati.
 
 ## Dati e controllo dell’utente
 
