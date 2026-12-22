@@ -42,3 +42,22 @@ it("riutilizza la richiesta e non invia identificatori, testo, referrer o dati p
   expect(url).not.toMatch(/zona|segreto|712345/);
   expect(options).toMatchObject({ credentials: "omit", referrerPolicy: "no-referrer" });
 });
+
+it("evidenzia fenomeni durante l’uscita, escludendo le ore successive", () => {
+  const report = { weather: { hourly: { ...weather.hourly, weather_code: [1, 95, 45], wind_gusts_10m: [8, 41, 12] } },
+    sea: { hourly: { time: time.slice(1), wave_height: [1.1, 0.5] } } };
+  expect(conditions(report, time[0], time[0])?.attention).toEqual([]);
+  const details = conditions(report, time[0], time[1]);
+  expect(details?.attention).toEqual(["temporali", "raffiche oltre 32 km/h", "onde oltre 0,8 m"]);
+  expect(details?.wave).toBeNull();
+});
+
+it("consente un secondo tentativo dopo un errore della rete", async () => {
+  const mocked = vi.fn().mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValueOnce({ ok: true, json: async () => weather });
+  vi.stubGlobal("fetch", mocked);
+  const zone = { lat: 41.75, lon: 12.67 };
+  await expect(forecast(zone, false)).rejects.toThrow("offline");
+  expect((await forecast(zone, false)).weather).toEqual(weather);
+  expect(mocked).toHaveBeenCalledTimes(2);
+});

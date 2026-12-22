@@ -13,7 +13,7 @@ type Zone = {
 const value = (n: number | null, unit: string, digits = 0) =>
   n === null ? "—" : n.toLocaleString("it-IT", { maximumFractionDigits: digits }) + unit;
 
-export function Forecast({ trip }: { trip: Zone }) {
+export function Forecast({ trip, compact = false }: { trip: Zone; compact?: boolean }) {
   const [report, setReport] = useState<ReturnType<typeof conditions>>(null);
   const [status, setStatus] = useState("");
   const area = centre(trip.provinceCode, trip.publicZone);
@@ -39,21 +39,28 @@ export function Forecast({ trip }: { trip: Zone }) {
   }
   return (
     <details
-      className="lake-panel"
+      className={compact ? "idea-forecast" : "lake-panel"}
       onToggle={(e) => {
         if (e.currentTarget.open) void load();
       }}
     >
       <summary>
-        {marine ? "Meteo e mare" : "Meteo"} · {area.name}
+        {compact ? "Consulta il meteo" : (marine ? "Meteo e mare" : "Meteo") + " · " + area.name}
       </summary>
       {distant ? (
         <p>Previsioni disponibili nella settimana dell’uscita.</p>
       ) : (
         <>
-          <small role="status">{status}</small>
+          {status && <small role="status">{status}</small>}
           {report && !status && (
             <>
+              {report.attention.length > 0 && (
+                <p className="trend-note" role="status">
+                  <strong>Attenzione</strong> · {report.attention.join(", ")} nella fascia esaminata.
+                  {" "}<a href="https://www.regione.lazio.it/protezione-civile/bollettini-allertamenti"
+                    target="_blank" rel="noreferrer">Verifica le allerte ufficiali</a>
+                </p>
+              )}
               <p>
                 Previsione di zona · {at.slice(8, 10)}/{at.slice(5, 7)} alle {at.slice(-5)}
               </p>
@@ -73,22 +80,26 @@ export function Forecast({ trip }: { trip: Zone }) {
                   </dd>
                 </div>
                 <div>
+                  <dt>Raffiche</dt>
+                  <dd>{value(report.gust, " km/h")}</dd>
+                </div>
+                <div>
                   <dt>Alba / tramonto</dt>
                   <dd>
                     {report.sunrise ?? "—"} / {report.sunset ?? "—"}
                   </dd>
                 </div>
                 {marine && (
-                  <>
-                    <div>
-                      <dt>Onde</dt>
-                      <dd>{value(report.wave, " m", 2)}</dd>
-                    </div>
-                    <div>
-                      <dt>Livello del mare</dt>
-                      <dd>{value(report.level, " m", 2)}</dd>
-                    </div>
-                  </>
+                  <div>
+                    <dt>Onde</dt>
+                    <dd>{value(report.wave, " m", 2)}</dd>
+                  </div>
+                )}
+                {marine && !compact && report.level !== null && (
+                  <div>
+                    <dt>Livello del mare</dt>
+                    <dd>{value(report.level, " m", 2)}</dd>
+                  </div>
                 )}
               </dl>
               {report.change.length > 0 && (
@@ -96,7 +107,8 @@ export function Forecast({ trip }: { trip: Zone }) {
                   Possibile peggioramento entro sei ore. In aumento {report.change.join(", ")}.
                 </p>
               )}
-              {marine && (
+              {marine && report.wave === null && <p>Previsioni delle onde non disponibili.</p>}
+              {marine && !compact && report.level !== null && (
                 <p>
                   Il livello rispetto al mare medio include la marea e altri effetti. Stime costiere inadatte
                   alla navigazione.

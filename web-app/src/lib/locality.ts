@@ -1,6 +1,7 @@
-// GeoNames IT, CC BY 4.0. Lazio only, rounded to hundredths of a degree.
-import centres from "./lazioCentres.json";
+import { townCentre, type Centre } from "./lazioTownCentres";
 import { findCoastalZone } from "./lazioCoastalZones";
+import { ideaAreas } from "./ideaAreas";
+import { findFreshwaterZone } from "./lazioFreshwaterZones";
 import type { CatalogItem, FishingTripDiscovery, ProfileValues } from "../types/domain";
 
 export type Preferences = Pick<
@@ -13,21 +14,13 @@ export type Preferences = Pick<
   | "travelRadiusKm"
   | "techniqueIds"
 >;
-type Centre = { name: string; lat: number; lon: number };
-const normalize = (name: string) =>
-  name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-const index = new Map<string, Centre>();
-for (const [province, name, lat, lon] of centres) {
-  index.set(province + normalize(String(name)), { name: String(name), lat: Number(lat), lon: Number(lon) });
-}
 
 export function centre(province: string, zone: string) {
-  const direct = (name: string) => index.get(province + normalize(name));
+  const inland = findFreshwaterZone(zone);
+  if (inland) return inland.provinceCode === province ? inland.point : undefined;
+  const known = ideaAreas.find(area => area.provinceCode === province && area.name === zone);
+  if (known) return { name: known.name, lat: known.lat, lon: known.lon };
+  const direct = (name: string) => townCentre(province, name);
   const coastal = findCoastalZone(zone);
   if (coastal && coastal.provinceCode !== province) return undefined;
   const name = zone.replace(/^lago (di )?/i, "");

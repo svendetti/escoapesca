@@ -66,6 +66,18 @@ export function loadCatalogs() {
   return catalogsPromise;
 }
 
+export async function loadAvailableTimes(userId: string) {
+  const client = requireSupabase();
+  const [slots, selected] = await Promise.all([
+    client.from("availability_slots").select("id, slug"),
+    client.from("user_availability").select("availability_slot_id").eq("user_id", userId),
+  ]);
+  if (slots.error) throw slots.error;
+  if (selected.error) throw selected.error;
+  const ids = new Set(selected.data.map(row => row.availability_slot_id));
+  return slots.data.filter(row => ids.has(row.id)).map(row => String(row.slug));
+}
+
 export async function loadProfile(userId: string): Promise<LoadedProfile> {
   const client = requireSupabase();
   const [userResult, profileResult, techniquesResult, availabilityResult] = await Promise.all([

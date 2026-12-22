@@ -1,0 +1,41 @@
+.outing-ideas {
+  margin-block: 1.25rem;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--night-border);
+  border-radius: var(--night-radius);
+  background: linear-gradient(120deg, #123039 0%, var(--night-surface) 55%);
+  overflow-wrap: anywhere;
+}
+.ideas-intro { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; }
+.ideas-intro > div { flex: 1 1 320px; }
+.ideas-intro > .button { width: auto; }
+.outing-ideas h2 { margin: .25rem 0; font-size: 1.5rem; }
+.outing-ideas p { margin: .45rem 0 0; color: var(--night-muted); font-size: .94rem; line-height: 1.45; }
+.outing-ideas .ideas-note { margin: 1rem 0; }
+.outing-ideas .ideas-source { font-size: .8rem; margin-top: .9rem; }
+.ideas-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: .9rem; }
+.idea-card {
+  background: var(--night-background);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.idea-card .trip-cover { height: 118px; aspect-ratio: auto; }
+.idea-info { padding: 1rem 1rem .35rem; display: flex; flex-direction: column; flex: 1; }
+.idea-info small, .idea-info summary { color: var(--night-accent); font-weight: 600; }
+.idea-info h3 { margin: .45rem 0; font: 650 1.3rem/1.2 Outfit, sans-serif; }
+.idea-info details { margin-bottom: .6rem; font-size: .92rem; }
+.idea-info .idea-forecast { margin: .35rem 0 0; border-bottom: 1px solid var(--night-border); }
+.idea-forecast .weather-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.idea-forecast .weather-grid div { padding: .5rem; background: var(--night-surface); }
+.idea-forecast .weather-grid dd { font-size: .95rem; }
+.idea-forecast .trend-note strong { color: #ffca73; }
+.idea-forecast small { display: block; padding-block: .7rem; color: var(--night-muted); font-weight: 400; }
+.idea-info summary { cursor: pointer; padding: .8rem 0; }
+.idea-info .button { margin-top: auto; }
+.idea-info .link-button { min-height: 44px; color: var(--night-muted); font-size: .88rem; }
+@media (max-width: 600px) {
+  .ideas-intro > .button { width: 100%; }
+}

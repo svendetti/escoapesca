@@ -1,6 +1,7 @@
 import { localDay } from "../lib/locality";
 import { useEffect, useId, useRef, type ChangeEvent, type FormEvent } from "react";
-import { CoastalZoneCombobox } from "./CoastalZoneCombobox";
+import { ZoneCombobox } from "./ZoneCombobox";
+import { findFreshwaterZone } from "../lib/lazioFreshwaterZones";
 import { FormError } from "./FormError";
 import { Notice } from "./Notice";
 import { shortTechniqueLabel } from "../lib/techniqueGroups";
@@ -91,8 +92,8 @@ export function TripForm({
       next.publicZone = "";
       if (value === "sea" && !isLazioCoastalProvince(values.provinceCode)) next.provinceCode = "RM";
     }
-    if (name === "provinceCode" && values.waterType === "sea" && value !== values.provinceCode) {
-      const selectedZone = findCoastalZone(values.publicZone);
+    if (name === "provinceCode" && values.waterType && value !== values.provinceCode) {
+      const selectedZone = values.waterType === "sea" ? findCoastalZone(values.publicZone) : findFreshwaterZone(values.publicZone);
       if (selectedZone && selectedZone.provinceCode !== value) next.publicZone = "";
     }
     if (name === "endMode" && value !== values.endMode) {
@@ -110,7 +111,7 @@ export function TripForm({
     change(next);
   }
 
-  function updateCoastalZone(publicZone: string, provinceCode?: string) {
+  function updateZone(publicZone: string, provinceCode?: string) {
     change({
       ...values,
       publicZone,
@@ -252,13 +253,15 @@ export function TripForm({
         <div className="form-grid">
           <label>
             {zoneFieldLabel(values.waterType)}
-            {values.waterType === "sea" ? (
-              <CoastalZoneCombobox
+            {values.waterType ? (
+              <ZoneCombobox
+                key={values.waterType}
+                water={values.waterType}
                 error={errors.publicZone}
                 errorId={errorId("publicZone")}
                 value={values.publicZone}
                 provinceCode={values.provinceCode}
-                onChange={updateCoastalZone}
+                onChange={updateZone}
               />
             ) : (
               <input
@@ -266,7 +269,7 @@ export function TripForm({
                 maxLength={160}
                 value={values.publicZone}
                 onChange={updateText}
-                placeholder={values.waterType === "freshwater" ? "Es. Lago di Bracciano o Tevere nord" : "Scegli prima il tipo di acqua"}
+                placeholder="Scegli prima il tipo di acqua"
               />
             )}
             <FormError id={errorId("publicZone")} message={errors.publicZone} />
@@ -274,7 +277,7 @@ export function TripForm({
           <label>
             <span className="field-label-line">
               <span>Provincia</span>
-              {values.waterType === "sea" && <span className="field-help">automatica dalla zona</span>}
+              {values.waterType && <span className="field-help">automatica dalla zona</span>}
             </span>
             <select name="provinceCode" {...fieldErrorProps("provinceCode")} value={values.provinceCode} onChange={updateText}>
               {provinceOptions.map((province) => <option key={province.code} value={province.code}>{province.name}</option>)}

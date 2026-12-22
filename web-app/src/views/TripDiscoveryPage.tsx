@@ -1,4 +1,5 @@
 import { TechniqueOptions } from "../components/TechniqueOptions";
+import { TripIdeas } from "../components/TripIdeas";
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { TripCover } from "../components/TripCover";
@@ -616,7 +617,6 @@ export function TripDiscoveryPage() {
           <h2>
             {activeFilterCount ? "Nessuna uscita con questi filtri" : "Non ci sono ancora uscite disponibili"}
           </h2>
-          <p>Non trovi quella giusta? Proponi tu la prossima uscita e condividila con altri pescatori.</p>
           <div className="empty-state-actions">
             <Link className="button button-primary" to="/crea-uscita">
               Proponi un’uscita
@@ -647,6 +647,11 @@ export function TripDiscoveryPage() {
             />
           ))}
         </div>
+      )}
+      {!loading && !error && !searching && userId && (
+        <TripIdeas key={JSON.stringify([userId, applied, radius])}
+          userId={userId} profile={profile} filters={applied} radius={radius}
+          catalog={techniques} count={trips.length} remember={remember} />
       )}
     </section>
   );

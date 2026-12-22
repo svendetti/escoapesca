@@ -1,4 +1,5 @@
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { ideaDraft, type IdeaSeed } from "../lib/tripIdeas";
 import { readDraft, storeDraft, draftKey } from "../lib/tripDraft";
 import { automaticTripTitle, formatTripSchedule, selectedTechniques } from "../lib/tripExperience";
 import { findCoastalZone, isLazioCoastalProvince } from "../lib/lazioCoastalZones";
@@ -20,7 +21,9 @@ export function CreateTripPage() {
   const { user } = useAuth();
   const [params] = useSearchParams();
   const source = params.get("duplica");
-  const key = draftKey(user?.id ?? "", source);
+  const state = useLocation().state;
+  const idea: IdeaSeed | undefined = !source && state?.owner === user?.id ? state?.idea : undefined;
+  const key = draftKey(user?.id ?? "", idea ? `idea:${idea.zone}:${idea.techniqueId}:${idea.startsAt}` : source);
   const [favorites, setFavorites] = useState<number[]>([]);
   const [defaults, setDefaults] = useState<TripValues>(EMPTY_TRIP);
   const [draft, setDraft] = useState("");
@@ -72,6 +75,15 @@ export function CreateTripPage() {
         if (saved) {
           setValues(saved);
           setDraft("Bozza ripristinata · Controlla le indicazioni pubbliche");
+        } else if (idea) {
+          const suggestion = ideaDraft(idea, catalog, Date.now());
+          setValues(suggestion ?? base);
+          setNotice({
+            kind: "info",
+            text: suggestion
+              ? "Personalizza la tua uscita. Prima di pubblicare verifica il regolamento della zona per la data, la tecnica e il gruppo scelti."
+              : "Idea scaduta. Torna in Esplora per trovare altre idee o compila una nuova uscita.",
+          });
         } else if (copy && !copy.hiddenByAdminAt) {
           setValues({ ...tripToValues(copy), date: "", endDate: "", publicMeetingPoint: "" });
           setNotice({
@@ -90,7 +102,7 @@ export function CreateTripPage() {
     return () => {
       active = false;
     };
-  }, [user?.id, key, source]);
+  }, [user?.id, key, source, idea]);
 
   function changeValues(nextValues: TripValues) {
     setValues(nextValues);
