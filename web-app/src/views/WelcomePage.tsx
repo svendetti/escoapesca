@@ -1,3 +1,4 @@
+import { TripIdeas } from "../components/TripIdeas";
 import { community } from "../lib/community";
 import { rankedTrips, distanceLabel, type Preferences } from "../lib/locality";
 import { TripCover } from "../components/TripCover";
@@ -25,6 +26,7 @@ import { EMPTY_TRIP_DISCOVERY_FILTERS, type FishingTripDiscovery } from "../type
 type AuthenticatedHomeData = {
   dashboard: HomeDashboard;
   discoveries: FishingTripDiscovery[];
+  profile?: Preferences;
   name: string;
   distances: Map<string, number | undefined>;
 };
@@ -116,6 +118,7 @@ function AuthenticatedHome({ userId }: { userId: string }) {
             ranked.map((row) => row.trip),
             userId,
           ),
+          profile: profile ?? undefined,
           name: profile?.displayName.trim().split(" ")[0] ?? "",
           distances: new Map(ranked.map((row) => [row.trip.id, row.km])),
         });
@@ -226,7 +229,9 @@ function AuthenticatedHome({ userId }: { userId: string }) {
         </section>
       )}
 
-      {!error && data && (
+      {!error && data && (data.discoveries.length === 0 ? (
+        <TripIdeas home userId={userId} profile={data.profile} filters={EMPTY_TRIP_DISCOVERY_FILTERS} radius={0} count={0} />
+      ) : (
         <section className="home-section" aria-labelledby="discover-home-title">
           <div className="home-section-heading">
             <div>
@@ -235,37 +240,28 @@ function AuthenticatedHome({ userId }: { userId: string }) {
             </div>
             <Link to="/trova-uscita">Vedi tutte</Link>
           </div>
-          {data.discoveries.length > 0 ? (
-            <div className="home-discovery-grid">
-              {data.discoveries.map((trip) => (
-                <Link
-                  className="home-discovery-card"
-                  key={trip.id}
-                  to={tripPreviewPath(trip.id)}
-                  state={{ fromHome: true }}
-                >
-                  <TripCover technique={trip.techniqueName} water={trip.waterType} />
-                  <span>{trip.techniqueName}</span>
-                  <span className="trip-code">{distanceLabel(data.distances.get(trip.id))}</span>
-                  <h3>{trip.title}</h3>
-                  <p>{formatTripSchedule(trip.startsAt, trip.endsAt, trip.endPrecision)}</p>
-                  <small>
-                    {trip.publicZone} · {trip.provinceCode} · {trip.availablePlaces}{" "}
-                    {trip.availablePlaces === 1 ? "posto" : "posti"}
-                  </small>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="home-discovery-empty">
-              <p>Nessuna nuova uscita disponibile in questo momento.</p>
-              <Link className="button button-secondary" to="/trova-uscita">
-                Apri la ricerca
+          <div className="home-discovery-grid">
+            {data.discoveries.map((trip) => (
+              <Link
+                className="home-discovery-card"
+                key={trip.id}
+                to={tripPreviewPath(trip.id)}
+                state={{ fromHome: true }}
+              >
+                <TripCover technique={trip.techniqueName} water={trip.waterType} />
+                <span>{trip.techniqueName}</span>
+                <span className="trip-code">{distanceLabel(data.distances.get(trip.id))}</span>
+                <h3>{trip.title}</h3>
+                <p>{formatTripSchedule(trip.startsAt, trip.endsAt, trip.endPrecision)}</p>
+                <small>
+                  {trip.publicZone} · {trip.provinceCode} · {trip.availablePlaces}{" "}
+                  {trip.availablePlaces === 1 ? "posto" : "posti"}
+                </small>
               </Link>
-            </div>
-          )}
+            ))}
+          </div>
         </section>
-      )}
+      ))}
       <InstallAppPrompt />
     </section>
   );
@@ -278,5 +274,5 @@ export function WelcomePage() {
 
 export function ActivityPage() {
   const { user } = useAuth();
-  return user ? <AuthenticatedHome userId={user.id} /> : null;
+  return user ? <AuthenticatedHome key={user.id} userId={user.id} /> : null;
 }

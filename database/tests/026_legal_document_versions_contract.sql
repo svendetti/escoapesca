@@ -15,7 +15,8 @@ BEGIN
   SET CONSTRAINTS ALL IMMEDIATE;
   IF (SELECT count(DISTINCT d.document_type) FROM public.legal_acceptances a
       JOIN public.legal_documents d ON d.id=a.legal_document_id
-      WHERE a.user_id=target AND d.retired_at IS NULL AND d.version='2026-12-22') <> 2
+      WHERE a.user_id=target AND d.retired_at IS NULL AND d.version=CASE d.document_type
+        WHEN 'privacy' THEN '2026-12-22-r2' WHEN 'terms' THEN '2026-12-22' END) <> 2
      OR (SELECT count(*) FROM public.legal_acceptances WHERE user_id=target) <> 2 THEN
     RAISE EXCEPTION 'Incorrect registration revision';
   END IF;
