@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centre, distanceKm, rankedTrips, sortDiscovery, quickDays, type Preferences } from "./locality";
+import { discoveryCount, ideaPeriod, centre, distanceKm, rankedTrips, sortDiscovery, quickDays, type Preferences } from "./locality";
 import type { FishingTripDiscovery } from "../types/domain";
 
 describe("zone e preferenze", () => {
@@ -55,5 +55,23 @@ describe("Ordine di Esplora", () => {
     expect(sortDiscovery(rows, "popular", new Map()).map(r => r.trip.id)).toEqual(["c", "b", "a"]);
     expect(sortDiscovery(rows, "popular", new Map([["a", 1]]))[0].trip.id).toBe("a");
     expect(sortDiscovery(rows, "stars", new Map()).map(r => r.trip.id)).toEqual(["a", "c", "b"]);
+  });
+});
+
+describe("riepilogo di Esplora", () => {
+  it("conta solo le schede visibili, distinguendo uscite e occasioni", () => {
+    expect(discoveryCount(0, 0)).toBe("");
+    expect(discoveryCount(0, 5)).toBe("5 occasioni");
+    expect(discoveryCount(1, 1)).toBe("1 uscita · 1 occasione");
+    expect(discoveryCount(2, 5)).toBe("2 uscite · 5 occasioni");
+    expect(discoveryCount(3, 0)).toBe("3 uscite");
+  });
+  it("distingue il weekend da un singolo sabato", () => {
+    const friday = new Date(2026, 11, 25, 12);
+    expect(ideaPeriod({ date: "" }, friday)).toBe("Prossimi 7 giorni");
+    expect(ideaPeriod({ date: "2026-12-25" }, friday)).toBe("Oggi");
+    expect(ideaPeriod({ date: "2026-12-26" }, friday)).toBe("Domani");
+    expect(ideaPeriod({ date: "2026-12-26", weekend: true }, friday)).toBe("Questo weekend");
+    expect(ideaPeriod({ date: "2026-12-29" }, friday)).toBe("29/12/2026");
   });
 });

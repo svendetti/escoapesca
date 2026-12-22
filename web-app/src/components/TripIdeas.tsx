@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Forecast } from "./Forecast";
-import { distanceLabel, type Preferences } from "../lib/locality";
+import { distanceLabel, ideaPeriod, type Preferences } from "../lib/locality";
 import { loadFishingTechniques } from "../lib/trips";
 import { loadAvailableTimes } from "../lib/profile";
 import { availableDays, bestIdeas, IDEA_COUNT, ideasForArea, nearbyAreas, type TripIdea } from "../lib/tripIdeas";
@@ -17,13 +17,14 @@ type Props = {
   filters: TripDiscoveryFilters;
   radius: number;
   favoritesOnly?: boolean;
+  onCountChange?: (count: number) => void;
   remember?: () => void;
 };
 
 const dateFormat = new Intl.DateTimeFormat("it-IT", {
   weekday: "short", day: "numeric", month: "short", timeZone: "Europe/Rome",
 });
-export function TripIdeas({ userId, profile, catalog, filters, radius, favoritesOnly, remember, home = false }: Props) {
+export function TripIdeas({ userId, profile, catalog, filters, radius, favoritesOnly, onCountChange, remember, home = false }: Props) {
   const [results, setResults] = useState<TripIdea[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -113,6 +114,10 @@ export function TripIdeas({ userId, profile, catalog, filters, radius, favorites
   }, [request, ready, home, favoritesOnly, profile, catalog, filters, radius, userId]);
 
   const visible = bestIdeas(results.filter(i => !hidden.includes(i.area.basin)), IDEA_COUNT, true);
+  useLayoutEffect(() => {
+    onCountChange?.(visible.length);
+    return () => onCountChange?.(0);
+  }, [onCountChange, visible.length]);
   const photos = ideaCovers(visible);
   const note = <p className="ideas-note">Prima di partire consulta il regolamento della zona e le <a target="_blank" rel="noreferrer"
     href="https://www.regione.lazio.it/protezione-civile/bollettini-allertamenti">allerte del Lazio</a>.
@@ -121,7 +126,7 @@ export function TripIdeas({ userId, profile, catalog, filters, radius, favorites
     <section className="outing-ideas home-section home-ideas" aria-labelledby="ideas-heading">
       <div className="home-section-heading">
         <div>
-          <div className="eyebrow">Da riva · Prossimi 7 giorni</div>
+          <div className="eyebrow">Da riva · {ideaPeriod(filters)}</div>
           <h2 id="ideas-heading">Occasioni per te</h2>
         </div>
         {home && <Link to="/trova-uscita">Esplora</Link>}

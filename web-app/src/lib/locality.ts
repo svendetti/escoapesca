@@ -2,7 +2,7 @@ import { townCentre, type Centre } from "./lazioTownCentres";
 import { findCoastalZone } from "./lazioCoastalZones";
 import { ideaAreas } from "./ideaAreas";
 import { findFreshwaterZone } from "./lazioFreshwaterZones";
-import type { CatalogItem, FishingTripDiscovery, ProfileValues } from "../types/domain";
+import type { CatalogItem, FishingTripDiscovery, ProfileValues, TripDiscoveryFilters } from "../types/domain";
 
 export type Preferences = Pick<
   ProfileValues,
@@ -78,6 +78,21 @@ export function quickDays(now = new Date()) {
     { label: "Domani", date: localDay(1, now), weekend: false },
     { label: "Weekend", date: localDay(now.getDay() === 0 ? -1 : 6 - now.getDay(), now), weekend: true },
   ];
+}
+
+export function discoveryCount(trips: number, ideas: number) {
+  return [
+    trips && (trips === 1 ? "1 uscita" : trips + " uscite"),
+    ideas && (ideas === 1 ? "1 occasione" : ideas + " occasioni"),
+  ].filter(Boolean).join(" · ");
+}
+
+export function ideaPeriod({ date, weekend }: Pick<TripDiscoveryFilters, "date" | "weekend">, now = new Date()) {
+  if (!date) return "Prossimi 7 giorni";
+  const day = quickDays(now).find(d => d.date === date && d.weekend === Boolean(weekend));
+  if (day) return weekend ? "Questo weekend" : day.label;
+  const formatted = date.split("-").reverse().join("/");
+  return weekend ? "Weekend del " + formatted : formatted;
 }
 
 export type DiscoverySort = "popular" | "stars" | "smart" | "date";

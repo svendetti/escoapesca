@@ -334,7 +334,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--da
   .water-options { flex-wrap: nowrap; gap: 6px; }
   .water-options button { padding: 0 6px; flex: 1 1 auto; font-size: .84rem; }
   .discovery-heading h1 { font-size: clamp(1.42rem, 6.7vw, 2rem); }
-  .discovery-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-right: 0; gap: 8px; }
+  .discovery-heading { flex-flow: row wrap; justify-content: space-between; align-items: end; padding-right: 0; gap: 8px; }
   .discovery-heading .result-count { position: static; }
   .discovery-filters { grid-template-columns: 1fr; }
   .discovery-filter-bar { padding: 8px 12px; }

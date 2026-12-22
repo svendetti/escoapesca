@@ -5,7 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import { TripCover } from "../components/TripCover";
 import { UiIcon } from "../components/UiIcon";
 import { community } from "../lib/community";
-import { centre, distanceLabel, quickDays, rankedTrips, sortDiscovery } from "../lib/locality";
+import { centre, discoveryCount, distanceLabel, quickDays, rankedTrips, sortDiscovery } from "../lib/locality";
 import type { DiscoverySort, Preferences } from "../lib/locality";
 
 import { tripPreviewPath } from "../lib/tripPreview";
@@ -219,6 +219,7 @@ export function TripDiscoveryPage() {
     });
     return () => cancelAnimationFrame(frame);
   }, [loading]);
+  const [ideaCount, setIdeaCount] = useState(0);
   const [results, setResults] = useState<FishingTripDiscovery[]>([]);
   const latest = useRef<FishingTripDiscovery[]>([]);
   const [growth, setGrowth] = useState(new Map<string, number>());
@@ -389,6 +390,7 @@ export function TripDiscoveryPage() {
       (!options.favorites || !profile || row.favorite) &&
       (!options.beginner || row.beginner),
   ), options.sort, growth);
+  const countLabel = loading || searching ? "Cerco…" : error ? "Errore" : discoveryCount(trips.length, ideaCount);
   const activeFilterCount =
     Object.values(applied).filter((value) => typeof value !== "boolean" && !!value).length +
     Number(!!radius) +
@@ -408,13 +410,7 @@ export function TripDiscoveryPage() {
           <h1>Esplora le uscite</h1>
           <p>Scegli dove, quando e con chi andare a pesca.</p>
         </div>
-        <span className="result-count" role="status">
-          {loading || searching
-            ? "Cerco…"
-            : error
-              ? "Errore"
-              : trips.length + (trips.length === 1 ? " uscita" : " uscite")}
-        </span>
+        {countLabel && <span className="result-count" role="status">{countLabel}</span>}
       </div>
 
       <div className="water-options" role="group" aria-label="Filtra per tipo d’acqua">
@@ -632,7 +628,7 @@ export function TripDiscoveryPage() {
       {!loading && !error && !searching && userId && (
         <TripIdeas key={JSON.stringify([userId, applied, radius, options.favorites])}
           userId={userId} profile={profile} filters={applied} radius={radius}
-          catalog={techniques} favoritesOnly={options.favorites} remember={remember} />
+          catalog={techniques} onCountChange={setIdeaCount} favoritesOnly={options.favorites} remember={remember} />
       )}
     </section>
   );
