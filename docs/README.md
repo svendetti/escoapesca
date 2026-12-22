@@ -1,6 +1,6 @@
 # EscoAPesca · Stato della Beta Lazio
 
-**Versione pubblicata il 21 dicembre 2026 — 0.1.15** · [Codice distribuito `89e471d`](https://github.com/svendetti/escoapesca/commit/89e471d681812ccf7832da5441f2096e504d2d31) · Sites 65
+**Versione pubblicata il 22 dicembre 2026 — 0.1.16** · [Codice distribuito `bc4ba29`](https://github.com/svendetti/escoapesca/commit/bc4ba29fc58203fe5a3b8c5fe1df98f5b9bfddee) · Sites 66
 
 [Sito pubblico](https://www.escoapesca.it/) · [Applicazione](https://app.escoapesca.it/) · [Registrazione](https://app.escoapesca.it/registrati)
 
@@ -26,7 +26,11 @@ La [homepage](../index.html) presenta la Beta aperta nel Lazio, sei situazioni s
 3. Chi viene accettato dopo la conferma entra nel gruppo confermato. Nelle uscite protette i dettagli riservati restano separati dalla scheda pubblica. Nelle uscite libere il ritrovo inserito nel campo pubblico è visibile tramite il link.
 4. Se l’uscita non si è svolta, basta rispondere «No» e inviare. In caso contrario si assegna un voto da 1 a 5 stelle. Il partecipante sceglie se includerlo nella media dell’organizzatore. I commenti e i voti non condivisi restano privati.
 
-Le uscite sono create dai pescatori. Il progetto «Occasioni di pesca» resta sospeso e non genera proposte o notifiche automatiche.
+### Idee di pesca su richiesta
+
+In **Esplora → Trova un’idea di pesca** il pescatore può chiedere [suggerimenti](OCCASIONI_0.1.16.md) in base a preferenze, raggio e disponibilità. Le idee restano separate dalle uscite pubblicate. Il meteo si apre su richiesta e non determina l’ordine delle proposte. Il pulsante **Proponi questa uscita** apre una bozza modificabile con spot protetto. L’organizzatore decide se pubblicare dopo l’anteprima.
+
+Le 79 zone di acqua dolce sono disponibili anche in Proponi e Modifica. Le distanze sono indicative. Il pescatore deve verificare accessi, regole locali, allerte e condizioni delle acque.
 
 ## Amministrazione e dati
 
@@ -40,6 +44,7 @@ Il monitoraggio mostra la sessione, la risposta del database e gli esiti delle c
 
 | Rilascio | Modifiche e verifiche |
 | --- | --- |
+| [0.1.16 · 22 dicembre](https://github.com/svendetti/escoapesca/commit/bc4ba29fc58203fe5a3b8c5fe1df98f5b9bfddee) | Idee su richiesta, 26 zone costiere e 79 di acqua dolce, meteo facoltativo. Aggiornati Privacy e Termini. Superati 193 test Vitest, 2 test Node del client, 13 test email e push e contratto 026 in Docker con riapplicazione e rollback. Quattro flussi simulati fino all’anteprima. Verificata in Chromium una scheda pubblica con spot protetto. Verificate 41 risorse dell’app e 7 del sito. [CI](https://github.com/svendetti/escoapesca/actions/runs/51012139577) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/51012136932) riusciti. |
 | [0.1.15 · 21 dicembre](https://github.com/svendetti/escoapesca/commit/89e471d681812ccf7832da5441f2096e504d2d31) | Modulo di creazione e modifica semplificato, tecniche in evidenza, riepilogo compatto, comando «Deseleziona tutte», scelta diretta tra mare e acqua dolce. Superati 172 test Vitest e 2 controlli Node. Provato il selettore a cinque larghezze e verificata la conservazione del titolo personalizzato, della data e della zona. Verificate 69 risorse dell’app e 7 del sito. Nessuna modifica al backend. |
 | [0.1.14 · 21 dicembre](https://github.com/svendetti/escoapesca/commit/59cfe8751135acf02bedc082bc46c9bd42fdb41d) | Tecniche multiple, 33 immagini, categorie, ricerca e avvisi. Feedback senza voto per uscite non svolte. Servizi email v6 e push v5. Superati 171 test Vitest, 2 test Node del client, 13 test email e push e 149 controlli API in Docker. Verificate 69 risorse dell’app, 7 del sito e una scheda pubblica. [CI](https://github.com/svendetti/escoapesca/actions/runs/50873247319) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50873245827) riusciti. |
 | [0.1.13 · 19 dicembre](https://github.com/svendetti/escoapesca/commit/2ca270eaee1a473cd1c02b03def412438bfda592) | Revisione dei documenti, dei collegamenti e della registrazione. Avviso prima del passaggio a Google Maps. Catalogo aggiornato con `legal_document_versions` senza modificare lo storico. Provati il contratto SQL 026 e la riapplicazione in Docker con rollback. Superati 166 test Vitest, 2 test Node del client e 13 test dei servizi email e push. Verificati 36 file distribuiti dell’app e 7 risorse del sito. Controllate home, accesso e registrazione senza creare nuovi utenti reali. [CI](https://github.com/svendetti/escoapesca/actions/runs/50515532629) e [Pages](https://github.com/svendetti/escoapesca/actions/runs/50515531538) riusciti. |

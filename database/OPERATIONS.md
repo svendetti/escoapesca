@@ -1,5 +1,7 @@
 # Operazioni database · Beta Lazio
 
+La [versione 0.1.16](../docs/README.md) attiva Privacy e Termini del 22 dicembre 2026 per le nuove iscrizioni. La migrazione locale `20261222090000_trip_ideas_legal_documents.sql` corrisponde alla remota `20261222083629`. Resta invariato lo storico delle accettazioni. Le idee di pesca non aggiungono tabelle né servizi.
+
 La [versione 0.1.14](../docs/README.md) aggiunge 20 voci al catalogo e rende il voto obbligatorio solo per le uscite svolte. La migrazione locale `20261220120000_feedback_and_techniques.sql` corrisponde alla remota `20261221135647`. La migrazione `20261220121000_multiple_trip_techniques.sql` corrisponde alla remota `20261221135650`. La tecnica principale resta in `technique_id`. Le ulteriori scelte sono in `extra_technique_ids`. Le funzioni `process-email-outbox` v6 e `process-push-outbox` v5 conservano la verifica JWT.
 
 La [versione 0.1.13](../docs/README.md) attiva le revisioni di Privacy e Termini del 19 dicembre 2026. La migrazione locale `20261219133000_legal_document_versions.sql` corrisponde alla remota `20261219171127`. Le nuove iscrizioni registrano la presa visione dell’informativa e l’accettazione dei Termini. Lo storico non viene riassegnato. Il seed lascia invariate le revisioni presenti. Per le prove isolate usare il contratto 026.
